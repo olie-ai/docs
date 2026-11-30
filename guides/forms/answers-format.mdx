@@ -209,9 +209,18 @@ Com `is_multiple` desligado, envie um array com um item. Com `is_multiple: true`
 
 ## Registros da plataforma
 
-O `id` é o identificador do registro na API. `name` é o nome exibido. A resposta é sempre uma lista de objetos.
+O formato canônico é uma lista de objetos com `id` (identificador do registro na API) e, se quiser, `name` (rótulo exibido). Uma string JSON dessa lista também é aceita. Estes quatro tipos não funcionam em publicação de formulário. Ver [Os tipos de campo](/guides/forms/forms-api#os-tipos-de-campo).
 
-Estes quatro tipos não funcionam em publicação de formulário. Ver [Os tipos de campo](/guides/forms/forms-api#os-tipos-de-campo).
+Antes de gravar, a API converte estes formatos para a lista de objetos:
+
+| Envio | Gravação |
+| --- | --- |
+| Id solto (`"uuid"` ou `42`) | `[{"id":"..."}]` |
+| Lista de ids (`["uuid"]` ou `[42, 99]`) | `[{"id":"..."}, …]` |
+| Um único objeto `{ "id": "…" }` | Lista com esse objeto |
+| Lista de objetos com `id` (`name` opcional) | Mantida |
+
+Depois da conversão, cada item precisa de um `id` string não vazio ou de um `name` string não vazio (resposta antiga só com nome). Qualquer outro valor é recusado. Lista vazia vira `null`.
 
 ### Usuário {#user}
 
@@ -223,6 +232,10 @@ Estes quatro tipos não funcionam em publicação de formulário. Ver [Os tipos 
 ]
 ```
 
+```json
+["9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"]
+```
+
 ### Contato {#contact}
 
 `contact`.
@@ -231,6 +244,10 @@ Estes quatro tipos não funcionam em publicação de formulário. Ver [Os tipos 
 [
   { "id": 42, "name": "Carlos Lima" }
 ]
+```
+
+```json
+[42, 99]
 ```
 
 ### Cliente {#customer}
