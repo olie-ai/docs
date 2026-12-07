@@ -1,7 +1,7 @@
 ---
 title: "Limites e tetos"
 description: "Todos os limites que a plataforma impõe, reunidos em um lugar — vários deles só aparecem quando você esbarra neles"
-keywords: ["limite", "limites", "teto", "máximo", "restrição técnica", "quota", "plano", "rate limit", "429", "anexo", "upload"]
+keywords: ["limite", "limites", "teto", "máximo", "restrição técnica", "quota", "plano", "rate limit", "429", "anexo", "upload", "filter_too_complex", "filter_query_timeout", "too_many_concurrent_requests", "busca avançada"]
 ---
 
 Esta página reúne os números que a plataforma impõe. Cada linha aponta para a página que explica o comportamento em detalhe.
@@ -69,6 +69,9 @@ O limite de requisições e as regras de paginação da API.
 | Itens por página, máximo | **100** — valores acima são reduzidos automaticamente |
 | Página inicial | **1** — valores inválidos são ajustados |
 | Validade padrão do link assinado de formulário | **24 horas**, se `expires_at` for omitido |
+| Condições na [busca avançada](/api-reference/general/advanced-search) de projetos | **30**, depois de remover duplicatas; acima disso, `filter_too_complex` |
+| Tempo máximo da consulta filtrada de projetos | **30 segundos**; acima disso, `filter_query_timeout` |
+| Buscas / pré-visualizações de projetos simultâneas | **3** por usuário ou aplicação, por endpoint; a seguinte responde `too_many_concurrent_requests` |
 
 O limite real vem no header `X-RateLimit-Limit`, e o restante em `X-RateLimit-Remaining`. Ao passar do limite, a resposta é **429**, e o campo `wait_seconds` do corpo diz quantos segundos esperar. Veja [Detalhes da API](/api-reference/introduction/details).
 
@@ -86,6 +89,7 @@ Nem tudo passa pelo limitador da API. Estes caminhos têm balde próprio, contad
 | Webhook de entrada de canal | **120 por minuto** | Token do endereço de entrada da [integração](/guides/integrations/overview) |
 | [Formulário público](/guides/forms/public-forms) | **60 por minuto** | Usuário ou endereço IP |
 | Login | **8 por minuto** | Usuário ou endereço IP |
+| Pré-visualização de filtro de projetos (`POST /api/management/projects/filter-preview`) | **30 por minuto** | Usuário ou aplicação |
 
 <Warning>
 O limitador do MCP é separado do limitador da API: um teto elevado combinado para a empresa **não vale para o MCP**, que segue em 160 por minuto.
