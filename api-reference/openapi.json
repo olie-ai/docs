@@ -11612,7 +11612,7 @@
             }
           },
           "422": {
-            "description": "Filtro inválido",
+            "description": "Filtro inválido, filtro grande demais ou consulta cortada pelo tempo limite",
             "headers": {
               "Transfer-Encoding": {
                 "schema": {
@@ -11638,7 +11638,12 @@
                     },
                     "message": {
                       "type": "string",
-                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: campo, operador ou valor inválido. `filter_too_complex`: mais condições do que o teto de 30 (depois de remover duplicatas). `filter_query_timeout`: a consulta passou do tempo máximo de 30 segundos.",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex",
+                        "filter_query_timeout"
+                      ]
                     },
                     "error": {
                       "type": "string",
@@ -11646,15 +11651,26 @@
                     },
                     "validation": {
                       "type": "object",
-                      "description": "Mapa de campo para as mensagens de validação daquele campo.",
+                      "description": "Mapa de campo para as mensagens de validação daquele campo. Presente quando `message` é `validation_errors`.",
                       "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "limit_ms": {
+                      "type": "integer",
+                      "description": "Tempo máximo da consulta em milissegundos. Presente quando `message` é `filter_query_timeout`."
                     }
                   },
                   "required": [
                     "response",
                     "message",
-                    "error",
-                    "validation"
+                    "error"
                   ]
                 },
                 "example": {
@@ -11668,6 +11684,49 @@
                   },
                   "file": null,
                   "stacktrace": null
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Já há o máximo de buscas deste endpoint em andamento para o mesmo usuário ou aplicação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro (slug); aqui, `too_many_concurrent_requests`.",
+                      "enum": [
+                        "too_many_concurrent_requests"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Quantas consultas simultâneas deste endpoint o caller pode ter."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error",
+                    "limit"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "too_many_concurrent_requests",
+                  "error": "You already have 3 of these requests running. Wait for one to finish.",
+                  "limit": 3
                 }
               }
             }
@@ -11809,6 +11868,311 @@
                 "sorting": [],
                 "page": 1,
                 "perPage": 30
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/management/projects/filter-preview": {
+      "post": {
+        "tags": [
+          "projects",
+          "Projetos"
+        ],
+        "summary": "Pré-visualizar filtro de projetos",
+        "description": "Conta quantos projetos batem com o filtro e devolve uma amostra pequena, sem paginação. Serve para conferir um filtro antes de gravá-lo ou de usá-lo em busca.\n\nEnvie `filters` (mesmo formato da [busca avançada](https://docs.olie.ai/api-reference/general/advanced-search)) **ou** `saved_filter_id` — os dois juntos são recusados. O teto de 30 condições vale só para `filters` digitados; um filtro salvo maior que o teto ainda roda. A consulta respeita o tempo máximo de 30 segundos (`filter_query_timeout`). Há no máximo 3 pré-visualizações simultâneas por usuário ou aplicação (`too_many_concurrent_requests`) e um rate limit próprio de 30 por minuto (`too_many_requests`).",
+        "operationId": "preVisualizarFiltroDeProjetos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Filtro inline ou id de um filtro salvo, mais o tamanho da amostra.",
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "array",
+                    "description": "Filtros no formato da busca avançada. Proibido junto com `saved_filter_id`.",
+                    "items": {
+                      "description": "Um filtro da busca avançada.",
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo a filtrar."
+                        },
+                        "operator": {
+                          "type": "string",
+                          "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "greater_than",
+                            "greater_than_or_equals",
+                            "less_than",
+                            "less_than_or_equals",
+                            "is_null",
+                            "is_not_null"
+                          ],
+                          "description": "Operador da comparação."
+                        },
+                        "value": {
+                          "description": "Valor a comparar; o tipo depende do campo e do operador. Detalhes em [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "array",
+                              "items": {}
+                            },
+                            {
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logical_operator": {
+                          "type": "string",
+                          "description": "Como o filtro se junta ao anterior: `and` (padrão) ou `or`. Cláusulas `or` consecutivas formam um grupo; um `and` fecha o grupo. Detalhes em [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search#combinar-filtros-com-and-e-or)."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por alguns filtros.",
+                          "items": {
+                            "description": "Argumento do filtro."
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "operator"
+                      ]
+                    }
+                  },
+                  "saved_filter_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "ID de um filtro salvo de projetos da conta. Proibido junto com `filters`. Filtros salvos maiores que o teto de condições ainda são pré-visualizados."
+                  },
+                  "sample_size": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20,
+                    "default": 10,
+                    "description": "Quantos projetos trazer na amostra. `0` devolve só o total. Padrão 10; máximo 20."
+                  }
+                }
+              },
+              "example": {
+                "filters": [
+                  {
+                    "field": "name",
+                    "operator": "contains",
+                    "value": "Implantação"
+                  }
+                ],
+                "sample_size": 10
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Total de projetos que batem com o filtro e amostra resumida.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "Quantidade de projetos que atendem ao filtro."
+                    },
+                    "sample": {
+                      "type": "array",
+                      "description": "Amostra dos projetos, do mais recente para o mais antigo.",
+                      "items": {
+                        "type": "object",
+                        "description": "Resumo de um projeto da amostra.",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "ID (UUID) do projeto."
+                          },
+                          "code": {
+                            "type": "string",
+                            "description": "Código do projeto."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Nome do projeto."
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "Situação: 1 em andamento, 2 concluído, 3 arquivado, 4 parado."
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Data de criação."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "name",
+                          "status",
+                          "created_at"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "total",
+                    "sample"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "total": 42,
+                  "sample": [
+                    {
+                      "id": "019aeaa3-b2d5-71f6-84c5-322f66c1a406",
+                      "code": "P-1",
+                      "name": "Implantação do módulo financeiro",
+                      "status": 1,
+                      "created_at": "2026-03-04T18:33:08.000000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Filtro inválido, filtro grande demais ou consulta cortada pelo tempo limite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: corpo inválido (por exemplo `filters` e `saved_filter_id` juntos). `filter_too_complex`: mais condições do que o teto de 30 em `filters` digitados. `filter_query_timeout`: a consulta passou do tempo máximo de 30 segundos.",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex",
+                        "filter_query_timeout"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação daquele campo. Presente quando `message` é `validation_errors`.",
+                      "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "limit_ms": {
+                      "type": "integer",
+                      "description": "Tempo máximo da consulta em milissegundos. Presente quando `message` é `filter_query_timeout`."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "filter_too_complex",
+                  "error": "The filter has 31 conditions; the limit is 30. Split it or remove conditions.",
+                  "limit": 30,
+                  "count": 31
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit do endpoint ou máximo de pré-visualizações simultâneas atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro. `too_many_requests`: mais de 30 chamadas por minuto. `too_many_concurrent_requests`: já há 3 pré-visualizações deste endpoint em andamento.",
+                      "enum": [
+                        "too_many_requests",
+                        "too_many_concurrent_requests"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro. Presente em `too_many_concurrent_requests`."
+                    },
+                    "wait_seconds": {
+                      "description": "Segundos até uma nova chamada ser aceita. Presente quando `message` é `too_many_requests`.",
+                      "oneOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Quantas pré-visualizações simultâneas o caller pode ter. Presente quando `message` é `too_many_concurrent_requests`."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "too_many_concurrent_requests",
+                  "error": "You already have 3 of these requests running. Wait for one to finish.",
+                  "limit": 3
+                }
               }
             }
           }
@@ -16278,7 +16642,7 @@
           "Etapas"
         ],
         "summary": "Obter dados da etapa",
-        "description": "Carrega o conteúdo das colunas do quadro: para cada etapa informada, devolve os projetos visíveis ao usuário autenticado, já recortados por `offset`/`limit`, e o total de projetos da etapa. Com `is_counting` a resposta traz apenas os totalizadores da etapa — contagem e soma de orçamento — sem a lista de projetos, que é o modo usado para montar os cabeçalhos das colunas. O quadro está descrito em [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view) e o formato de `filters` segue [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
+        "description": "Carrega o conteúdo das colunas da Visão kanban: para cada etapa informada, devolve os projetos visíveis ao usuário autenticado, já recortados por `offset`/`limit`, e o total de projetos da etapa. Com `is_counting` a resposta traz apenas os totalizadores da etapa — contagem e soma de orçamento — sem a lista de projetos, que é o modo usado para montar os cabeçalhos das colunas. A Visão kanban está descrita em [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view) e o formato de `filters` segue [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
         "operationId": "obterDadosDaEtapa",
         "responses": {
           "200": {
@@ -16451,7 +16815,7 @@
             }
           },
           "422": {
-            "description": "Validação falhou",
+            "description": "Validação falhou, filtro grande demais ou consulta cortada pelo tempo limite",
             "content": {
               "application/json": {
                 "schema": {
@@ -16463,7 +16827,12 @@
                     },
                     "message": {
                       "type": "string",
-                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: corpo inválido. `filter_too_complex`: mais condições do que o teto de 30 (depois de remover duplicatas). `filter_query_timeout`: a consulta passou do tempo máximo de 30 segundos. Detalhes em [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search#tratamento-de-erros).",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex",
+                        "filter_query_timeout"
+                      ]
                     },
                     "error": {
                       "type": "string",
@@ -16471,15 +16840,26 @@
                     },
                     "validation": {
                       "type": "object",
-                      "description": "Mapa de campo para as mensagens de validação daquele campo.",
+                      "description": "Mapa de campo para as mensagens de validação daquele campo. Presente quando `message` é `validation_errors`.",
                       "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "limit_ms": {
+                      "type": "integer",
+                      "description": "Tempo máximo da consulta em milissegundos. Presente quando `message` é `filter_query_timeout`."
                     }
                   },
                   "required": [
                     "response",
                     "message",
-                    "error",
-                    "validation"
+                    "error"
                   ]
                 },
                 "example": {
