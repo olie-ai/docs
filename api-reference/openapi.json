@@ -42857,6 +42857,2793 @@
         }
       ]
     },
+    "/api/management/saved-filters": {
+      "get": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Listar filtros salvos",
+        "description": "Retorna a lista paginada dos filtros salvos da conta que são públicos ou do usuário autenticado. Cada item traz as condições, as ordenações e o dono. Aceita [paginação](https://docs.olie.ai/api-reference/general/pagination) e [filtros básicos](https://docs.olie.ai/api-reference/general/basic-filters).",
+        "operationId": "listarFiltrosSalvos",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Página a retornar. Padrão 1; valores inválidos voltam para 1.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Itens por página. Padrão 30, máximo 100.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Campo de ordenação: `name`, `created_at` ou `updated_at`. Prefixe com `-` para ordem decrescente.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[name]",
+            "in": "query",
+            "description": "Filtra pelo nome do filtro (correspondência parcial).",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[user_id]",
+            "in": "query",
+            "description": "Filtra pelos filtros de um usuário (UUID).",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[view_name]",
+            "in": "query",
+            "description": "Filtra pelo nome exato da visão.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[model_class]",
+            "in": "query",
+            "description": "Filtra pelo FQCN exato do modelo.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[is_public]",
+            "in": "query",
+            "description": "Filtra por visibilidade. Use `true` para públicos e `false` para privados.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Página de filtros salvos com os metadados da paginação.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "data": {
+                      "type": "array",
+                      "description": "Filtros salvos da página.",
+                      "items": {
+                        "type": "object",
+                        "description": "Filtro salvo da conta.",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "ID (UUID) do filtro salvo."
+                          },
+                          "frame_id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "ID da empresa (frame) dona do filtro."
+                          },
+                          "user_id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "nullable": true,
+                            "description": "ID do usuário dono. Nulo em filtros públicos sem dono."
+                          },
+                          "is_public": {
+                            "type": "boolean",
+                            "description": "Se o filtro é público na conta."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Nome do filtro."
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Descrição livre do filtro."
+                          },
+                          "model_class": {
+                            "type": "string",
+                            "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`)."
+                          },
+                          "view_name": {
+                            "type": "string",
+                            "description": "Nome da visão em que o filtro aparece (por exemplo `projects_in_table`)."
+                          },
+                          "is_default": {
+                            "type": "boolean",
+                            "description": "Se o filtro é o padrão da visão."
+                          },
+                          "items": {
+                            "type": "array",
+                            "description": "Condições do filtro, quando carregadas.",
+                            "items": {
+                              "type": "object",
+                              "description": "Condição gravada do filtro salvo.",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "ID da condição."
+                                },
+                                "saved_filter_id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "ID do filtro salvo."
+                                },
+                                "field": {
+                                  "type": "string",
+                                  "description": "Campo filtrado."
+                                },
+                                "operator": {
+                                  "type": "string",
+                                  "description": "Operador da comparação."
+                                },
+                                "value": {
+                                  "description": "Valor gravado da condição.",
+                                  "nullable": true
+                                },
+                                "logical_operator": {
+                                  "type": "string",
+                                  "description": "Operador lógico com a condição anterior."
+                                },
+                                "order": {
+                                  "type": "integer",
+                                  "description": "Ordem da condição no filtro."
+                                },
+                                "arguments": {
+                                  "type": "array",
+                                  "description": "Argumentos da condição, quando carregados.",
+                                  "items": {
+                                    "type": "object",
+                                    "description": "Argumento gravado de uma condição.",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "description": "ID do argumento."
+                                      },
+                                      "saved_filter_item_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "description": "ID da condição dona do argumento."
+                                      },
+                                      "argument_key": {
+                                        "type": "string",
+                                        "description": "Chave do argumento."
+                                      },
+                                      "argument_value_type": {
+                                        "type": "string",
+                                        "description": "FQCN do tipo do valor."
+                                      },
+                                      "argument_value_id": {
+                                        "description": "ID do valor referenciado.",
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "integer"
+                                          }
+                                        ]
+                                      },
+                                      "order": {
+                                        "type": "integer",
+                                        "description": "Ordem do argumento na condição."
+                                      },
+                                      "is_valid": {
+                                        "type": "boolean",
+                                        "description": "Indica se a referência do argumento ainda é válida."
+                                      },
+                                      "created_at": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "description": "Data de criação."
+                                      },
+                                      "updated_at": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "description": "Data da última atualização."
+                                      }
+                                    }
+                                  }
+                                },
+                                "created_at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Data de criação."
+                                },
+                                "updated_at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Data da última atualização."
+                                }
+                              }
+                            }
+                          },
+                          "sorts": {
+                            "type": "array",
+                            "description": "Ordenações do filtro, quando carregadas.",
+                            "items": {
+                              "type": "object",
+                              "description": "Ordenação gravada do filtro salvo.",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "ID da ordenação."
+                                },
+                                "saved_filter_id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "ID do filtro salvo."
+                                },
+                                "field": {
+                                  "type": "string",
+                                  "description": "Campo de ordenação."
+                                },
+                                "direction": {
+                                  "type": "string",
+                                  "enum": [
+                                    "asc",
+                                    "desc"
+                                  ],
+                                  "description": "Direção da ordenação."
+                                },
+                                "arguments": {
+                                  "description": "Argumentos gravados da ordenação.",
+                                  "nullable": true
+                                },
+                                "order": {
+                                  "type": "integer",
+                                  "description": "Ordem da ordenação no filtro."
+                                },
+                                "created_at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Data de criação."
+                                },
+                                "updated_at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Data da última atualização."
+                                }
+                              }
+                            }
+                          },
+                          "user": {
+                            "type": "object",
+                            "description": "Dono do filtro, quando carregado.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do usuário."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Nome do usuário."
+                              },
+                              "avatar_url": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "URL do avatar do usuário."
+                              }
+                            }
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Data de criação."
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Data da última atualização."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "frame_id",
+                          "is_public",
+                          "name",
+                          "model_class",
+                          "view_name",
+                          "is_default",
+                          "created_at",
+                          "updated_at"
+                        ]
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "description": "Links de paginação do Laravel."
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Metadados de paginação.",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer",
+                          "description": "Página atual."
+                        },
+                        "from": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Índice do primeiro item da página."
+                        },
+                        "last_page": {
+                          "type": "integer",
+                          "description": "Última página."
+                        },
+                        "per_page": {
+                          "type": "integer",
+                          "description": "Itens por página."
+                        },
+                        "to": {
+                          "type": "integer",
+                          "nullable": true,
+                          "description": "Índice do último item da página."
+                        },
+                        "total": {
+                          "type": "integer",
+                          "description": "Total de itens."
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "data": [
+                    {
+                      "id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                      "frame_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a407",
+                      "user_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a408",
+                      "is_public": true,
+                      "name": "Projetos em implantação",
+                      "description": "Nome contém Implantação",
+                      "model_class": "App\\Models\\Project",
+                      "view_name": "projects_in_table",
+                      "is_default": false,
+                      "items": [
+                        {
+                          "id": "019b329a-4346-7064-bba3-e7c19057cda5",
+                          "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                          "field": "name",
+                          "operator": "contains",
+                          "value": "Implantação",
+                          "logical_operator": "and",
+                          "order": 0,
+                          "arguments": [],
+                          "created_at": "2026-03-04T18:33:08.000000Z",
+                          "updated_at": "2026-03-04T18:33:08.000000Z"
+                        }
+                      ],
+                      "sorts": [
+                        {
+                          "id": "019b329a-4346-7064-bba3-e7c19057cda6",
+                          "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                          "field": "created_at",
+                          "direction": "desc",
+                          "arguments": null,
+                          "order": 0,
+                          "created_at": "2026-03-04T18:33:08.000000Z",
+                          "updated_at": "2026-03-04T18:33:08.000000Z"
+                        }
+                      ],
+                      "user": {
+                        "id": "019aeaa3-b2d5-71f6-84c5-322f66c1a408",
+                        "name": "Ana Souza",
+                        "avatar_url": null
+                      },
+                      "created_at": "2026-03-04T18:33:08.000000Z",
+                      "updated_at": "2026-03-04T18:33:08.000000Z"
+                    }
+                  ],
+                  "links": {
+                    "first": "https://api.olie.ai/api/management/saved-filters?page=1",
+                    "last": "https://api.olie.ai/api/management/saved-filters?page=1",
+                    "prev": null,
+                    "next": null
+                  },
+                  "meta": {
+                    "current_page": 1,
+                    "from": 1,
+                    "last_page": 1,
+                    "per_page": 30,
+                    "to": 1,
+                    "total": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Criar um filtro salvo",
+        "description": "Cria um filtro salvo na conta atual. As condições em `items` usam o mesmo vocabulário da [busca avançada](https://docs.olie.ai/api-reference/general/advanced-search). Há um teto de 30 condições (depois de remover duplicatas que não mudam o resultado); cada elemento de lista em `contains` / `not_contains` conta como uma. Acima do teto a API responde `filter_too_complex`. Na execução posterior (restrição, automação ou pré-visualização com `saved_filter_id`), um filtro já gravado maior que 30 ainda roda.",
+        "operationId": "criarFiltroSalvo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Dados do novo filtro salvo.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Nome do filtro. Obrigatório na criação."
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Descrição livre do filtro."
+                  },
+                  "model_class": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`). Obrigatório na criação."
+                  },
+                  "view_name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Nome da visão em que o filtro aparece. Obrigatório na criação."
+                  },
+                  "is_default": {
+                    "type": "boolean",
+                    "description": "Se o filtro é o padrão da visão."
+                  },
+                  "is_public": {
+                    "type": "boolean",
+                    "description": "Se o filtro fica público na conta. Sem a permissão de alterar visibilidade, a API grava como privado."
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Condições do filtro. Quando enviadas, precisa haver ao menos uma. O teto é 30 condições depois de remover duplicatas; cada elemento de lista em `contains` / `not_contains` conta como uma. Detalhes em [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search#limites-da-busca-de-projetos).",
+                    "items": {
+                      "type": "object",
+                      "description": "Uma condição do filtro salvo. Usa o mesmo vocabulário da [busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo a filtrar."
+                        },
+                        "operator": {
+                          "type": "string",
+                          "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "greater_than",
+                            "greater_than_or_equals",
+                            "less_than",
+                            "less_than_or_equals",
+                            "is_null",
+                            "is_not_null"
+                          ],
+                          "description": "Operador da comparação, em minúsculas."
+                        },
+                        "value": {
+                          "description": "Valor a comparar; o tipo depende do campo e do operador. Pode ser nulo em `is_null` / `is_not_null`.",
+                          "nullable": true,
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "array",
+                              "items": {}
+                            },
+                            {
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logical_operator": {
+                          "type": "string",
+                          "enum": [
+                            "and",
+                            "or"
+                          ],
+                          "description": "Como a condição se junta à anterior: `and` (padrão) ou `or`."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por alguns campos.",
+                          "items": {
+                            "type": "object",
+                            "description": "Argumento exigido por alguns campos de filtro.",
+                            "properties": {
+                              "argument_key": {
+                                "type": "string",
+                                "description": "Chave do argumento (por exemplo o funil ou o campo do formulário)."
+                              },
+                              "argument_value_type": {
+                                "type": "string",
+                                "description": "FQCN do tipo do valor (por exemplo `App\\Models\\ProjectFunnel`)."
+                              },
+                              "argument_value_id": {
+                                "description": "ID do valor referenciado pelo argumento.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "integer"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "argument_key",
+                              "argument_value_type",
+                              "argument_value_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "operator"
+                      ]
+                    }
+                  },
+                  "sorts": {
+                    "type": "array",
+                    "description": "Ordenações gravadas com o filtro.",
+                    "items": {
+                      "type": "object",
+                      "description": "Uma ordenação gravada com o filtro.",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo de ordenação."
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ],
+                          "description": "Direção da ordenação."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por algumas ordenações.",
+                          "nullable": true,
+                          "items": {}
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "direction"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "model_class",
+                  "view_name"
+                ]
+              },
+              "example": {
+                "name": "Projetos em implantação",
+                "description": "Nome contém Implantação",
+                "model_class": "App\\Models\\Project",
+                "view_name": "projects_in_table",
+                "is_public": true,
+                "is_default": false,
+                "items": [
+                  {
+                    "field": "name",
+                    "operator": "contains",
+                    "value": "Implantação",
+                    "logical_operator": "and"
+                  }
+                ],
+                "sorts": [
+                  {
+                    "field": "created_at",
+                    "direction": "desc"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "Filtro salvo da conta.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID (UUID) do filtro salvo."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID da empresa (frame) dona do filtro."
+                        },
+                        "user_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true,
+                          "description": "ID do usuário dono. Nulo em filtros públicos sem dono."
+                        },
+                        "is_public": {
+                          "type": "boolean",
+                          "description": "Se o filtro é público na conta."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do filtro."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Descrição livre do filtro."
+                        },
+                        "model_class": {
+                          "type": "string",
+                          "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`)."
+                        },
+                        "view_name": {
+                          "type": "string",
+                          "description": "Nome da visão em que o filtro aparece (por exemplo `projects_in_table`)."
+                        },
+                        "is_default": {
+                          "type": "boolean",
+                          "description": "Se o filtro é o padrão da visão."
+                        },
+                        "items": {
+                          "type": "array",
+                          "description": "Condições do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Condição gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da condição."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo filtrado."
+                              },
+                              "operator": {
+                                "type": "string",
+                                "description": "Operador da comparação."
+                              },
+                              "value": {
+                                "description": "Valor gravado da condição.",
+                                "nullable": true
+                              },
+                              "logical_operator": {
+                                "type": "string",
+                                "description": "Operador lógico com a condição anterior."
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da condição no filtro."
+                              },
+                              "arguments": {
+                                "type": "array",
+                                "description": "Argumentos da condição, quando carregados.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Argumento gravado de uma condição.",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID do argumento."
+                                    },
+                                    "saved_filter_item_id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID da condição dona do argumento."
+                                    },
+                                    "argument_key": {
+                                      "type": "string",
+                                      "description": "Chave do argumento."
+                                    },
+                                    "argument_value_type": {
+                                      "type": "string",
+                                      "description": "FQCN do tipo do valor."
+                                    },
+                                    "argument_value_id": {
+                                      "description": "ID do valor referenciado.",
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "integer"
+                                        }
+                                      ]
+                                    },
+                                    "order": {
+                                      "type": "integer",
+                                      "description": "Ordem do argumento na condição."
+                                    },
+                                    "is_valid": {
+                                      "type": "boolean",
+                                      "description": "Indica se a referência do argumento ainda é válida."
+                                    },
+                                    "created_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data de criação."
+                                    },
+                                    "updated_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data da última atualização."
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "sorts": {
+                          "type": "array",
+                          "description": "Ordenações do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ordenação gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da ordenação."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo de ordenação."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ],
+                                "description": "Direção da ordenação."
+                              },
+                              "arguments": {
+                                "description": "Argumentos gravados da ordenação.",
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da ordenação no filtro."
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "description": "Dono do filtro, quando carregado.",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "ID do usuário."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Nome do usuário."
+                            },
+                            "avatar_url": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "URL do avatar do usuário."
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data de criação."
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data da última atualização."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "frame_id",
+                        "is_public",
+                        "name",
+                        "model_class",
+                        "view_name",
+                        "is_default",
+                        "created_at",
+                        "updated_at"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "data": {
+                    "id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "frame_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a407",
+                    "user_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a408",
+                    "is_public": true,
+                    "name": "Projetos em implantação",
+                    "description": "Nome contém Implantação",
+                    "model_class": "App\\Models\\Project",
+                    "view_name": "projects_in_table",
+                    "is_default": false,
+                    "items": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda5",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "name",
+                        "operator": "contains",
+                        "value": "Implantação",
+                        "logical_operator": "and",
+                        "order": 0,
+                        "arguments": [],
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "sorts": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda6",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "created_at",
+                        "direction": "desc",
+                        "arguments": null,
+                        "order": 0,
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "created_at": "2026-03-04T18:33:08.000000Z",
+                    "updated_at": "2026-03-04T18:33:08.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Corpo inválido ou filtro com mais condições do que o teto de 30",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: campo, operador ou valor inválido. `filter_too_complex`: mais condições do que o teto de 30 (depois de remover duplicatas).",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação. Presente quando `message` é `validation_errors`.",
+                      "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "filter_too_complex",
+                  "error": "The filter has 31 conditions; the limit is 30. Split it or remove conditions.",
+                  "limit": 30,
+                  "count": 31
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/management/saved-filters/validate-filter-items": {
+      "post": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Validar condições de um filtro salvo",
+        "description": "Valida a forma das condições e o teto de 30 condições sem gravar o filtro. O corpo é a lista de condições (o mesmo formato de `items` na criação), não um objeto com a chave `items`. Acima do teto a API responde `filter_too_complex`.",
+        "operationId": "validarCondicoesFiltroSalvo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "description": "Lista de condições a validar.",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "description": "Uma condição do filtro salvo. Usa o mesmo vocabulário da [busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "description": "Campo a filtrar."
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "equals",
+                        "not_equals",
+                        "contains",
+                        "not_contains",
+                        "greater_than",
+                        "greater_than_or_equals",
+                        "less_than",
+                        "less_than_or_equals",
+                        "is_null",
+                        "is_not_null"
+                      ],
+                      "description": "Operador da comparação, em minúsculas."
+                    },
+                    "value": {
+                      "description": "Valor a comparar; o tipo depende do campo e do operador. Pode ser nulo em `is_null` / `is_not_null`.",
+                      "nullable": true,
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "array",
+                          "items": {}
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logical_operator": {
+                      "type": "string",
+                      "enum": [
+                        "and",
+                        "or"
+                      ],
+                      "description": "Como a condição se junta à anterior: `and` (padrão) ou `or`."
+                    },
+                    "arguments": {
+                      "type": "array",
+                      "description": "Argumentos extras exigidos por alguns campos.",
+                      "items": {
+                        "type": "object",
+                        "description": "Argumento exigido por alguns campos de filtro.",
+                        "properties": {
+                          "argument_key": {
+                            "type": "string",
+                            "description": "Chave do argumento (por exemplo o funil ou o campo do formulário)."
+                          },
+                          "argument_value_type": {
+                            "type": "string",
+                            "description": "FQCN do tipo do valor (por exemplo `App\\Models\\ProjectFunnel`)."
+                          },
+                          "argument_value_id": {
+                            "description": "ID do valor referenciado pelo argumento.",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "argument_key",
+                          "argument_value_type",
+                          "argument_value_id"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "operator"
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "field": "name",
+                  "operator": "contains",
+                  "value": "Implantação",
+                  "logical_operator": "and"
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando as condições passam na validação."
+                    }
+                  },
+                  "required": [
+                    "response"
+                  ]
+                },
+                "example": {
+                  "response": true
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Corpo inválido ou filtro com mais condições do que o teto de 30",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: campo, operador ou valor inválido. `filter_too_complex`: mais condições do que o teto de 30 (depois de remover duplicatas).",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação. Presente quando `message` é `validation_errors`.",
+                      "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "filter_too_complex",
+                  "error": "The filter has 31 conditions; the limit is 30. Split it or remove conditions.",
+                  "limit": 30,
+                  "count": 31
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/management/saved-filters/{saved_filter}": {
+      "parameters": [
+        {
+          "name": "saved_filter",
+          "in": "path",
+          "required": true,
+          "description": "ID (UUID) do filtro salvo.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "example": ""
+        }
+      ],
+      "get": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Obter um filtro salvo",
+        "description": "Retorna um filtro salvo com suas condições e ordenações.",
+        "operationId": "obterFiltroSalvo",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "Filtro salvo da conta.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID (UUID) do filtro salvo."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID da empresa (frame) dona do filtro."
+                        },
+                        "user_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true,
+                          "description": "ID do usuário dono. Nulo em filtros públicos sem dono."
+                        },
+                        "is_public": {
+                          "type": "boolean",
+                          "description": "Se o filtro é público na conta."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do filtro."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Descrição livre do filtro."
+                        },
+                        "model_class": {
+                          "type": "string",
+                          "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`)."
+                        },
+                        "view_name": {
+                          "type": "string",
+                          "description": "Nome da visão em que o filtro aparece (por exemplo `projects_in_table`)."
+                        },
+                        "is_default": {
+                          "type": "boolean",
+                          "description": "Se o filtro é o padrão da visão."
+                        },
+                        "items": {
+                          "type": "array",
+                          "description": "Condições do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Condição gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da condição."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo filtrado."
+                              },
+                              "operator": {
+                                "type": "string",
+                                "description": "Operador da comparação."
+                              },
+                              "value": {
+                                "description": "Valor gravado da condição.",
+                                "nullable": true
+                              },
+                              "logical_operator": {
+                                "type": "string",
+                                "description": "Operador lógico com a condição anterior."
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da condição no filtro."
+                              },
+                              "arguments": {
+                                "type": "array",
+                                "description": "Argumentos da condição, quando carregados.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Argumento gravado de uma condição.",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID do argumento."
+                                    },
+                                    "saved_filter_item_id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID da condição dona do argumento."
+                                    },
+                                    "argument_key": {
+                                      "type": "string",
+                                      "description": "Chave do argumento."
+                                    },
+                                    "argument_value_type": {
+                                      "type": "string",
+                                      "description": "FQCN do tipo do valor."
+                                    },
+                                    "argument_value_id": {
+                                      "description": "ID do valor referenciado.",
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "integer"
+                                        }
+                                      ]
+                                    },
+                                    "order": {
+                                      "type": "integer",
+                                      "description": "Ordem do argumento na condição."
+                                    },
+                                    "is_valid": {
+                                      "type": "boolean",
+                                      "description": "Indica se a referência do argumento ainda é válida."
+                                    },
+                                    "created_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data de criação."
+                                    },
+                                    "updated_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data da última atualização."
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "sorts": {
+                          "type": "array",
+                          "description": "Ordenações do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ordenação gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da ordenação."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo de ordenação."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ],
+                                "description": "Direção da ordenação."
+                              },
+                              "arguments": {
+                                "description": "Argumentos gravados da ordenação.",
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da ordenação no filtro."
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "description": "Dono do filtro, quando carregado.",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "ID do usuário."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Nome do usuário."
+                            },
+                            "avatar_url": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "URL do avatar do usuário."
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data de criação."
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data da última atualização."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "frame_id",
+                        "is_public",
+                        "name",
+                        "model_class",
+                        "view_name",
+                        "is_default",
+                        "created_at",
+                        "updated_at"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "data": {
+                    "id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "frame_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a407",
+                    "user_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a408",
+                    "is_public": true,
+                    "name": "Projetos em implantação",
+                    "description": "Nome contém Implantação",
+                    "model_class": "App\\Models\\Project",
+                    "view_name": "projects_in_table",
+                    "is_default": false,
+                    "items": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda5",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "name",
+                        "operator": "contains",
+                        "value": "Implantação",
+                        "logical_operator": "and",
+                        "order": 0,
+                        "arguments": [],
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "sorts": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda6",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "created_at",
+                        "direction": "desc",
+                        "arguments": null,
+                        "order": 0,
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "created_at": "2026-03-04T18:33:08.000000Z",
+                    "updated_at": "2026-03-04T18:33:08.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Filtro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Atualizar um filtro salvo",
+        "description": "Atualiza um filtro salvo. O teto de 30 condições vale só para os `items` enviados agora; omitir `items` não revalida o filtro já gravado. Cada elemento de lista em `contains` / `not_contains` conta como uma condição. Acima do teto a API responde `filter_too_complex`.",
+        "operationId": "atualizarFiltroSalvo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Campos a atualizar. O teto de condições só vale se `items` vier no corpo.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Nome do filtro. Obrigatório na criação."
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Descrição livre do filtro."
+                  },
+                  "model_class": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`). Obrigatório na criação."
+                  },
+                  "view_name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Nome da visão em que o filtro aparece. Obrigatório na criação."
+                  },
+                  "is_default": {
+                    "type": "boolean",
+                    "description": "Se o filtro é o padrão da visão."
+                  },
+                  "is_public": {
+                    "type": "boolean",
+                    "description": "Se o filtro fica público na conta. Sem a permissão de alterar visibilidade, a API grava como privado."
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Condições do filtro. Quando enviadas, precisa haver ao menos uma. O teto é 30 condições depois de remover duplicatas; cada elemento de lista em `contains` / `not_contains` conta como uma. Detalhes em [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search#limites-da-busca-de-projetos).",
+                    "items": {
+                      "type": "object",
+                      "description": "Uma condição do filtro salvo. Usa o mesmo vocabulário da [busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo a filtrar."
+                        },
+                        "operator": {
+                          "type": "string",
+                          "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "greater_than",
+                            "greater_than_or_equals",
+                            "less_than",
+                            "less_than_or_equals",
+                            "is_null",
+                            "is_not_null"
+                          ],
+                          "description": "Operador da comparação, em minúsculas."
+                        },
+                        "value": {
+                          "description": "Valor a comparar; o tipo depende do campo e do operador. Pode ser nulo em `is_null` / `is_not_null`.",
+                          "nullable": true,
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "array",
+                              "items": {}
+                            },
+                            {
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logical_operator": {
+                          "type": "string",
+                          "enum": [
+                            "and",
+                            "or"
+                          ],
+                          "description": "Como a condição se junta à anterior: `and` (padrão) ou `or`."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por alguns campos.",
+                          "items": {
+                            "type": "object",
+                            "description": "Argumento exigido por alguns campos de filtro.",
+                            "properties": {
+                              "argument_key": {
+                                "type": "string",
+                                "description": "Chave do argumento (por exemplo o funil ou o campo do formulário)."
+                              },
+                              "argument_value_type": {
+                                "type": "string",
+                                "description": "FQCN do tipo do valor (por exemplo `App\\Models\\ProjectFunnel`)."
+                              },
+                              "argument_value_id": {
+                                "description": "ID do valor referenciado pelo argumento.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "integer"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "argument_key",
+                              "argument_value_type",
+                              "argument_value_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "operator"
+                      ]
+                    }
+                  },
+                  "sorts": {
+                    "type": "array",
+                    "description": "Ordenações gravadas com o filtro.",
+                    "items": {
+                      "type": "object",
+                      "description": "Uma ordenação gravada com o filtro.",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo de ordenação."
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ],
+                          "description": "Direção da ordenação."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por algumas ordenações.",
+                          "nullable": true,
+                          "items": {}
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "direction"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "model_class",
+                  "view_name"
+                ]
+              },
+              "example": {
+                "name": "Projetos em implantação",
+                "description": "Nome contém Implantação",
+                "model_class": "App\\Models\\Project",
+                "view_name": "projects_in_table",
+                "is_public": true,
+                "is_default": false,
+                "items": [
+                  {
+                    "field": "name",
+                    "operator": "contains",
+                    "value": "Implantação",
+                    "logical_operator": "and"
+                  }
+                ],
+                "sorts": [
+                  {
+                    "field": "created_at",
+                    "direction": "desc"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "Filtro salvo da conta.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID (UUID) do filtro salvo."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID da empresa (frame) dona do filtro."
+                        },
+                        "user_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true,
+                          "description": "ID do usuário dono. Nulo em filtros públicos sem dono."
+                        },
+                        "is_public": {
+                          "type": "boolean",
+                          "description": "Se o filtro é público na conta."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do filtro."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Descrição livre do filtro."
+                        },
+                        "model_class": {
+                          "type": "string",
+                          "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`)."
+                        },
+                        "view_name": {
+                          "type": "string",
+                          "description": "Nome da visão em que o filtro aparece (por exemplo `projects_in_table`)."
+                        },
+                        "is_default": {
+                          "type": "boolean",
+                          "description": "Se o filtro é o padrão da visão."
+                        },
+                        "items": {
+                          "type": "array",
+                          "description": "Condições do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Condição gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da condição."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo filtrado."
+                              },
+                              "operator": {
+                                "type": "string",
+                                "description": "Operador da comparação."
+                              },
+                              "value": {
+                                "description": "Valor gravado da condição.",
+                                "nullable": true
+                              },
+                              "logical_operator": {
+                                "type": "string",
+                                "description": "Operador lógico com a condição anterior."
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da condição no filtro."
+                              },
+                              "arguments": {
+                                "type": "array",
+                                "description": "Argumentos da condição, quando carregados.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Argumento gravado de uma condição.",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID do argumento."
+                                    },
+                                    "saved_filter_item_id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID da condição dona do argumento."
+                                    },
+                                    "argument_key": {
+                                      "type": "string",
+                                      "description": "Chave do argumento."
+                                    },
+                                    "argument_value_type": {
+                                      "type": "string",
+                                      "description": "FQCN do tipo do valor."
+                                    },
+                                    "argument_value_id": {
+                                      "description": "ID do valor referenciado.",
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "integer"
+                                        }
+                                      ]
+                                    },
+                                    "order": {
+                                      "type": "integer",
+                                      "description": "Ordem do argumento na condição."
+                                    },
+                                    "is_valid": {
+                                      "type": "boolean",
+                                      "description": "Indica se a referência do argumento ainda é válida."
+                                    },
+                                    "created_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data de criação."
+                                    },
+                                    "updated_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data da última atualização."
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "sorts": {
+                          "type": "array",
+                          "description": "Ordenações do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ordenação gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da ordenação."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo de ordenação."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ],
+                                "description": "Direção da ordenação."
+                              },
+                              "arguments": {
+                                "description": "Argumentos gravados da ordenação.",
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da ordenação no filtro."
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "description": "Dono do filtro, quando carregado.",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "ID do usuário."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Nome do usuário."
+                            },
+                            "avatar_url": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "URL do avatar do usuário."
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data de criação."
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data da última atualização."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "frame_id",
+                        "is_public",
+                        "name",
+                        "model_class",
+                        "view_name",
+                        "is_default",
+                        "created_at",
+                        "updated_at"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "data": {
+                    "id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "frame_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a407",
+                    "user_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a408",
+                    "is_public": true,
+                    "name": "Projetos em implantação",
+                    "description": "Nome contém Implantação",
+                    "model_class": "App\\Models\\Project",
+                    "view_name": "projects_in_table",
+                    "is_default": false,
+                    "items": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda5",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "name",
+                        "operator": "contains",
+                        "value": "Implantação",
+                        "logical_operator": "and",
+                        "order": 0,
+                        "arguments": [],
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "sorts": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda6",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "created_at",
+                        "direction": "desc",
+                        "arguments": null,
+                        "order": 0,
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "created_at": "2026-03-04T18:33:08.000000Z",
+                    "updated_at": "2026-03-04T18:33:08.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Corpo inválido ou filtro com mais condições do que o teto de 30",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: campo, operador ou valor inválido. `filter_too_complex`: mais condições do que o teto de 30 (depois de remover duplicatas).",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação. Presente quando `message` é `validation_errors`.",
+                      "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "filter_too_complex",
+                  "error": "The filter has 31 conditions; the limit is 30. Split it or remove conditions.",
+                  "limit": 30,
+                  "count": 31
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Atualizar um filtro salvo",
+        "description": "Atualiza um filtro salvo. O teto de 30 condições vale só para os `items` enviados agora; omitir `items` não revalida o filtro já gravado. Cada elemento de lista em `contains` / `not_contains` conta como uma condição. Acima do teto a API responde `filter_too_complex`.",
+        "operationId": "atualizarFiltroSalvoPatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Campos a atualizar. O teto de condições só vale se `items` vier no corpo.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Nome do filtro. Obrigatório na criação."
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Descrição livre do filtro."
+                  },
+                  "model_class": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`). Obrigatório na criação."
+                  },
+                  "view_name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Nome da visão em que o filtro aparece. Obrigatório na criação."
+                  },
+                  "is_default": {
+                    "type": "boolean",
+                    "description": "Se o filtro é o padrão da visão."
+                  },
+                  "is_public": {
+                    "type": "boolean",
+                    "description": "Se o filtro fica público na conta. Sem a permissão de alterar visibilidade, a API grava como privado."
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Condições do filtro. Quando enviadas, precisa haver ao menos uma. O teto é 30 condições depois de remover duplicatas; cada elemento de lista em `contains` / `not_contains` conta como uma. Detalhes em [Busca avançada](https://docs.olie.ai/api-reference/general/advanced-search#limites-da-busca-de-projetos).",
+                    "items": {
+                      "type": "object",
+                      "description": "Uma condição do filtro salvo. Usa o mesmo vocabulário da [busca avançada](https://docs.olie.ai/api-reference/general/advanced-search).",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo a filtrar."
+                        },
+                        "operator": {
+                          "type": "string",
+                          "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "greater_than",
+                            "greater_than_or_equals",
+                            "less_than",
+                            "less_than_or_equals",
+                            "is_null",
+                            "is_not_null"
+                          ],
+                          "description": "Operador da comparação, em minúsculas."
+                        },
+                        "value": {
+                          "description": "Valor a comparar; o tipo depende do campo e do operador. Pode ser nulo em `is_null` / `is_not_null`.",
+                          "nullable": true,
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "array",
+                              "items": {}
+                            },
+                            {
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logical_operator": {
+                          "type": "string",
+                          "enum": [
+                            "and",
+                            "or"
+                          ],
+                          "description": "Como a condição se junta à anterior: `and` (padrão) ou `or`."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por alguns campos.",
+                          "items": {
+                            "type": "object",
+                            "description": "Argumento exigido por alguns campos de filtro.",
+                            "properties": {
+                              "argument_key": {
+                                "type": "string",
+                                "description": "Chave do argumento (por exemplo o funil ou o campo do formulário)."
+                              },
+                              "argument_value_type": {
+                                "type": "string",
+                                "description": "FQCN do tipo do valor (por exemplo `App\\Models\\ProjectFunnel`)."
+                              },
+                              "argument_value_id": {
+                                "description": "ID do valor referenciado pelo argumento.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "integer"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "argument_key",
+                              "argument_value_type",
+                              "argument_value_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "operator"
+                      ]
+                    }
+                  },
+                  "sorts": {
+                    "type": "array",
+                    "description": "Ordenações gravadas com o filtro.",
+                    "items": {
+                      "type": "object",
+                      "description": "Uma ordenação gravada com o filtro.",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "description": "Campo de ordenação."
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ],
+                          "description": "Direção da ordenação."
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "description": "Argumentos extras exigidos por algumas ordenações.",
+                          "nullable": true,
+                          "items": {}
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "direction"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "model_class",
+                  "view_name"
+                ]
+              },
+              "example": {
+                "name": "Projetos em implantação",
+                "description": "Nome contém Implantação",
+                "model_class": "App\\Models\\Project",
+                "view_name": "projects_in_table",
+                "is_public": true,
+                "is_default": false,
+                "items": [
+                  {
+                    "field": "name",
+                    "operator": "contains",
+                    "value": "Implantação",
+                    "logical_operator": "and"
+                  }
+                ],
+                "sorts": [
+                  {
+                    "field": "created_at",
+                    "direction": "desc"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "Filtro salvo da conta.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID (UUID) do filtro salvo."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "ID da empresa (frame) dona do filtro."
+                        },
+                        "user_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true,
+                          "description": "ID do usuário dono. Nulo em filtros públicos sem dono."
+                        },
+                        "is_public": {
+                          "type": "boolean",
+                          "description": "Se o filtro é público na conta."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do filtro."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Descrição livre do filtro."
+                        },
+                        "model_class": {
+                          "type": "string",
+                          "description": "FQCN do modelo filtrado (por exemplo `App\\Models\\Project`)."
+                        },
+                        "view_name": {
+                          "type": "string",
+                          "description": "Nome da visão em que o filtro aparece (por exemplo `projects_in_table`)."
+                        },
+                        "is_default": {
+                          "type": "boolean",
+                          "description": "Se o filtro é o padrão da visão."
+                        },
+                        "items": {
+                          "type": "array",
+                          "description": "Condições do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Condição gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da condição."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo filtrado."
+                              },
+                              "operator": {
+                                "type": "string",
+                                "description": "Operador da comparação."
+                              },
+                              "value": {
+                                "description": "Valor gravado da condição.",
+                                "nullable": true
+                              },
+                              "logical_operator": {
+                                "type": "string",
+                                "description": "Operador lógico com a condição anterior."
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da condição no filtro."
+                              },
+                              "arguments": {
+                                "type": "array",
+                                "description": "Argumentos da condição, quando carregados.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Argumento gravado de uma condição.",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID do argumento."
+                                    },
+                                    "saved_filter_item_id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "ID da condição dona do argumento."
+                                    },
+                                    "argument_key": {
+                                      "type": "string",
+                                      "description": "Chave do argumento."
+                                    },
+                                    "argument_value_type": {
+                                      "type": "string",
+                                      "description": "FQCN do tipo do valor."
+                                    },
+                                    "argument_value_id": {
+                                      "description": "ID do valor referenciado.",
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "integer"
+                                        }
+                                      ]
+                                    },
+                                    "order": {
+                                      "type": "integer",
+                                      "description": "Ordem do argumento na condição."
+                                    },
+                                    "is_valid": {
+                                      "type": "boolean",
+                                      "description": "Indica se a referência do argumento ainda é válida."
+                                    },
+                                    "created_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data de criação."
+                                    },
+                                    "updated_at": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "description": "Data da última atualização."
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "sorts": {
+                          "type": "array",
+                          "description": "Ordenações do filtro, quando carregadas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ordenação gravada do filtro salvo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID da ordenação."
+                              },
+                              "saved_filter_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "ID do filtro salvo."
+                              },
+                              "field": {
+                                "type": "string",
+                                "description": "Campo de ordenação."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ],
+                                "description": "Direção da ordenação."
+                              },
+                              "arguments": {
+                                "description": "Argumentos gravados da ordenação.",
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Ordem da ordenação no filtro."
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data de criação."
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data da última atualização."
+                              }
+                            }
+                          }
+                        },
+                        "user": {
+                          "type": "object",
+                          "description": "Dono do filtro, quando carregado.",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "ID do usuário."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Nome do usuário."
+                            },
+                            "avatar_url": {
+                              "type": "string",
+                              "nullable": true,
+                              "description": "URL do avatar do usuário."
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data de criação."
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Data da última atualização."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "frame_id",
+                        "is_public",
+                        "name",
+                        "model_class",
+                        "view_name",
+                        "is_default",
+                        "created_at",
+                        "updated_at"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "data": {
+                    "id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "frame_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a407",
+                    "user_id": "019aeaa3-b2d5-71f6-84c5-322f66c1a408",
+                    "is_public": true,
+                    "name": "Projetos em implantação",
+                    "description": "Nome contém Implantação",
+                    "model_class": "App\\Models\\Project",
+                    "view_name": "projects_in_table",
+                    "is_default": false,
+                    "items": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda5",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "name",
+                        "operator": "contains",
+                        "value": "Implantação",
+                        "logical_operator": "and",
+                        "order": 0,
+                        "arguments": [],
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "sorts": [
+                      {
+                        "id": "019b329a-4346-7064-bba3-e7c19057cda6",
+                        "saved_filter_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                        "field": "created_at",
+                        "direction": "desc",
+                        "arguments": null,
+                        "order": 0,
+                        "created_at": "2026-03-04T18:33:08.000000Z",
+                        "updated_at": "2026-03-04T18:33:08.000000Z"
+                      }
+                    ],
+                    "created_at": "2026-03-04T18:33:08.000000Z",
+                    "updated_at": "2026-03-04T18:33:08.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Corpo inválido ou filtro com mais condições do que o teto de 30",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso. `validation_errors`: campo, operador ou valor inválido. `filter_too_complex`: mais condições do que o teto de 30 (depois de remover duplicatas).",
+                      "enum": [
+                        "validation_errors",
+                        "filter_too_complex"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação. Presente quando `message` é `validation_errors`.",
+                      "properties": {}
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Teto de condições. Presente quando `message` é `filter_too_complex`."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Quantidade de condições contadas no filtro. Presente quando `message` é `filter_too_complex`."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "filter_too_complex",
+                  "error": "The filter has 31 conditions; the limit is 30. Split it or remove conditions.",
+                  "limit": 30,
+                  "count": 31
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "saved-filters",
+          "Filtros salvos"
+        ],
+        "summary": "Excluir um filtro salvo",
+        "description": "Remove o filtro salvo. A resposta é HTTP 204 sem corpo.",
+        "operationId": "excluirFiltroSalvo",
+        "responses": {
+          "204": {
+            "description": "Filtro excluído"
+          },
+          "404": {
+            "description": "Filtro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/management/user-alias": {
       "post": {
         "tags": [
