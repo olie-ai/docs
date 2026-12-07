@@ -11935,9 +11935,6 @@
                             },
                             {
                               "type": "object"
-                            },
-                            {
-                              "type": "null"
                             }
                           ]
                         },
@@ -12147,15 +12144,8 @@
                       "description": "Descrição legível do erro. Presente em `too_many_concurrent_requests`."
                     },
                     "wait_seconds": {
-                      "description": "Segundos até uma nova chamada ser aceita. Presente quando `message` é `too_many_requests`.",
-                      "oneOf": [
-                        {
-                          "type": "integer"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "type": "integer",
+                      "description": "Segundos até uma nova chamada ser aceita. Presente quando `message` é `too_many_requests`."
                     },
                     "limit": {
                       "type": "integer",
