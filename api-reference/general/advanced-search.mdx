@@ -2,7 +2,7 @@
 title: 'Busca avançada'
 icon: 'brackets-curly'
 description: 'Filtros com operadores, combinação com and e or e ordenação múltipla no corpo de requisições POST de busca.'
-keywords: ['busca avançada', 'filtros', 'filters', 'sorting', 'ordenação', 'operadores', 'operator', 'logical_operator', 'arguments', 'search', 'system/params', 'validation_errors']
+keywords: ['busca avançada', 'filtros', 'filters', 'sorting', 'ordenação', 'operadores', 'operator', 'logical_operator', 'arguments', 'search', 'system/params', 'validation_errors', 'filter_too_complex', 'filter_query_timeout', 'too_many_concurrent_requests']
 ---
 
 A busca avançada filtra e ordena listagens com critérios enviados no corpo de uma requisição `POST`. Esta página mostra a estrutura dos filtros e das ordenações, os operadores aceitos, como descobrir os campos disponíveis e como tratar os erros.
@@ -112,6 +112,8 @@ Com uma lista em `contains`, o item precisa conter **ao menos um** dos valores. 
 ```
 
 O objeto com a chave `id` é o formato que a interface envia em campos com hydrate. Se `id` for um texto, a API compara esse texto de forma literal, sem busca parcial. Se `id` for uma lista, valem as mesmas regras de lista acima.
+
+Nos campos de vínculo por id — por exemplo `funnel_tags`, `funnels`, `funnel_steps`, `project_groups`, `assignees` e `tags` em clientes ou contatos — `contains` e `not_contains` comparam o id de forma exata, sem busca parcial. Isso vale para valor escalar, lista ou objeto com `id`.
 
 ## Combinar filtros com and e or
 
@@ -368,6 +370,21 @@ Cada item de `params.filters` descreve um campo que você pode usar em `filters[
 
 Os itens de `params.sorting` trazem o `name` a usar em `sorting[].field`. Quando a ordenação precisa de contexto, a lista `arguments` vem no mesmo formato dos filtros. Ordenar por resposta do formulário do funil (`project_funnel_assignments_answer_pool`) exige o id do funil e o id do campo, nessa ordem.
 
+## Limites da busca de projetos
+
+A busca de projetos (`POST /api/management/projects/search`) e a pré-visualização de filtro (`POST /api/management/projects/filter-preview`) limitam o tamanho e o tempo da consulta. A busca de clientes e a de contatos não aplicam estes tetos. O carregamento da **Visão kanban** (`POST /api/management/get-step-data`) usa o mesmo teto de condições e o mesmo tempo máximo. Ao criar ou atualizar um **filtro salvo**, só o teto de condições se aplica.
+
+| Limite | Valor |
+| --- | --- |
+| Condições em `filters` | **30**, depois de remover duplicatas que não mudam o resultado |
+| Tempo da consulta | **30 segundos** |
+| Consultas simultâneas do mesmo endpoint | **3** por usuário ou aplicação |
+| Pré-visualizações por minuto | **30** (`filter-preview` apenas) |
+
+Cada elemento de uma lista em `contains` ou `not_contains` conta como uma condição. Se o filtro passar do teto, a API responde `filter_too_complex`. Se a consulta passar de 30 segundos, responde `filter_query_timeout`. Se você já tiver 3 chamadas do mesmo endpoint em andamento, a próxima responde `too_many_concurrent_requests`. Na pré-visualização, acima de 30 chamadas por minuto a resposta é `too_many_requests`. Os casos estão em [Tratamento de erros](#tratamento-de-erros).
+
+Os números também estão em [Limites e tetos](/guides/fundamentals/limits#api).
+
 ## Tratamento de erros
 
 Quando um filtro não é válido, a API responde com HTTP 422, `message: "validation_errors"` e o detalhe em `validation`, como em qualquer [erro de validação](/api-reference/general/response-structure#erros-de-validação). Consulte o [endpoint de metadados](#descobrindo-campos-disponíveis) para ver o que o campo aceita.
@@ -471,6 +488,54 @@ A API recusa o filtro quando `contains` ou `not_contains` recebe um array que n�
 ```
 
 Para resolver, envie um texto, um número, um booleano, uma lista desses valores ou um objeto com a chave `id`.
+
+### Filtro grande demais
+
+Na busca de projetos, na pré-visualização de filtro e no carregamento da **Visão kanban** (`get-step-data`), a API recusa o filtro quando ele passa do [limite de condições](#limites-da-busca-de-projetos). O mesmo vale ao criar ou atualizar um **filtro salvo**. A resposta é HTTP 422, `message: "filter_too_complex"`, com `limit` (teto) e `count` (quantas condições o filtro tem depois da contagem):
+
+```json
+{
+  "response": false,
+  "message": "filter_too_complex",
+  "error": "The filter has 31 conditions; the limit is 30. Split it or remove conditions.",
+  "limit": 30,
+  "count": 31
+}
+```
+
+Para resolver, divida a busca ou remova condições até ficar dentro do teto.
+
+### Consulta demorada demais
+
+Na busca de projetos, na pré-visualização de filtro e no carregamento da **Visão kanban** (`get-step-data`), se a consulta passar de 30 segundos, a API interrompe e responde HTTP 422, `message: "filter_query_timeout"`, com `limit_ms`:
+
+```json
+{
+  "response": false,
+  "message": "filter_query_timeout",
+  "error": "The filter took longer than 30000 ms to run. Use fewer or simpler conditions.",
+  "limit_ms": 30000
+}
+```
+
+Para resolver, use menos condições ou condições mais simples.
+
+### Muitas consultas ao mesmo tempo
+
+Na busca de projetos e na pré-visualização de filtro, se você já tiver 3 consultas desse endpoint em andamento, a próxima responde HTTP 429, `message: "too_many_concurrent_requests"`, com `limit`:
+
+```json
+{
+  "response": false,
+  "message": "too_many_concurrent_requests",
+  "error": "You already have 3 of these requests running. Wait for one to finish.",
+  "limit": 3
+}
+```
+
+Para resolver, espere uma das consultas terminar e envie de novo.
+
+Na pré-visualização, se você passar de 30 chamadas por minuto, a API responde HTTP 429, `message: "too_many_requests"`, com `wait_seconds`. Espere o intervalo indicado e envie de novo.
 
 ## Páginas relacionadas
 
