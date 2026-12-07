@@ -372,7 +372,7 @@ Os itens de `params.sorting` trazem o `name` a usar em `sorting[].field`. Quando
 
 ## Limites da busca de projetos
 
-A busca de projetos (`POST /api/management/projects/search`) e a pré-visualização de filtro (`POST /api/management/projects/filter-preview`) limitam o tamanho e o tempo da consulta. A busca de clientes e a de contatos não aplicam estes tetos. O carregamento da **Visão kanban** (`POST /api/management/get-step-data`) usa o mesmo teto de condições e o mesmo tempo máximo. Ao criar ou atualizar um **filtro salvo**, só o teto de condições se aplica.
+A busca de projetos (`POST /api/management/projects/search`) e a pré-visualização de filtro (`POST /api/management/projects/filter-preview`) limitam o tamanho e o tempo da consulta. A busca de clientes e a de contatos não aplicam estes tetos. O carregamento da **Visão kanban** (`POST /api/management/get-step-data`) usa o mesmo teto de condições e o mesmo tempo máximo. Ao criar ou atualizar um **filtro salvo** (`POST` / `PUT /api/management/saved-filters`), só o teto de condições se aplica.
 
 | Limite | Valor |
 | --- | --- |
@@ -491,7 +491,7 @@ Para resolver, envie um texto, um número, um booleano, uma lista desses valores
 
 ### Filtro grande demais
 
-Na busca de projetos, na pré-visualização de filtro e no carregamento da **Visão kanban** (`get-step-data`), a API recusa o filtro quando ele passa do [limite de condições](#limites-da-busca-de-projetos). O mesmo vale ao criar ou atualizar um **filtro salvo**. A resposta é HTTP 422, `message: "filter_too_complex"`, com `limit` (teto) e `count` (quantas condições o filtro tem depois da contagem):
+Na busca de projetos, na pré-visualização de filtro e no carregamento da **Visão kanban** (`get-step-data`), a API recusa o filtro quando ele passa do [limite de condições](#limites-da-busca-de-projetos). O mesmo vale ao criar ou atualizar um **filtro salvo** (`POST` / `PUT /api/management/saved-filters`). A resposta é HTTP 422, `message: "filter_too_complex"`, com `limit` (teto) e `count` (quantas condições o filtro tem depois da contagem):
 
 ```json
 {
