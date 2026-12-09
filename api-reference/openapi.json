@@ -14298,6 +14298,570 @@
         }
       }
     },
+    "/api/management/project-funnels": {
+      "get": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Listar funis de projeto",
+        "description": "Lista os funis da conta na ordem de exibição, com paginação. Cada item traz a área de negócio e as contagens de projetos, etapas, etiquetas, status e anexos. **Só retorna os funis ativos por padrão** — envie `filter[condition]=inactive` para os inativos e `filter[trashed]=with` ou `only` para incluir os arquivados. Funis que o autenticado não tem permissão de ver são omitidos, e o `meta.total` já reflete esse recorte. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels), [Paginação](https://docs.olie.ai/api-reference/general/pagination) e [Filtros básicos](https://docs.olie.ai/api-reference/general/basic-filters).",
+        "operationId": "listarFunisDeProjeto",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Número da página. Padrão: 1.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Itens por página. Padrão: 30. Máximo: 100.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 30
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Termo buscado no nome do funil.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[condition]",
+            "in": "query",
+            "description": "Situação do funil: `active` (padrão quando o parâmetro é omitido) ou `inactive`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[name]",
+            "in": "query",
+            "description": "Nome exato do funil.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[business_area.id]",
+            "in": "query",
+            "description": "ID da área de negócio dona dos funis.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[trashed]",
+            "in": "query",
+            "description": "Arquivados: `with` inclui, `only` retorna apenas eles, `without` (padrão) omite.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Dados da paginação.",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer",
+                          "description": "Página retornada."
+                        },
+                        "from": {
+                          "type": "integer",
+                          "description": "Posição do primeiro item da página no total.",
+                          "nullable": true
+                        },
+                        "to": {
+                          "type": "integer",
+                          "description": "Posição do último item da página no total.",
+                          "nullable": true
+                        },
+                        "last_page": {
+                          "type": "integer",
+                          "description": "Número da última página."
+                        },
+                        "per_page": {
+                          "type": "integer",
+                          "description": "Itens por página."
+                        },
+                        "total": {
+                          "type": "integer",
+                          "description": "Total de itens encontrados."
+                        }
+                      }
+                    },
+                    "project_funnels": {
+                      "type": "array",
+                      "description": "Funis da página atual.",
+                      "items": {
+                        "type": "object",
+                        "description": "Funil na listagem.",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "description": "ID do funil."
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Nome do funil."
+                          },
+                          "prefix": {
+                            "type": "string",
+                            "description": "Prefixo usado no código dos projetos do funil."
+                          },
+                          "frame_id": {
+                            "type": "string",
+                            "description": "ID (UUID) da conta dona do funil.",
+                            "format": "uuid"
+                          },
+                          "condition": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "inactive"
+                            ],
+                            "description": "Situação do funil."
+                          },
+                          "allow_multi_step": {
+                            "type": "boolean",
+                            "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                          },
+                          "project_term": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "Termo do projeto deste funil."
+                          },
+                          "show_cost_info": {
+                            "type": "boolean",
+                            "description": "Indica se as informações de custo aparecem no funil."
+                          },
+                          "allow_execution": {
+                            "type": "boolean",
+                            "description": "Indica se o funil permite cronometrar execução."
+                          },
+                          "business_area": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "Área de negócio do funil.",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID da área de negócio."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Nome da área de negócio."
+                              }
+                            }
+                          },
+                          "business_area_id": {
+                            "type": "integer",
+                            "description": "ID da área de negócio do funil.",
+                            "nullable": true
+                          },
+                          "form_id": {
+                            "type": "integer",
+                            "description": "ID do formulário de vínculo do funil.",
+                            "nullable": true
+                          },
+                          "attachments_count": {
+                            "type": "integer",
+                            "description": "Quantidade de anexos do funil."
+                          },
+                          "projects_count": {
+                            "type": "integer",
+                            "description": "Quantidade de projetos vinculados ao funil."
+                          },
+                          "status_count": {
+                            "type": "integer",
+                            "description": "Quantidade de status do funil."
+                          },
+                          "steps_count": {
+                            "type": "integer",
+                            "description": "Quantidade de etapas do funil."
+                          },
+                          "tags_count": {
+                            "type": "integer",
+                            "description": "Quantidade de etiquetas do funil."
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "description": "Data de criação.",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "description": "Data da última alteração.",
+                            "format": "date-time"
+                          },
+                          "deleted_at": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Data de arquivamento, quando o funil está arquivado.",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "meta",
+                    "project_funnels"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "meta": {
+                    "current_page": 1,
+                    "from": 1,
+                    "to": 1,
+                    "last_page": 1,
+                    "per_page": 30,
+                    "total": 1
+                  },
+                  "project_funnels": [
+                    {
+                      "id": 120,
+                      "name": "Vendas inbound",
+                      "prefix": "VI",
+                      "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                      "condition": "active",
+                      "allow_multi_step": false,
+                      "project_term": null,
+                      "show_cost_info": true,
+                      "allow_execution": true,
+                      "business_area": null,
+                      "business_area_id": null,
+                      "form_id": null,
+                      "attachments_count": 0,
+                      "projects_count": 0,
+                      "status_count": 0,
+                      "steps_count": 0,
+                      "tags_count": 0,
+                      "created_at": "2026-12-07T18:11:19.000000Z",
+                      "updated_at": "2026-12-07T18:11:19.000000Z",
+                      "deleted_at": null
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Criar um funil de projeto",
+        "description": "Cria um funil só com os campos gerais — nome, prefixo, condição, termo do projeto, flags e vínculos com área de negócio e formulário. Não cria etapas, etiquetas, status nem o restante da configuração: isso continua no endpoint de salvar o funil inteiro. Se `prefix` vier vazio ou omitido, a API gera um a partir do nome. `null` em flags opcionais e em `prefix` equivale a omitir o campo (os padrões da conta entram). Criar um funil **ativo** quando a conta já está no limite de funis ativos responde 402; para criar mesmo assim, envie `condition` como `inactive`. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "operationId": "criarFunilDeProjeto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do funil. Obrigatório."
+                  },
+                  "prefix": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "description": "Prefixo alfanumérico do código dos projetos. Se omitido ou nulo, a API gera a partir do nome."
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ],
+                    "nullable": true,
+                    "description": "Situação inicial. Padrão: `active`."
+                  },
+                  "project_term": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Termo do projeto deste funil."
+                  },
+                  "allow_multi_step": {
+                    "type": "boolean",
+                    "nullable": true,
+                    "description": "Se o projeto pode ocupar várias etapas ao mesmo tempo. Padrão: `false`."
+                  },
+                  "show_cost_info": {
+                    "type": "boolean",
+                    "nullable": true,
+                    "description": "Se as informações de custo aparecem no funil. Padrão: `true`."
+                  },
+                  "allow_execution": {
+                    "type": "boolean",
+                    "nullable": true,
+                    "description": "Se o funil permite cronometrar execução. Padrão: `true`."
+                  },
+                  "business_area_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID da área de negócio da conta."
+                  },
+                  "form_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID do formulário dinâmico de vínculo do funil."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Vendas inbound",
+                "allow_multi_step": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil criado.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Termo do projeto deste funil."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil.",
+                          "nullable": true
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil.",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "project_funnel"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "project_funnel": {
+                    "id": 120,
+                    "name": "Vendas inbound",
+                    "prefix": "VI",
+                    "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "condition": "active",
+                    "allow_multi_step": false,
+                    "project_term": null,
+                    "show_cost_info": true,
+                    "allow_execution": true,
+                    "business_area_id": null,
+                    "form_id": null,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:11:19.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de funis ativos atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro; nesta resposta sempre `project_funnel_max_limit_exceeded`."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "object_type": {
+                      "type": "string",
+                      "description": "Tipo de objeto cujo limite foi atingido."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Quantidade máxima de funis ativos permitida pelo plano."
+                    },
+                    "usage": {
+                      "type": "integer",
+                      "description": "Quantidade de funis ativos já existentes na conta."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "project_funnel",
+                  "limit": 5,
+                  "usage": 5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação daquele campo.",
+                      "properties": {}
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error",
+                    "validation"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "O campo name é obrigatório.",
+                  "validation": {
+                    "name": [
+                      "O campo name é obrigatório."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/management/project-funnels/reorder": {
       "post": {
         "tags": [
@@ -14305,7 +14869,7 @@
           "Funis"
         ],
         "summary": "Reordenar funis de projeto",
-        "description": "Define a ordem de exibição dos funis da conta. A posição de cada funil é a posição dele no array enviado — o primeiro ID vira o primeiro funil da lista. Funis arquivados também podem ser reordenados. A ordem vale para toda a conta, não por usuário.",
+        "description": "Define a ordem de exibição dos funis da conta. A posição de cada funil é a posição dele no array enviado — o primeiro ID vira o primeiro funil da lista. Funis arquivados também podem ser reordenados. A ordem vale para toda a conta, não por usuário. Funis de fora da lista mantêm a ordem, salvo se ela colidir com uma posição listada: nesse caso, eles vão para o próximo slot livre depois da lista, para que nenhum funil da conta compartilhe a mesma ordem.",
         "operationId": "reordenarFunisDeProjeto",
         "responses": {
           "200": {
@@ -15411,13 +15975,231 @@
       }
     },
     "/api/management/project-funnels/{project_funnel}": {
+      "get": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Obter um funil de projeto",
+        "description": "Retorna a configuração completa do funil: etapas com checklists, restrições, anexos, formulário e assistentes, além de etiquetas, status, bloqueios, projetos-modelo, área de negócio e a lista de usuários com acesso. Cada restrição inclui `active`: `false` indica que a regra está salva e não é avaliada na movimentação. Quando o autenticado é um usuário, a resposta também traz `funnel_view_configs` com a configuração de quadro dele. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
+        "operationId": "obterFunilDeProjetoPorId",
+        "parameters": [
+          {
+            "name": "include_automations",
+            "in": "query",
+            "description": "Quando `true`, inclui as automações de cada etapa.",
+            "schema": {
+              "type": "boolean"
+            },
+            "example": false
+          },
+          {
+            "name": "with_trashed_relations",
+            "in": "query",
+            "description": "Quando `true`, inclui etiquetas e status arquivados nas relações do funil.",
+            "schema": {
+              "type": "boolean"
+            },
+            "example": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil com a configuração completa.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Termo do projeto deste funil."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil.",
+                          "nullable": true
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil.",
+                          "nullable": true
+                        },
+                        "steps": {
+                          "type": "array",
+                          "description": "Etapas do funil.",
+                          "items": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        },
+                        "tags": {
+                          "type": "array",
+                          "description": "Etiquetas do funil.",
+                          "items": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        },
+                        "funnel_status": {
+                          "type": "array",
+                          "description": "Status do funil.",
+                          "items": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "description": "Anexos do funil.",
+                          "items": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        },
+                        "template_projects": {
+                          "type": "array",
+                          "description": "Projetos-modelo vinculados ao funil.",
+                          "items": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        },
+                        "business_area": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Área de negócio do funil."
+                        },
+                        "form": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Formulário de vínculo do funil."
+                        },
+                        "access": {
+                          "type": "array",
+                          "description": "Usuários com acesso ao funil e o alcance de cada um.",
+                          "items": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "funnel_view_configs": {
+                      "type": "array",
+                      "description": "Configuração de quadro do usuário autenticado. Ausente quando o autenticado não é um usuário.",
+                      "items": {
+                        "type": "object",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "project_funnel"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "project_funnel": {
+                    "id": 120,
+                    "name": "Vendas inbound",
+                    "prefix": "VI",
+                    "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "condition": "active",
+                    "allow_multi_step": false,
+                    "project_term": null,
+                    "show_cost_info": true,
+                    "allow_execution": true,
+                    "business_area_id": null,
+                    "form_id": null,
+                    "steps": [],
+                    "tags": [],
+                    "funnel_status": [],
+                    "attachments": [],
+                    "template_projects": [],
+                    "business_area": null,
+                    "form": null,
+                    "access": [],
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:11:19.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "project-funnels",
           "Funis"
         ],
-        "summary": "Definir modelo de configuração do funil",
-        "description": "Define qual modelo de configuração de quadro o funil passa a usar. É o único campo que este endpoint altera — o restante da configuração do funil é salvo pelo endpoint de criação/edição. O modelo precisa pertencer ao próprio funil; enviar `null` desfaz a associação. Ver [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
+        "summary": "Atualizar um funil de projeto",
+        "description": "Atualiza só os campos gerais do funil — nome, prefixo, condição, termo do projeto, flags, área de negócio, formulário e modelo de configuração de quadro. Envie apenas o que quiser mudar. `null` ou vazio em `prefix` não altera o prefixo atual; `null` em `business_area_id`, `form_id`, `project_term` e `funnel_config_template_id` limpa o valor. O modelo de quadro precisa pertencer ao próprio funil. Etapas, etiquetas e o restante da configuração continuam no endpoint de salvar o funil inteiro. Reativar um funil inativo quando a conta já está no limite de funis ativos responde 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
         "operationId": "atualizarFunilDeProjeto",
         "requestBody": {
           "content": {
@@ -15425,18 +16207,62 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do funil."
+                  },
+                  "prefix": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "description": "Novo prefixo alfanumérico. `null` ou vazio não altera o prefixo atual."
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ],
+                    "description": "Situação do funil. Reativar um funil inativo respeita o limite de funis ativos."
+                  },
+                  "project_term": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Termo do projeto deste funil. `null` limpa o termo."
+                  },
+                  "allow_multi_step": {
+                    "type": "boolean",
+                    "description": "Se o projeto pode ocupar várias etapas ao mesmo tempo."
+                  },
+                  "show_cost_info": {
+                    "type": "boolean",
+                    "description": "Se as informações de custo aparecem no funil."
+                  },
+                  "allow_execution": {
+                    "type": "boolean",
+                    "description": "Se o funil permite cronometrar execução."
+                  },
+                  "business_area_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID da área de negócio. `null` remove o vínculo."
+                  },
+                  "form_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID do formulário de vínculo. `null` remove o vínculo."
+                  },
                   "funnel_config_template_id": {
                     "type": "integer",
-                    "description": "ID do modelo de configuração de quadro do próprio funil. Nulo desfaz a associação."
+                    "nullable": true,
+                    "description": "ID do modelo de configuração de quadro do próprio funil. `null` desfaz a associação."
                   }
                 }
               },
-              "examples": {
-                "Atualizar funil de projeto": {
-                  "value": {
-                    "funnel_config_template_id": null
-                  }
-                }
+              "example": {
+                "name": "Vendas inbound",
+                "show_cost_info": false
               }
             }
           }
@@ -15452,20 +16278,442 @@
                     "response": {
                       "type": "boolean",
                       "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil atualizado.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Termo do projeto deste funil."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil.",
+                          "nullable": true
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil.",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
                     }
                   },
                   "required": [
-                    "response"
+                    "response",
+                    "project_funnel"
                   ]
                 },
                 "example": {
-                  "response": true
+                  "response": true,
+                  "project_funnel": {
+                    "id": 120,
+                    "name": "Vendas inbound",
+                    "prefix": "VI",
+                    "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "condition": "active",
+                    "allow_multi_step": false,
+                    "project_term": null,
+                    "show_cost_info": false,
+                    "allow_execution": true,
+                    "business_area_id": null,
+                    "form_id": null,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:25:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de funis ativos atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro; nesta resposta sempre `project_funnel_max_limit_exceeded`."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "object_type": {
+                      "type": "string",
+                      "description": "Tipo de objeto cujo limite foi atingido."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Quantidade máxima de funis ativos permitida pelo plano."
+                    },
+                    "usage": {
+                      "type": "integer",
+                      "description": "Quantidade de funis ativos já existentes na conta."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "project_funnel",
+                  "limit": 5,
+                  "usage": 5
                 }
               }
             }
           },
           "422": {
-            "description": "Modelo de outro funil",
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação daquele campo.",
+                      "properties": {}
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error",
+                    "validation"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The selected funnel config template id is invalid.",
+                  "validation": {
+                    "funnel_config_template_id": [
+                      "The selected funnel config template id is invalid."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Atualizar um funil de projeto",
+        "description": "Atualiza só os campos gerais do funil — nome, prefixo, condição, termo do projeto, flags, área de negócio, formulário e modelo de configuração de quadro. Envie apenas o que quiser mudar. `null` ou vazio em `prefix` não altera o prefixo atual; `null` em `business_area_id`, `form_id`, `project_term` e `funnel_config_template_id` limpa o valor. O modelo de quadro precisa pertencer ao próprio funil. Etapas, etiquetas e o restante da configuração continuam no endpoint de salvar o funil inteiro. Reativar um funil inativo quando a conta já está no limite de funis ativos responde 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
+        "operationId": "atualizarFunilDeProjetoPatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do funil."
+                  },
+                  "prefix": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 2,
+                    "maxLength": 10,
+                    "description": "Novo prefixo alfanumérico. `null` ou vazio não altera o prefixo atual."
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ],
+                    "description": "Situação do funil. Reativar um funil inativo respeita o limite de funis ativos."
+                  },
+                  "project_term": {
+                    "type": "object",
+                    "nullable": true,
+                    "description": "Termo do projeto deste funil. `null` limpa o termo."
+                  },
+                  "allow_multi_step": {
+                    "type": "boolean",
+                    "description": "Se o projeto pode ocupar várias etapas ao mesmo tempo."
+                  },
+                  "show_cost_info": {
+                    "type": "boolean",
+                    "description": "Se as informações de custo aparecem no funil."
+                  },
+                  "allow_execution": {
+                    "type": "boolean",
+                    "description": "Se o funil permite cronometrar execução."
+                  },
+                  "business_area_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID da área de negócio. `null` remove o vínculo."
+                  },
+                  "form_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID do formulário de vínculo. `null` remove o vínculo."
+                  },
+                  "funnel_config_template_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "ID do modelo de configuração de quadro do próprio funil. `null` desfaz a associação."
+                  }
+                }
+              },
+              "example": {
+                "name": "Vendas inbound",
+                "show_cost_info": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil atualizado.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Termo do projeto deste funil."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil.",
+                          "nullable": true
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil.",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "project_funnel"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "project_funnel": {
+                    "id": 120,
+                    "name": "Vendas inbound",
+                    "prefix": "VI",
+                    "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "condition": "active",
+                    "allow_multi_step": false,
+                    "project_term": null,
+                    "show_cost_info": false,
+                    "allow_execution": true,
+                    "business_area_id": null,
+                    "form_id": null,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:25:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de funis ativos atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro; nesta resposta sempre `project_funnel_max_limit_exceeded`."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "object_type": {
+                      "type": "string",
+                      "description": "Tipo de objeto cujo limite foi atingido."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Quantidade máxima de funis ativos permitida pelo plano."
+                    },
+                    "usage": {
+                      "type": "integer",
+                      "description": "Quantidade de funis ativos já existentes na conta."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "project_funnel",
+                  "limit": 5,
+                  "usage": 5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
             "content": {
               "application/json": {
                 "schema": {
@@ -15523,6 +16771,408 @@
           "example": ""
         }
       ]
+    },
+    "/api/management/project-funnels/{project_funnel}/archive": {
+      "post": {
+        "tags": [
+          "project-funnels",
+          "Ciclo de vida"
+        ],
+        "summary": "Arquivar um funil",
+        "description": "Arquiva o funil, tirando-o das listagens do dia a dia sem apagar o histórico — a operação é reversível pelo endpoint de restauração. Só funciona com o funil vazio: havendo qualquer projeto vinculado, a requisição é recusada com `archive_funnel_error_message` e o funil permanece como está. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "operationId": "arquivarFunilPorId",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil arquivado.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Termo do projeto deste funil."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil.",
+                          "nullable": true
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil.",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "project_funnel"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "project_funnel": {
+                    "id": 120,
+                    "name": "Vendas inbound",
+                    "prefix": "VI",
+                    "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "condition": "active",
+                    "allow_multi_step": false,
+                    "project_term": null,
+                    "show_cost_info": true,
+                    "allow_execution": true,
+                    "business_area_id": null,
+                    "form_id": null,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:11:19.000000Z",
+                    "deleted_at": "2026-12-07T18:20:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Funil com projetos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "archive_funnel_error_message",
+                  "error": "Cannot archive a project funnel that still has linked projects"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_funnel",
+            "in": "path",
+            "required": true,
+            "description": "ID do funil de projeto.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 120
+          }
+        ]
+      }
+    },
+    "/api/management/project-funnels/{project_funnel_id}/restore": {
+      "post": {
+        "tags": [
+          "project-funnels",
+          "Ciclo de vida"
+        ],
+        "summary": "Restaurar um funil",
+        "description": "Traz de volta um funil arquivado, com a configuração que ele tinha. O funil volta a aparecer nas listagens e a aceitar projetos. Se o funil estava ativo e a conta já está no limite de funis ativos, a restauração é recusada com status 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "operationId": "restaurarFunilPorId",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil restaurado.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Termo do projeto deste funil."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil.",
+                          "nullable": true
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil.",
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "project_funnel"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "project_funnel": {
+                    "id": 120,
+                    "name": "Vendas inbound",
+                    "prefix": "VI",
+                    "frame_id": "019b329a-4346-7064-bba3-e7c19057cda4",
+                    "condition": "active",
+                    "allow_multi_step": false,
+                    "project_term": null,
+                    "show_cost_info": true,
+                    "allow_execution": true,
+                    "business_area_id": null,
+                    "form_id": null,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:11:19.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de funis ativos atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro; nesta resposta sempre `project_funnel_max_limit_exceeded`."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "object_type": {
+                      "type": "string",
+                      "description": "Tipo de objeto cujo limite foi atingido."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "Quantidade máxima de funis ativos permitida pelo plano."
+                    },
+                    "usage": {
+                      "type": "integer",
+                      "description": "Quantidade de funis ativos já existentes na conta."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "project_funnel",
+                  "limit": 5,
+                  "usage": 5
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em respostas de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mapa de campo para as mensagens de validação daquele campo.",
+                      "properties": {}
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error",
+                    "validation"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "O campo project funnel id deve ser um número inteiro.",
+                  "validation": {
+                    "project_funnel_id": [
+                      "O campo project funnel id deve ser um número inteiro."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "project_funnel_id",
+            "in": "path",
+            "required": true,
+            "description": "ID do funil de projeto arquivado.",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 120
+          }
+        ]
+      }
     },
     "/api/management/funnel-steps/{funnel_step_id}/projects": {
       "post": {
