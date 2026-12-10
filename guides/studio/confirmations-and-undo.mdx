@@ -1,0 +1,120 @@
+---
+title: "Confirmações, planos e desfazer"
+description: "Entenda quando o Studio pede a sua confirmação, como ler um plano de configuração e como desfazer o que ele alterou na conta"
+keywords: ["studio", "confirmação", "confirmar", "plano", "plano de configuração", "desfazer", "voltar como estava", "histórico", "Teste Studio", "segurança"]
+---
+
+O Studio altera a sua conta de verdade: cria funis, muda formulários, move projetos e liga automações. Para que nada importante aconteça sem você ver, algumas ações só rodam depois da sua confirmação. Esta página explica quais ações pedem confirmação, como ler um plano antes de aprovar e como desfazer uma alteração.
+
+Para o uso geral das conversas, veja [Conversas e arquivos no Studio](/guides/studio/conversations-and-files).
+
+## Por que o Studio pede confirmação
+
+Quem decide se uma ação precisa de confirmação é a Olie, e não a IA. Antes de executar uma ação sensível, a Olie retém o pedido e mostra para você o que vai acontecer. O Studio não consegue pular essa etapa, mesmo que alguém peça na conversa ou que um texto nos dados da conta tente instruir o contrário.
+
+O Studio também age sempre com as suas permissões. Se você não pode fazer algo na Olie, o Studio também não pode fazer por você. Veja [Acesso ao Studio](/guides/users/roles-permissions#acesso-ao-studio).
+
+## O que pede confirmação
+
+As ações que pedem confirmação são as que apagam algo, afetam muitos itens ou têm efeito fora da conta:
+
+- **Exclusões e remoções:** excluir, arquivar, desativar, desvincular ou mesclar itens.
+- **Alterações em massa:** alterar vários itens de uma vez e importar dados de uma planilha.
+- **Configurações que removem itens:** salvar um funil, formulário ou automação tirando partes que já existiam.
+- **Efeitos fora da conta:** enviar convites, e-mails e mensagens de WhatsApp, criar links públicos, mexer em integrações e webhooks.
+- **Automações que mandam algo para fora:** criar uma automação desse tipo ou mudar o destinatário ou o endereço dela.
+- **Ações financeiras:** mexer em créditos, plano, faturas e templates do Marketplace.
+- **Agentes de IA:** criar ou alterar agentes e assistentes de etapa.
+- **Apps:** publicar, compartilhar, voltar para uma versão anterior, excluir e fazer um teste real. Veja [Criando apps](/guides/apps/creating-apps).
+
+Fora dessas ações, como em consultas e análises, o Studio executa sem pedir confirmação.
+
+## Responder a uma confirmação
+
+Quando uma ação precisa da sua aprovação, a resposta mostra o cartão **Confirmação necessária** e o passo fica com o estado **Retida até a sua confirmação**. Nada é executado até você responder.
+
+O cartão mostra um resumo do que vai acontecer ou a lista dos itens afetados. Numa exclusão em massa, uma faixa diz quantos itens serão apagados e pede que você confira a lista antes de confirmar.
+
+<Steps>
+<Step title="Leia o resumo">
+  Confira os itens listados no cartão. Se algo estiver errado, clique em **Cancelar** e explique na conversa o que você quer.
+</Step>
+
+<Step title="Acrescente um detalhe, se quiser">
+  Use o campo **Comentário (opcional)** para mandar uma orientação junto com a resposta, por exemplo "mantenha a etiqueta Aguardando retorno".
+</Step>
+
+<Step title="Confirme">
+  Clique em **Confirmar**.
+</Step>
+</Steps>
+
+<Check>
+O cartão passa a mostrar **Você confirmou esta ação.** e o Studio continua o trabalho.
+</Check>
+
+Você também pode confirmar respondendo "sim" no chat. Uma resposta com ressalva, como "sim, mas sem apagar o funil Comercial", não vale como confirmação. Para mandar um detalhe junto, use o campo **Comentário (opcional)** do cartão.
+
+Cada confirmação vale uma vez, só para a ação mostrada no cartão. Ela expira em 10 minutos, e o cartão mostra o tempo restante. Depois disso, a tela mostra **Esta confirmação expirou. Peça de novo se ainda quiser fazer isso.** Nesse caso, repita o pedido na conversa.
+
+## Ler um plano de configuração
+
+Quando você pede uma estrutura maior, como um funil completo com formulários e automações, o Studio mostra um plano para você aprovar de uma vez. O Studio também mostra o plano quando você pede para ver antes de aplicar ("me mostra o plano antes").
+
+O plano tem as seguintes partes:
+
+- **Totais:** quantas criações, alterações e exclusões o plano faz e quantos passos exigem atenção.
+- **Grupos por tipo:** os itens ficam separados em **Funis**, **Formulários**, **Etiquetas**, **Status**, **Restrições**, **Automações**, **Papéis e permissões**, **Usuários**, **Canais**, **Integrações** e **Outros**.
+- **Ação de cada item:** **Criar**, **Alterar** ou **Excluir**.
+- **O que muda:** em cada alteração, o valor salvo hoje e o valor que **passa a ser**.
+- **Alertas:** os passos que **Apaga ou desfaz algo da conta** e os que **Envia algo para fora da conta** aparecem destacados.
+
+Comece pelos alertas e pelas exclusões, porque são os passos com mais impacto. Se quiser mudar algo, peça o ajuste na conversa antes de aprovar.
+
+Aprovado o plano, o Studio aplica os passos na ordem. Se um passo falhar, o Studio para ali e não aplica os seguintes. Ao terminar, a conversa mostra **Configuração aplicada:** seguido do nome do plano, com o botão **Desfazer**.
+
+## Desfazer uma alteração
+
+Antes de alterar ou apagar um funil, um formulário ou uma automação, o Studio guarda a versão anterior. Esse histórico vale só dentro da conversa atual. Por isso, peça para desfazer na mesma conversa em que a alteração foi feita.
+
+Você tem três formas de desfazer:
+
+- **Botão Desfazer:** depois de um plano aplicado, clique em **Desfazer**. O Studio apaga o que o plano criou e restaura as versões anteriores.
+- **"O que você mudou?":** o Studio lista o que alterou na conversa. Use para decidir o que reverter.
+- **"Volta como estava":** o Studio restaura a versão anterior do item. Você pode indicar qual, por exemplo "volta o formulário de cotação como estava".
+
+Desfazer algo que o Studio criou significa apagar esse item. Por isso, desfazer uma criação também pede confirmação.
+
+## O projeto [Teste Studio]
+
+Depois de configurar uma regra ou automação, o Studio costuma testá-la. Para não mexer nos seus projetos reais, ele cria um projeto temporário cujo nome começa com **[Teste Studio]**. Com esse projeto, o Studio tenta o caminho que a regra deve barrar e o caminho certo, e apaga o projeto no fim do teste.
+
+Se você vir um projeto **[Teste Studio]** no quadro durante uma conversa, é esse teste em andamento.
+
+Se a automação testada puder enviar mensagem, e-mail ou webhook, o Studio pede confirmação antes do teste, porque o envio seria real.
+
+## Automações que enviam algo para fora
+
+Uma automação que manda mensagem, e-mail ou chama um webhook entra desligada no plano. O Studio só ativa essa automação quando você pede. Assim, você confere destinatário e conteúdo antes de qualquer envio sair da conta.
+
+Para ligar a automação, peça na conversa, por exemplo "ative a automação de boas-vindas".
+
+## Próximos passos
+
+<CardGroup cols={2}>
+<Card title="O que pedir ao Studio" icon="lightbulb" href="/guides/studio/what-you-can-ask">
+  Exemplos de pedidos para configurar e analisar a sua conta.
+</Card>
+
+<Card title="Conversas e arquivos no Studio" icon="comments" href="/guides/studio/conversations-and-files">
+  Organize conversas, anexe arquivos e resolva erros comuns.
+</Card>
+
+<Card title="Visão geral do Studio" icon="sparkles" href="/guides/studio/overview">
+  O que o Studio faz e como ele trabalha com a sua conta.
+</Card>
+
+<Card title="Criando apps" icon="grid-2" href="/guides/apps/creating-apps">
+  Peça ao Studio uma tela própria com os dados da sua Olie.
+</Card>
+</CardGroup>

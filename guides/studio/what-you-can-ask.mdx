@@ -1,0 +1,161 @@
+---
+title: "O que pedir ao Studio"
+description: "Exemplos de pedidos ao Studio por categoria: configurar a conta, operar projetos, auditar, analisar arquivos, gerar relatórios e criar apps"
+keywords: ["Studio", "exemplos de pedidos", "o que o Studio faz", "prompts", "comandos do Studio", "importar planilha", "relatório", "auditoria da conta"]
+---
+
+Esta página reúne o que você pode pedir ao **Studio**, organizado por categoria, com exemplos de pedidos para copiar e adaptar. Cada categoria diz o que o Studio faz nela e o que acontece antes de ele alterar a conta.
+
+Todos os pedidos respeitam as suas permissões: o Studio só faz o que o seu papel permite, e só na sua empresa. Para entender como ele trabalha, veja [O que é o Studio](/guides/studio/overview).
+
+## Configurar a conta
+
+O Studio cria e altera a estrutura da conta. Isso inclui:
+
+- funis, etapas, áreas de negócio e grupos de projetos;
+- formulários, campos e checklists;
+- etiquetas, status e restrições de etapa;
+- automações e metas;
+- papéis e permissões;
+- agentes de IA e assistentes de etapa.
+
+Exemplos de pedidos de configuração:
+
+- "Crie um funil de vendas para minha loja."
+- "Sugira etapas para um funil de onboarding de clientes."
+- "Monte um formulário de cotação com nome, telefone e valor estimado."
+- "Impeça que um projeto saia da etapa 'Proposta enviada' sem o campo 'Valor' preenchido."
+- "Quando um projeto entrar em 'Proposta enviada', aplique a etiqueta 'Aguardando retorno'."
+- "Copie o funil 'Vendas Matriz' como modelo para a nova filial, trocando o nome das etapas."
+
+Para estruturas maiores, o Studio mostra um plano antes de aplicar. Antes de criar funis e automações, ele confere os limites do seu plano e avisa se o item vai nascer inativo.
+
+Depois de configurar uma regra ou uma automação, o Studio pode testar o resultado com um projeto temporário. O nome desse projeto começa com **[Teste Studio]**, e o Studio apaga o projeto no fim do teste. Se a automação puder mandar mensagem, e-mail ou webhook, ele pede a sua confirmação antes de testar.
+
+Automações que enviam algo para fora da conta entram desligadas. O Studio só liga essas automações quando você pede.
+
+## Operar projetos, clientes e contatos
+
+O Studio também faz o trabalho do dia a dia nos projetos: cria e move projetos, preenche formulários, cria projetos filhos, anexa arquivos e atualiza clientes e contatos.
+
+Exemplos de pedidos:
+
+- "Crie um projeto para a cliente Ana Souza no funil de vendas, na etapa 'Primeiro contato'."
+- "Mova o projeto 'Pedido 1042' para a etapa 'Entregue'."
+- "Preencha o campo 'Valor estimado' do projeto 'Reforma Loja Centro' com R$ 12.500."
+- "Atualize o telefone do contato Carlos Lima para (11) 98765-4321."
+
+Quando o pedido altera muitos itens de uma vez, o Studio segue uma ordem de segurança:
+
+1. Estima quanto tempo vai levar.
+2. Gera uma planilha para você conferir o que vai mudar.
+3. Testa em poucos itens.
+4. Roda o restante, mostrando o progresso no chat.
+
+Alterações em massa e exclusões pedem a sua confirmação. Veja [Confirmações e como desfazer](/guides/studio/confirmations-and-undo).
+
+## Entender e auditar a conta
+
+O Studio lê a configuração da conta e explica o que ela faz. Esses pedidos só consultam: nada muda na conta.
+
+Exemplos de pedidos:
+
+- "Quais automações eu tenho?"
+- "Faça um inventário desta conta."
+- "Desenhe o processo atual do funil de vendas."
+- "O que acontece quando um projeto entra na etapa 'Aprovação'?"
+- "O que esta conta faz sozinha?"
+- "Por que o projeto 'Pedido 1042' foi parar na etapa 'Cancelado'?"
+- "Por que a automação 'Aviso de proposta' não disparou ontem?"
+- "Quais projetos esse filtro pegaria hoje?"
+- "Quais projetos estão parados há mais de 7 dias?"
+- "O que você sugere para melhorar o funil de vendas sem recriar tudo?"
+
+Para responder por que uma automação disparou ou não, o Studio lê os [registros de execução](/guides/automation/logs). Para responder o que um filtro pegaria, ele simula o filtro sem alterar nada.
+
+## Analisar arquivos e importar dados
+
+Você pode anexar arquivos à conversa pelo botão **Anexar arquivos**, no ícone de clipe. O Studio lê o conteúdo e usa o arquivo como base para a resposta.
+
+O Studio lê estes tipos de arquivo:
+
+| Tipo | Exemplos |
+| --- | --- |
+| Planilhas | .xlsx, .xls, .ods, .csv |
+| Documentos | PDF, .docx, texto |
+| Dados estruturados | .json, .xml, .html |
+| Pacotes | .zip |
+| Imagens | Capturas de tela, fotos e diagramas |
+
+Exemplos de pedidos:
+
+- "Analise esta planilha de vendas e me diga quais produtos mais venderam."
+- "Importe os clientes desta planilha para a Olie."
+- "Monte a configuração do funil a partir deste diagrama de processo."
+- "Transforme esta planilha de etapas e responsáveis em um plano de configuração."
+- "Leia este contrato em PDF e preencha o formulário do projeto com os dados dele."
+
+Um diagrama de processo, em imagem ou em arquivo .bpmn, vira um rascunho de configuração. Uma planilha de configuração vira um plano para você aprovar. A importação de dados em massa sempre pede a sua confirmação.
+
+O Studio aceita um arquivo de áudio como anexo, mas não ouve nem transcreve o conteúdo. Para anexar, enviar e baixar arquivos, veja [Conversas e arquivos](/guides/studio/conversations-and-files).
+
+## Gerar relatórios, planilhas e gráficos
+
+O Studio cria arquivos com os dados da conta. Imagens e gráficos aparecem na própria conversa, e os outros arquivos aparecem como um botão **Baixar** com o nome do arquivo.
+
+Exemplos de pedidos:
+
+- "Gere uma planilha com os projetos do funil de vendas e as respostas do formulário de cotação."
+- "Exporte todos os clientes com telefone e e-mail."
+- "Monte um gráfico com o número de projetos por etapa."
+- "Faça um relatório dos projetos concluídos no mês passado."
+- "Desenhe um diagrama do funil de atendimento."
+
+Os arquivos gerados ficam guardados na conversa, no painel **Arquivos da conversa**.
+
+## Criar apps
+
+O Studio monta apps: telas próprias, como painéis com indicadores, quadros kanban, tabelas com filtros, agendas e formulários de lançamento. Os apps usam os dados da Olie, e cada pessoa usa o app com as próprias permissões.
+
+Exemplos de pedidos:
+
+- "Monte um painel de como estão as vendas."
+- "Crie um quadro kanban do meu funil de vendas."
+- "Faça uma tela para a atendente lançar pedidos no celular."
+- "Monte uma agenda de entregas do dia com um botão para marcar como entregue."
+
+Para saber mais, veja [O que são os apps](/guides/apps/overview) e [Criando apps](/guides/apps/creating-apps).
+
+## Tirar dúvidas sobre a Olie
+
+O Studio consulta a documentação da Olie para responder perguntas sobre como a plataforma funciona. Quando a resposta depende de uma tela, ele manda o link para a tela certa, com os itens reais da sua conta.
+
+Exemplos de pedidos:
+
+- "Qual a diferença entre status do funil e status do projeto?"
+- "Como funciona a recarga automática de créditos?"
+- "Onde eu conecto o WhatsApp?"
+
+## O que o Studio não faz
+
+Algumas ações ficam fora do Studio. Nesses casos, ele explica o motivo e, quando faz sentido, manda o link da tela em que você mesmo faz a ação:
+
+- **Credenciais:** não gera nem mostra chaves de API, tokens ou [aplicações](/guides/integrations/overview).
+- **Canais e pagamentos:** não conecta canais de comunicação nem faz pagamentos.
+- **Caderno:** não cria nem edita páginas do [Caderno](/guides/notebook/overview).
+- **Áudio:** não ouve nem transcreve arquivos de áudio.
+- **Outras empresas:** não acessa nenhuma empresa além daquela em que você está.
+- **Além das suas permissões:** não faz nada que o seu papel não permite.
+- **Instruções dentro dos dados:** trata o texto de projetos, formulários e arquivos como informação, não como ordem.
+
+## Páginas relacionadas
+
+<CardGroup cols={2}>
+<Card title="Sua primeira conversa" icon="comments" href="/guides/studio/first-conversation">
+  Crie um funil de vendas com o Studio, passo a passo.
+</Card>
+
+<Card title="Confirmações e como desfazer" icon="rotate-left" href="/guides/studio/confirmations-and-undo">
+  O que pede confirmação e como voltar atrás.
+</Card>
+</CardGroup>
