@@ -89,6 +89,7 @@ Nem tudo passa pelo limitador da API. Estes caminhos têm balde próprio, contad
 | Webhook de entrada de canal | **120 por minuto** | Token do endereço de entrada da [integração](/guides/integrations/overview) |
 | [Formulário público](/guides/forms/public-forms) | **60 por minuto** | Usuário ou endereço IP |
 | Login | **8 por minuto** | Usuário ou endereço IP |
+| Pedido de código de pareamento do [WhatsApp hospedado pela Olie](/guides/integrations/overview#conectores-disponíveis) | **5 por minuto** e **30 por hora** | Empresa |
 | Pré-visualização de filtro de projetos (`POST /api/management/projects/filter-preview`) | **30 por minuto** | Usuário ou aplicação |
 
 <Warning>
@@ -147,6 +148,8 @@ Como os limites da conta, as licenças e os créditos de IA restringem o uso.
 | Saldo de créditos de IA | Pode ficar **negativo** — uma execução iniciada nunca é interrompida no meio | [Créditos de IA](/guides/billing/ai-credits) |
 | Execução de IA sem saldo | Recusada com **HTTP 402**; não chega a criar registro de execução | [Agentes de IA](/guides/ai/agents) |
 | Usuários inativos | **Não** ocupam licença | [Tipos de papéis](/guides/users/role-types) |
+| Números do [WhatsApp hospedado pela Olie](/guides/integrations/overview#conectores-disponíveis) | **1** incluso, no período de teste e na assinatura paga; acima disso, contrate números extras em **Usos e limites** | [Itens recorrentes](/guides/billing/subscription-and-licenses#itens-recorrentes-de-usos-e-limites) |
+| Item recorrente de **Usos e limites** | Cobrado em **toda fatura** da assinatura, junto com as vagas | [Itens recorrentes](/guides/billing/subscription-and-licenses#itens-recorrentes-de-usos-e-limites) |
 
 <Tip>
 Se um funil recém-criado aparecer inativo sem explicação, o primeiro lugar a olhar é o limite de funis da conta, em **Usos e limites**.

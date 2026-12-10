@@ -1,7 +1,7 @@
 ---
 title: "Logs e depuração"
 description: "Como ler o registro de execução de uma automação e o que fazer com cada erro"
-keywords: ["log", "registro de execução", "depuração", "erro", "não funcionou", "diagnóstico"]
+keywords: ["log", "registro de execução", "depuração", "erro", "não funcionou", "diagnóstico", "interrompida", "running", "interrupted"]
 ---
 
 Toda vez que uma automação é acionada, ela grava um registro completo do que aconteceu. O registro mostra quem disparou, qual projeto foi afetado, quais componentes rodaram, o resultado de cada um e quanto tempo levou.
@@ -60,6 +60,32 @@ Excluir uma automação apaga o histórico dela. Se você precisa preservar a ev
   Todos os dados disponíveis no fim da execução. É onde você confere o que uma variável realmente continha na hora — a forma mais rápida de descobrir por que uma expressão gerou o texto errado.
 </Accordion>
 </AccordionGroup>
+
+## Situação da execução
+
+Cada registro tem uma situação, que diz se a execução chegou ao fim. Pela [API](/api-reference/introduction), ela vem no campo `status` do registro.
+
+| `status` | O que quer dizer |
+| --- | --- |
+| `running` | A execução começou e ainda não terminou |
+| `completed` | A execução terminou sem erro |
+| `failed` | A execução terminou com erro em algum componente |
+| `interrupted` | A execução parou no meio, antes de terminar |
+
+A plataforma grava o registro com `running` no começo da execução. Assim, uma execução que cai no meio deixa rastro. Quando a fila de processamento derruba a execução (por tempo esgotado, por exemplo), o registro passa para `interrupted`. Na tela, uma execução interrompida aparece com erro.
+
+### Execução interrompida refeita
+
+Em automações com o gatilho [Projeto movido de etapa](/guides/automation/triggers#projeto-movido-de-etapa), a execução interrompida volta para a fila. A plataforma refaz a automação **desde a primeira ação**, e não do ponto em que ela parou. Uma execução com `failed` não é refeita.
+
+Por isso, uma ação que já tinha rodado antes da queda pode rodar de novo. Um webhook ou uma mensagem para o cliente, por exemplo, podem sair duas vezes.
+
+Para evitar efeito duplicado nas ações que não podem se repetir, coloque antes delas uma condição que confira se o trabalho já foi feito:
+
+- Use a condição [Projeto contém etiqueta](/guides/automation/conditions#projeto-contém-etiqueta) com uma etiqueta como "Boas-vindas enviadas". No ramo **Se falso**, coloque a ação e, logo depois dela, a ação que aplica essa etiqueta. Numa nova execução, a etiqueta já está no projeto e o ramo não roda.
+- Antes de uma mensagem ao cliente, use [Estado da conversa do projeto](/guides/automation/conditions#estado-da-conversa-do-projeto) para conferir se a conversa ainda está no estado esperado.
+
+Com o gatilho [Data de projeto atingida](/guides/automation/triggers#data-de-projeto-atingida), uma execução que já tinha começado não é refeita. O registro fica com `interrupted`.
 
 ## Diagnóstico em quatro passos
 
@@ -142,7 +168,27 @@ Excluir uma automação apaga o histórico dela. Se você precisa preservar a ev
   | `template_error` | Uma expressão falhou ao ser processada | Veja [Variáveis](/guides/automation/variables#quando-a-expressão-falha) |
   | `channel_counterpart_not_found` | O destinatário ficou em branco e o projeto não tem conversa nessa integração | Preencha o destinatário |
   | `channel_counterpart_ambiguous` | O destinatário ficou em branco e o projeto conversa com mais de um contato nessa integração | Preencha o destinatário para escolher um deles |
-  | `channel_counterpart_unresolved` | A expressão do destinatário não devolveu nada | Confira a variável usada; a ação não recorre à conversa do projeto |
+  | `channel_counterpart_unresolved` | A expressão do destinatário não devolveu nada. Na ação **Gerenciar canal do projeto**, o telefone também pode não ter formado um número válido | Confira a variável usada; a ação não recorre à conversa do projeto |
+  | `active_channel_elsewhere` | O destinatário já tem uma conversa ativa em outro projeto | Ligue **Reabrir conversa ativa** para trazer a conversa para este projeto |
+</Accordion>
+
+<Accordion title="Canais do projeto" icon="comments">
+  Estes erros vêm da ação [Gerenciar canal do projeto](/guides/automation/actions-integrations#gerenciar-canal-do-projeto).
+
+  | Código | Significado | O que fazer |
+  | --- | --- | --- |
+  | `invalid_operation` | O **Tipo de ação** está vazio ou não é válido | Reabra a ação e escolha o tipo de ação de novo |
+  | `invalid_audience` | **Criar canal** sem um **Tipo de canal** válido | Escolha **Canal externo** ou **Canal interno** |
+  | `channel_name_empty` | O **Nome do canal** ficou vazio. A variável usada pode não ter devolvido nada | Preencha o nome ou confira a variável |
+  | `new_name_empty` | O **Novo nome do canal** ficou vazio ao renomear | Preencha o novo nome ou confira a variável |
+  | `channel_name_taken` | O projeto já tem um canal ativo com esse nome | Use outro nome, ou inative o canal que já usa esse nome |
+  | `channel_not_found` | O projeto não tem canal com esse nome | Confira o nome; ele precisa ser igual ao do canal |
+  | `channel_name_ambiguous` | O projeto tem mais de um canal com esse nome, e não há um único ativo entre eles | Renomeie os canais para que cada nome seja único |
+  | `integration_not_found` | A integração escolhida em **Criar canal** não existe mais na conta | Reabra a ação e escolha outra integração |
+  | `channel_active_conflict` | A plataforma recusou o destinatário do canal externo. Um identificador com mais de 255 caracteres causa este erro | Confira o telefone ou o identificador e a variável usada |
+  | `channel_rejected` | A plataforma recusou os dados do canal. Um nome com mais de 255 caracteres, depois de calcular as variáveis, causa este erro | Encurte o nome ou confira a variável usada |
+
+  Os erros de destinatário (`channel_counterpart_not_found`, `channel_counterpart_ambiguous`, `channel_counterpart_unresolved` e `active_channel_elsewhere`) também aparecem nesta ação. Eles estão no grupo **Comunicação**.
 </Accordion>
 
 <Accordion title="Cadastros e pessoas" icon="users">

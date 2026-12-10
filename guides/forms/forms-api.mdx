@@ -281,6 +281,8 @@ Este é o ponto que separa uma integração segura de uma que destrói dados.
 Campo ativo que não aparece no payload é **apagado em definitivo** — não vai para a lixeira. As respostas dele são apagadas junto, por cascata no banco, em todos os lugares onde o formulário está anexado. Não há como desfazer.
 </Warning>
 
+Para ver onde o formulário está ligado antes de mexer, use `GET /api/management/forms/{form_id}/usages`. A resposta lista funis, etapas, publicações, formulário padrão de objeto e automações, e conta os projetos com o formulário avulso. As automações só vêm para quem pode ver a lista de automações.
+
 O fluxo correto para qualquer edição pela API é sempre o mesmo:
 
 <Steps>

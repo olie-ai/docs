@@ -1,7 +1,7 @@
 ---
 title: "Integrações"
 description: "Como informação entra e sai da plataforma: canais de comunicação, aplicações, webhooks e a API"
-keywords: ["integração", "integrações", "canal", "whatsapp", "webhook", "API", "token", "aplicação", "conector"]
+keywords: ["integração", "integrações", "canal", "whatsapp", "webhook", "API", "token", "aplicação", "conector", "QR code", "código de pareamento", "nono dígito", "canais"]
 ---
 
 Esta página mostra os caminhos para trocar informação entre a Olie e outros sistemas: trazer dados de fora ou avisar alguém lá fora. Ela serve a quem administra a conta e configura os canais, e a quem desenvolve integrações pela API.
@@ -48,13 +48,58 @@ A plataforma oferece três conectores de WhatsApp. A última coluna mostra o val
 | --- | --- | --- |
 | **WhatsApp oficial (Meta)** | Na plataforma, **Conectar com a Meta**. Pela API, as credenciais oficiais: Phone Number ID, Access Token, App Secret e Verify Token | `whatsapp_cloud` |
 | **Evolution** | Servidor próprio: API Key, instância e endereço do servidor | `whatsapp_evolution` |
-| **WhatsApp hospedado pela Olie** | Leitura de QR Code, sem infraestrutura própria | `whatsapp_evolution_managed` |
+| **WhatsApp hospedado pela Olie** | QR code ou código no celular, sem infraestrutura própria | `whatsapp_evolution_managed` |
 
 Na plataforma, o **WhatsApp oficial (Meta)** conecta pelo fluxo da Meta: escolha o conector, clique em **Conectar com a Meta** e autorize na janela que abre. Quando o número também permanece no app WhatsApp Business do celular (coexistência), o que alguém responde pelo celular também entra no projeto. A forma de pagamento das mensagens é cadastrada por você no WhatsApp Manager. A Olie cuida do webhook — essa conexão não mostra URL nem credenciais para cadastrar na Meta.
 
 O **WhatsApp hospedado pela Olie** não pode ser criado pela API. Ele nasce só pelo fluxo de conexão da plataforma, que aloca o servidor e gera as credenciais da instância. Uma criação com `type: whatsapp_evolution_managed` é recusada.
 
 O token de uma [aplicação](/api-reference/introduction/authentication) só lista as integrações e consulta os registros delas. Criar, editar e excluir uma integração é reservado a pessoas: com token de aplicação, essas chamadas respondem HTTP 403 com `message: "access_denied_for_applications"`.
+
+Os canais da própria empresa ficam liberados para o token de aplicação. Ele pode criar (`POST /api/management/channels`), abrir (`POST /api/management/channels/open`), editar, por exemplo para renomear (`PUT /api/management/channels/{channel}`), e excluir (`DELETE /api/management/channels/{channel}`) um canal.
+
+Nos conectores **Evolution** e **WhatsApp hospedado pela Olie**, alguns números brasileiros estão no WhatsApp sem o nono dígito. Ao abrir uma conversa com um número individual do Brasil, a plataforma consulta o WhatsApp e grava o número que existe lá, com ou sem o 9. Uma conversa gravada com o dígito errado é corrigida quando o contato manda a próxima mensagem.
+
+### Conectar o WhatsApp hospedado
+
+O **WhatsApp hospedado pela Olie** conecta o número do celular sem servidor próprio. Na janela **Conectar WhatsApp**, em **Forma de conectar**, escolha **QR code** ou **Código**.
+
+Com **QR code**, abra o WhatsApp no celular, toque em **Mais opções** > **Aparelhos conectados** > **Conectar aparelho** e aponte a câmera para o código da tela.
+
+Com **Código**, você digita no celular um código gerado pela plataforma. É útil quando a câmera do celular não consegue ler a tela.
+
+<Steps>
+<Step title="Informe o número">
+  Em **Número do WhatsApp que vai ser conectado**, digite o número com o código de área (DDD). Use o mesmo número da conta do celular que você vai conectar.
+</Step>
+
+<Step title="Gere o código">
+  Clique em **Gerar código**. O código aparece em **Digite este código no seu celular**.
+</Step>
+
+<Step title="Abra os aparelhos conectados no celular">
+  No WhatsApp do celular, toque em **Mais opções** > **Aparelhos conectados** > **Conectar um aparelho**.
+</Step>
+
+<Step title="Digite o código">
+  Toque em **Conectar com número de telefone** e digite o código da tela.
+</Step>
+</Steps>
+
+O código muda sozinho a cada poucos segundos. Digite sempre o que estiver na tela. Se não funcionar, clique em **Gerar novo código**. Há um limite de códigos pedidos em pouco tempo; veja [Limites da plataforma](/guides/fundamentals/limits).
+
+Dois erros podem aparecer ao gerar o código:
+
+| Código | O que aconteceu | O que fazer |
+| --- | --- | --- |
+| `whatsapp_already_connected` (HTTP 409) | Este WhatsApp já está conectado. A plataforma recusa o código porque gerar um novo desconectaria o número | Nenhuma ação: o número já está conectado e funcionando |
+| `evolution_pairing_code_unavailable` (HTTP 424) | O servidor de WhatsApp não gerou o código naquele momento | Tente de novo ou conecte pelo QR code |
+
+### Quantos números de WhatsApp hospedado
+
+A empresa tem um limite de números de **WhatsApp hospedado pela Olie** conectados ao mesmo tempo. O teste gratuito e o plano pago incluem **um número**. Para conectar mais, compre o item extra **Números de WhatsApp gerenciado**. Veja [Assinatura e licenças](/guides/billing/subscription-and-licenses) e [Limites da plataforma](/guides/fundamentals/limits).
+
+Acima do limite, a conexão é recusada com HTTP 402 e `message: "managed_whatsapp_max_limit_exceeded"`. Na tela, aparece "O limite de números de WhatsApp gerenciado da sua organização foi atingido". Excluir uma integração de WhatsApp hospedado libera a vaga dela.
 
 <Warning>
 **O tipo não muda depois de criada a integração.** Credenciais e configurações são específicas de cada conector, e trocar o tipo invalidaria o que já está gravado — uma atualização com um `type` diferente do atual é recusada. Para mudar de conector, crie uma nova integração.
@@ -167,6 +212,8 @@ No **WhatsApp oficial (Meta)**, o provedor só aceita texto, arquivo ou áudio l
   ```
 
   Se `free_text` for `false` e `capabilities.templates` for `true`, liste os templates com `GET /api/management/channels/{channel}/templates` e envie um com `POST /api/management/channels/{channel}/templates/send`.
+
+  Se a Meta tirou da Olie o acesso à conta do WhatsApp, a lista de templates responde HTTP 424 com `message: "channel_provider_access_lost"`. Isso acontece quando o token é revogado ou expira, ou quando a conta comercial é desvinculada. Tentar de novo não resolve: reconecte o número em **Integrações**.
 </Step>
 
 <Step title="Confira a entrega">

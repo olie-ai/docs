@@ -1,7 +1,7 @@
 ---
 title: "Condições"
-description: "As quatro checagens que ramificam o fluxo de uma automação"
-keywords: ["condição", "condicional", "checagem", "ramo", "decisor", "filtro", "bloquear fluxo"]
+description: "As cinco checagens que ramificam o fluxo de uma automação"
+keywords: ["condição", "condicional", "checagem", "ramo", "decisor", "filtro", "bloquear fluxo", "conversa", "aguardando resposta", "conversa resolvida"]
 ---
 
 Uma condição avalia algo sobre o projeto e devolve verdadeiro ou falso. O resultado decide qual ramo executa — e, opcionalmente, se a automação continua.
@@ -10,7 +10,7 @@ Condições são **opcionais**. Uma automação sem nenhuma condição é perfei
 
 ## Visão geral
 
-Há quatro condições disponíveis. Cada uma checa um aspecto diferente do projeto:
+Há cinco condições disponíveis. Cada uma checa um aspecto diferente do projeto:
 
 | Condição | Checa |
 | --- | --- |
@@ -18,6 +18,7 @@ Há quatro condições disponíveis. Cada uma checa um aspecto diferente do proj
 | [Projeto contém status do funil](#projeto-contém-status-do-funil) | Se os status escolhidos estão nos funis do projeto |
 | [Projeto em etapa](#projeto-em-etapa) | Se o projeto está nas etapas escolhidas |
 | [Decisor com filtro](#decisor-com-filtro) | Se o projeto atende a um filtro montado por você |
+| [Estado da conversa do projeto](#estado-da-conversa-do-projeto) | Se há conversa externa ativa, ou em que estado está a conversa |
 
 ## Duas opções que aparecem em quase todas
 
@@ -39,7 +40,7 @@ Selecionando um único item, a opção não faz diferença.
 
 ### Bloquear o fluxo
 
-Presente em todas as quatro condições, com o rótulo **Bloquear o fluxo completo dessa automação caso a condição seja falsa**.
+Presente em todas as cinco condições, com o rótulo **Bloquear o fluxo completo dessa automação caso a condição seja falsa**.
 
 Ligada, uma condição falsa executa o ramo **Se falso** normalmente e, ao terminar esse ramo, encerra a automação. Os componentes seguintes do nível principal não executam.
 
@@ -116,13 +117,33 @@ Nesta condição, você monta um filtro de projetos, do mesmo tipo usado na list
 | Filtro a ser aplicado | Sim | O filtro que o projeto precisa atender |
 | Bloquear o fluxo | Não | Encerra a automação se a condição for falsa |
 
-Use quando a checagem envolve campos que as outras três condições não alcançam: cliente, responsáveis, orçamento, impacto, datas, respostas de formulário, combinações com "e" e "ou".
+Use quando a checagem envolve campos que as outras condições não alcançam: cliente, responsáveis, orçamento, impacto, datas, respostas de formulário, combinações com "e" e "ou".
 
 O filtro é salvo junto com a automação. Editar a automação atualiza o filtro; não é preciso mantê-lo em outro lugar.
 
 <Warning>
 Um filtro que ficou inválido — por exemplo, porque o campo usado nele foi removido — faz a condição registrar erro. Nesse caso **nenhum dos dois ramos executa** e o fluxo segue para os componentes seguintes. O motivo aparece no registro de execução.
 </Warning>
+
+## Estado da conversa do projeto
+
+Verdadeira quando a conversa do projeto com quem está de fora está no estado escolhido. Use para decidir se a automação fala com o cliente: por exemplo, mandar uma mensagem de acompanhamento só quando a conversa não foi resolvida.
+
+| Opção | Obrigatória | O que faz |
+| --- | --- | --- |
+| O que verificar | Sim | O estado checado; uma opção por condição |
+| Bloquear o fluxo | Não | Encerra a automação se a condição for falsa |
+
+O estado é do projeto inteiro, como no gatilho [Estado da conversa do projeto alterado](/guides/automation/triggers#estado-da-conversa-do-projeto-alterado). Se uma das conversas aguarda resposta, o projeto aguarda resposta.
+
+| O que verificar | Verdadeira quando |
+| --- | --- |
+| **Conversa externa ativa** | O projeto tem ao menos uma conversa externa ativa. Canal interno e conversa inativa não contam |
+| **Aguardando resposta** | Quem está do outro lado falou por último e a conversa não foi resolvida |
+| **Alguém da equipe respondeu** | Alguém da equipe foi o último a escrever, e a conversa não foi marcada como resolvida |
+| **Conversa resolvida** | A conversa foi marcada como resolvida, mesmo se a equipe falou por último |
+
+Um projeto sem nenhuma mensagem trocada em linha externa não tem estado de conversa. Nesse caso, **Conversa resolvida** dá verdadeiro, porque nada aguarda resposta. **Aguardando resposta** e **Alguém da equipe respondeu** dão falso.
 
 ## Quando a condição não consegue avaliar
 

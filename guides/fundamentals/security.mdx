@@ -1,7 +1,7 @@
 ---
 title: "Segurança e privacidade"
 description: "Onde os dados ficam, o que sai do país, como o acesso é controlado e onde consultar os documentos legais"
-keywords: ["segurança", "privacidade", "LGPD", "dados", "hospedagem", "AWS", "autenticação", "2FA", "auditoria", "DPO"]
+keywords: ["segurança", "privacidade", "LGPD", "dados", "hospedagem", "AWS", "autenticação", "2FA", "link de acesso", "login sem senha", "auditoria", "DPO"]
 ---
 
 Esta página reúne o que costuma ser perguntado em avaliação de fornecedor e em questionário de segurança. Ela descreve **o que existe hoje** — sem promessas de roadmap — e aponta, para cada assunto com efeito contratual, o documento que vale.
@@ -65,7 +65,7 @@ Há três formas de acessar a plataforma, cada uma com a própria autenticação
 
 | Forma de acesso | Como funciona |
 | --- | --- |
-| **Usuário** | E-mail e senha, com **segundo fator (TOTP) opcional**, habilitado por cada usuário no próprio perfil |
+| **Usuário** | E-mail e senha, ou **link de acesso por e-mail**: um link de uso único, válido por 15 minutos, enviado só para o e-mail principal da conta. Nos dois casos, o **segundo fator (TOTP) é opcional** e cada usuário o habilita no próprio perfil |
 | **Integração** | [Token de aplicação](/api-reference/introduction/authentication), criado nos ajustes da empresa |
 | **Assistentes de IA (MCP)** | Autorização por **OAuth**, feita pelo próprio usuário — veja [MCP](/guides/mcp/overview) |
 
@@ -73,7 +73,7 @@ Há três formas de acessar a plataforma, cada uma com a própria autenticação
 O **token de aplicação** é de nível proprietário: ele passa por qualquer verificação de permissão da plataforma e não pode ser restringido hoje. Trate-o como uma credencial de banco de dados. Para acesso com as permissões de uma pessoa, o caminho é o [MCP](/guides/mcp/overview), que herda exatamente o que aquele usuário enxerga.
 </Warning>
 
-**Não há login corporativo (SSO) hoje**: nem SAML, nem Entra ID, nem provedor equivalente. O controle de quem entra é feito pela [gestão de usuários](/guides/users/user-management) da empresa. O acesso depende de convite, e desabilitar um usuário encerra o acesso dele àquela empresa.
+**Não há login corporativo (SSO) hoje**: nem SAML, nem Entra ID, nem provedor equivalente. O controle de quem entra é feito pela [gestão de usuários](/guides/users/user-management) da empresa. O acesso depende de convite. Desabilitar um usuário encerra o acesso dele àquela empresa, inclusive as sessões, os tokens de acesso e as atualizações em tempo real.
 
 ## Rastreabilidade
 

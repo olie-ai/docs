@@ -1,16 +1,31 @@
 ---
 title: "Métodos de pagamento"
-description: "As formas de pagamento aceitas pela Olie, como os dados do cartão são protegidos e quando a cobrança acontece"
-keywords: ["métodos de pagamento", "forma de pagamento", "cartão de crédito", "Pix", "cartão padrão", "cobrança", "fatura"]
+description: "As formas de pagamento aceitas pela Olie, os dados de cobrança exigidos, a proteção do cartão e quando a cobrança acontece"
+keywords: ["métodos de pagamento", "forma de pagamento", "cartão de crédito", "Pix", "cartão padrão", "cobrança", "fatura", "dados de cobrança", "nota fiscal", "CNPJ", "missing_frame_billing_data"]
 ---
 
-Esta página mostra como você pode pagar a assinatura da Olie, o que acontece com os dados do seu cartão e em que momento a cobrança é feita.
+Esta página mostra como você pode pagar a assinatura da Olie e quais dados de cobrança a Olie pede. Ela mostra também o que acontece com os dados do seu cartão e em que momento a cobrança é feita.
 
 ## Métodos disponíveis
 
 A forma principal de pagamento da assinatura da Olie é o **cartão de crédito**, mas também é possível pagar com Pix. Dependendo do seu acordo comercial, outras opções podem estar disponíveis.
 
 Você pode cadastrar mais de um cartão e definir qual é o padrão. As cobranças automáticas usam só o cartão padrão: se ele expirar ou for recusado, a Olie não tenta os outros cartões cadastrados. Para cobrar em outro cartão, defina-o como padrão.
+
+## Dados de cobrança
+
+Os dados de cobrança são as informações fiscais da empresa: nome ou razão social, documento (CPF ou CNPJ), e-mail financeiro e endereço. A Olie usa esses dados para gerar o pagamento e a nota fiscal. Por isso, nenhum pagamento acontece sem eles, seja por cartão, Pix ou qualquer outra forma.
+
+Você informa os dados de cobrança uma vez, no próprio pagamento:
+
+- **Ao contratar a assinatura**, o passo **Dados de cobrança** vem antes do pagamento.
+- **Ao pagar uma fatura** de uma empresa sem dados de cobrança, a Olie mostra **Falta só um passo para pagar**. Preencha os dados e clique em **Salvar e continuar para o pagamento**.
+
+Depois, altere os dados em **Ajustes** > **Cobrança** > **Dados de cobrança**.
+
+Se você não tem permissão para preencher os dados de cobrança, a tela mostra **Faltam os dados de cobrança da empresa**. Nesse caso, peça a um administrador da empresa para preencher os dados nesse mesmo caminho.
+
+Pela API, o pagamento de uma fatura sem dados de cobrança é recusado com HTTP 422 e `message: "missing_frame_billing_data"`. Preencha os dados de cobrança da empresa e tente o pagamento de novo.
 
 ## Como os dados do cartão são protegidos
 
