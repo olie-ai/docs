@@ -1,7 +1,7 @@
 ---
 title: "Ações: comunicação, IA e execução"
-description: "Publicar conteúdo, enviar e-mail, disparar webhook, acionar assistente de etapa, atualizar metas e controlar execução"
-keywords: ["ação", "conteúdo", "e-mail", "webhook", "assistente de etapa", "meta", "execução", "integração"]
+description: "Publicar conteúdo, gerenciar canais, enviar e-mail, disparar webhook, acionar assistente de etapa, atualizar metas e controlar execução"
+keywords: ["ação", "conteúdo", "canal", "conversa resolvida", "nono dígito", "e-mail", "webhook", "assistente de etapa", "meta", "execução", "integração"]
 ---
 
 Esta página reúne as ações que falam com pessoas, com outros sistemas e com a inteligência artificial da plataforma.
@@ -9,6 +9,7 @@ Esta página reúne as ações que falam com pessoas, com outros sistemas e com 
 | Ação | O que faz |
 | --- | --- |
 | [Envia conteúdo do projeto](#envia-conteúdo-do-projeto) | Publica texto e arquivos no conteúdo do projeto |
+| [Gerenciar canal do projeto](#gerenciar-canal-do-projeto) | Cria, renomeia, reativa ou inativa um canal, ou marca a conversa como resolvida e a reabre |
 | [Enviar um e-mail](#enviar-um-e-mail) | Envia e-mail para endereços fixos ou calculados |
 | [Disparar webhook](#disparar-webhook) | Notifica um sistema externo |
 | [Executar assistente de etapa](#executar-assistente-de-etapa) | Aciona um assistente de IA |
@@ -74,7 +75,9 @@ Os anexos de funil e de etapa continuam sendo material de apoio do processo. Ao 
 
   **Destinatário em branco:** a mensagem vai para a conversa que o projeto já tem nessa integração, inclusive retomando um atendimento encerrado com o mesmo contato. Isso só funciona quando o projeto conversa com **um único contato** naquela integração — várias conversas com a mesma pessoa, encerradas e reabertas, contam como uma. Se o projeto não tiver conversa nessa integração, ou tiver com mais de um contato, a mensagem não sai e a ação registra erro pedindo um destinatário.
 
-  **Destinatário preenchido:** o endereço é mantido **exatamente como a expressão devolver** — a plataforma não normaliza o formato. Se a expressão não devolver nada, a ação registra erro e a mensagem não sai; ela não recorre à conversa que o projeto já tem.
+  **Destinatário preenchido:** a plataforma usa o endereço que a expressão devolver, sem mudar o formato. Se a expressão não devolver nada, a ação registra erro e a mensagem não sai; ela não recorre à conversa que o projeto já tem.
+
+  **Número brasileiro com ou sem o 9:** nos conectores **Evolution** e **WhatsApp hospedado pela Olie**, alguns números brasileiros estão no WhatsApp sem o nono dígito. Ao abrir uma conversa nova com um número individual do Brasil, a plataforma consulta o WhatsApp e grava o número que existe lá, com ou sem o 9. Se a consulta falhar, ela usa uma regra pelo código de área (DDD). Uma conversa que já foi gravada com o dígito errado é corrigida quando o contato manda a próxima mensagem.
 
   **Reabrir conversa ativa desligado:** se o destinatário já tem uma conversa ativa neste projeto, a mensagem entra nela. Se a conversa ativa estiver em outro projeto, a mensagem não sai e a ação registra `active_channel_elsewhere`. Para mover a conversa para este projeto, ligue **Reabrir conversa ativa**.
 
@@ -89,6 +92,61 @@ Os anexos de funil e de etapa continuam sendo material de apoio do processo. Ao 
 ### Mencionar pessoas
 
 Menções dentro de uma automação precisam do formato de menção, que você pode montar com variáveis. Veja [Mencionar usuários com automação](/guides/automation/mention-users).
+
+## Gerenciar canal do projeto
+
+Cuida dos canais do projeto e do estado da conversa com quem está de fora. Use para abrir um canal com nome antes de mandar mensagens, ou para marcar a conversa como resolvida quando o atendimento termina.
+
+| Opção | Obrigatória | O que faz |
+| --- | --- | --- |
+| Tipo de ação | Sim | Qual operação a ação faz. Veja a tabela abaixo |
+| Tipo de canal | Só em **Criar canal** | **Canal externo** ou **Canal interno** |
+| Nome do canal | Em criar, renomear, reativar e inativar | O nome do canal; aceita variáveis |
+| Novo nome do canal | Só em **Renomear canal** | O nome que o canal passa a ter; aceita variáveis |
+
+### O que cada tipo de ação faz
+
+Cada tipo de ação age de um jeito sobre os canais do projeto.
+
+| Tipo de ação | O que faz |
+| --- | --- |
+| **Criar canal** | Cria um canal novo neste projeto, com o nome informado |
+| **Renomear canal** | Troca o nome do canal que tem o **Nome do canal** informado |
+| **Reativar canal** | Reativa o canal com esse nome |
+| **Inativar canal** | Inativa o canal com esse nome. O histórico permanece |
+| **Marcar como resolvido** | Marca como resolvidas as conversas externas do projeto, também quando a equipe foi a última a escrever |
+| **Reabrir conversa** | Desfaz a resolução. A conversa volta ao estado anterior: se aguardava resposta, volta a aguardar, com a data original da espera |
+
+Renomear, reativar e inativar procuram o canal pelo nome, dentro do projeto. Se houver mais de um canal com o mesmo nome, a ação usa o único ativo entre eles. Sem um canal ativo único, a ação registra `channel_name_ambiguous`.
+
+**Marcar como resolvido** e **Reabrir conversa** valem para o projeto inteiro, como o botão do quadro. Veja [conversas aguardando resposta](/guides/funnels/board-view#conversas-aguardando-resposta). Se nada mudar, a ação registra sucesso.
+
+### Criar um canal interno
+
+Com **Canal interno**, a ação cria um canal nomeado que ninguém de fora recebe. Se o projeto já tem um canal ativo com o mesmo nome, a ação registra `channel_name_taken` e não cria outro.
+
+### Criar um canal externo
+
+Com **Canal externo**, a ação abre uma conversa com alguém de fora, por uma integração de comunicação. Aparecem mais opções:
+
+| Opção | Obrigatória | O que faz |
+| --- | --- | --- |
+| Integração | Sim | Qual integração de comunicação será usada |
+| Identificador avançado | Não | Troca o campo **Telefone** pelo campo **Identificador** |
+| Telefone ou Identificador | Não | Para quem a conversa é aberta; aceita variáveis |
+| Reabrir conversa ativa | Não | Encerra a conversa ativa com o destinatário nessa integração, em qualquer projeto, e abre uma nova aqui |
+| Motivo do encerramento | Não | Só aparece com **Reabrir conversa ativa** ligado. Nota registrada na conversa encerrada |
+
+O destinatário pode vir de duas formas:
+
+- **Telefone**, o padrão: informe o telefone, por exemplo com a variável do telefone do contato. A integração monta o identificador a partir do número.
+- **Identificador**, com **Identificador avançado** ligado: informe um identificador que a integração já entende, como o de um grupo. A plataforma grava o valor como veio.
+
+Com o campo em branco, a ação usa a conversa que o projeto já tem nessa integração, quando ela é com um único contato. As regras são as mesmas do destino [Linha externa](#os-três-destinos) da ação **Envia conteúdo do projeto**.
+
+Se o projeto já tem uma conversa ativa com esse contato e **Reabrir conversa ativa** está desligado, a ação reaproveita a conversa e mantém o nome que ela já tem. O nome informado vale só quando a ação abre um canal novo. Se outro canal ativo do projeto já usa esse nome, a ação registra `channel_name_taken`.
+
+Para reagir quando a conversa muda de estado, use o gatilho [Estado da conversa do projeto alterado](/guides/automation/triggers#estado-da-conversa-do-projeto-alterado). Para checar o estado no meio do fluxo, use a condição [Estado da conversa do projeto](/guides/automation/conditions#estado-da-conversa-do-projeto). Os erros desta ação estão em [Logs e depuração](/guides/automation/logs#o-que-cada-erro-significa).
 
 ## Enviar um e-mail
 
