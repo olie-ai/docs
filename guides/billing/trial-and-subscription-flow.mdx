@@ -1,10 +1,10 @@
 ---
 title: "Trial e fluxo de assinatura"
-description: "O que acontece do período de teste (trial) à renovação, e como adicionar, remover ou trocar licenças e cancelar a assinatura"
-keywords: ["trial", "período de teste", "renovação", "upgrade", "downgrade", "adicionar licenças", "remover licenças", "trocar licença", "cancelar assinatura", "fatura proporcional"]
+description: "Do período de teste (trial) à renovação: ajustar licenças, usar cupom de desconto e cancelar a assinatura"
+keywords: ["trial", "período de teste", "renovação", "upgrade", "downgrade", "adicionar licenças", "remover licenças", "trocar licença", "cancelar assinatura", "fatura proporcional", "cupom", "cupom de desconto", "desconto"]
 ---
 
-Esta página acompanha a assinatura da Olie do começo ao fim: o período de teste (trial), a renovação, os ajustes de licenças e o cancelamento. Para entender o que é uma licença, veja [Assinatura e licenças](/guides/billing/subscription-and-licenses).
+Esta página acompanha a assinatura da Olie do começo ao fim: o período de teste (trial), a renovação, os ajustes de licenças, os cupons de desconto e o cancelamento. Para entender o que é uma licença, veja [Assinatura e licenças](/guides/billing/subscription-and-licenses).
 
 ## Período de teste
 
@@ -68,6 +68,29 @@ A redução de licenças entra em efeito **na próxima renovação** da assinatu
 ### Trocar tipo de licença
 
 Quando alguém da equipe precisa de outro tipo de papel, ajuste as quantidades: adicione uma licença do tipo novo e remova uma do tipo antigo. As regras de adição e de remoção descritas acima valem para cada lado do ajuste. Veja as opções em [Tipos de papéis](/guides/users/role-types).
+
+## Cupons de desconto
+
+Um cupom de desconto reduz o valor da assinatura. A Olie fornece o código, e cada cupom define o desconto e por quanto tempo ele vale: em todos os ciclos, por um número de ciclos ou até uma data.
+
+Para usar um cupom ao contratar a assinatura, abra **Contratar assinatura**. No passo **Licenças**, digite o código em **Cupom de desconto** e clique em **Aplicar**. O resumo mostra o desconto antes do pagamento. O mesmo campo aparece ao adicionar licenças, ao contratar capacidade extra em **Usos e limites** e ao comprar [créditos de IA](/guides/billing/ai-credits).
+
+### Cupom que cobre a primeira cobrança
+
+Quando o cupom cobre 100% da primeira cobrança, a assinatura é ativada sem cartão. A tela de pagamento mostra: *O cupom cobre a primeira cobrança. Nenhum cartão é necessário agora. No próximo ciclo a assinatura é cobrada normalmente.* Para a renovação, mantenha uma [forma de pagamento](/guides/billing/payment-methods) válida.
+
+Um cupom que zera a cobrança só vale para o primeiro ciclo. Se ele valer por mais tempo, a Olie recusa o cupom com a mensagem *Um cupom que zera a primeira cobrança precisa valer apenas para o primeiro ciclo.*
+
+A primeira fatura zerada pelo cupom é a única que a Olie quita sem pagamento. Qualquer outra fatura com valor zero é recusada ao pagar, com o erro `invoice_zero_amount_not_payable`. Se isso acontecer, fale com o suporte.
+
+### Cupom nas alterações da assinatura
+
+O cupom da assinatura também pode valer em outras cobranças, quando foi configurado para isso:
+
+- **Adicionar licenças:** a fatura proporcional das novas vagas já sai com o desconto.
+- **Itens recorrentes de Usos e limites:** o desconto vale para esses itens em toda fatura. Veja [Itens recorrentes](/guides/billing/subscription-and-licenses#itens-recorrentes-de-usos-e-limites).
+
+Se houver uma redução de licenças agendada, o desconto da renovação é calculado sobre as licenças que ficam no novo ciclo.
 
 ## Cancelar assinatura
 

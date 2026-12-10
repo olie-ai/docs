@@ -1,10 +1,10 @@
 ---
 title: "Gatilhos"
-description: "Os oito eventos que podem iniciar uma automação e como configurar cada um"
-keywords: ["gatilho", "evento", "disparo", "etapa", "etiqueta", "formulário", "data", "ocioso", "execução", "conteúdo", "canal", "transcrição", "áudio", "tempo de espera", "mensagens seguidas"]
+description: "Os nove eventos que podem iniciar uma automação e como configurar cada um"
+keywords: ["gatilho", "evento", "disparo", "etapa", "etiqueta", "formulário", "data", "ocioso", "execução", "conteúdo", "canal", "transcrição", "áudio", "tempo de espera", "mensagens seguidas", "conversa resolvida", "aguardando resposta"]
 ---
 
-O gatilho é o evento que aciona a automação. Toda automação tem **exatamente um** e ele é obrigatório: sem gatilho, o editor não deixa adicionar ações nem condições. Esta página descreve os oito gatilhos e as opções de cada um.
+O gatilho é o evento que aciona a automação. Toda automação tem **exatamente um** e ele é obrigatório: sem gatilho, o editor não deixa adicionar ações nem condições. Esta página descreve os nove gatilhos e as opções de cada um.
 
 Os gatilhos disponíveis dependem de onde você cria a automação. Pela área **Automações**, você tem todos. Pela etapa do funil, só os que envolvem aquela etapa. Veja [Onde criar automações](/guides/automation/overview#onde-criar-automações).
 
@@ -22,6 +22,7 @@ A tabela resume o evento que aciona cada gatilho e de onde o disparo costuma vir
 | [Data de projeto atingida](#data-de-projeto-atingida) | Uma data configurada chega | Agendamento |
 | [Execução de projeto](#execução-de-projeto) | Uma execução de tempo inicia ou finaliza | Usuário |
 | [Conteúdo enviado no projeto](#conteúdo-enviado-no-projeto) | Alguém publica conteúdo no projeto | Usuário ou integração |
+| [Estado da conversa do projeto alterado](#estado-da-conversa-do-projeto-alterado) | A conversa do projeto é resolvida, reaberta, passa a aguardar resposta ou é respondida | Usuário, integração ou automação |
 
 ## Projeto movido de etapa
 
@@ -238,6 +239,29 @@ Conteúdo publicado pela própria automação segue outra regra:
 <Warning>
 Conteúdo publicado por uma automação — pela ação [Envia conteúdo do projeto](/guides/automation/actions-integrations#envia-conteúdo-do-projeto), por exemplo — **não aciona** este gatilho. Isso evita que uma automação responda a si mesma sem parar; em troca, automações não se encadeiam por conteúdo.
 </Warning>
+
+## Estado da conversa do projeto alterado
+
+Aciona quando a conversa do projeto com quem está de fora muda de estado. Use para reagir ao fim de um atendimento, ou à volta de um cliente que já tinha sido atendido.
+
+| Opção | Obrigatória | O que faz |
+| --- | --- | --- |
+| Quando disparar | Sim | A mudança de estado que aciona a automação |
+
+O estado é do projeto inteiro e considera todas as linhas externas dele. Se uma das conversas aguarda resposta, o projeto aguarda resposta. As mesmas regras valem para o aviso [Aguardando resposta](/guides/funnels/board-view#conversas-aguardando-resposta) do quadro.
+
+| Quando disparar | Aciona quando |
+| --- | --- |
+| **Conversa resolvida** | A conversa é marcada como resolvida, mesmo se a equipe falou por último. Não aciona se outra conversa do projeto ainda aguarda resposta |
+| **Conversa reaberta** | Uma conversa resolvida volta a aguardar resposta. A primeira mensagem de uma conversa nova não conta |
+| **Passou a aguardar resposta** | O projeto passa a aguardar resposta, inclusive quando uma conversa resolvida é reaberta |
+| **Alguém da equipe respondeu** | A equipe passa a ser a última a escrever, inclusive depois de uma resolução |
+
+O gatilho aciona só na **mudança** de estado. Se o cliente manda três mensagens seguidas, o projeto passa a aguardar resposta uma vez, e o gatilho aciona uma vez.
+
+Uma reabertura gera dois eventos ao mesmo tempo: **Conversa reaberta** e **Passou a aguardar resposta**. Se você tem uma automação para cada um, as duas rodam. Para reagir a qualquer nova espera, use **Passou a aguardar resposta**. Para reagir só à volta de uma conversa resolvida, use **Conversa reaberta**.
+
+A ação [Gerenciar canal do projeto](/guides/automation/actions-integrations#gerenciar-canal-do-projeto) também muda o estado, com **Marcar como resolvido** e **Reabrir conversa**. Essa mudança aciona o gatilho em outras automações.
 
 ## Por onde continuar
 

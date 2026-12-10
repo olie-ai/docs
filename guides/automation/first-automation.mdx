@@ -125,6 +125,8 @@ Por padrão, a condição não interrompe a automação: ela escolhe qual ramo e
   2. O evento que você provocou é exatamente o do gatilho? Mover um projeto **para dentro** de uma etapa é diferente de tirá-lo dela.
   3. O gatilho está apontando para a etapa, etiqueta ou formulário certo?
   4. Existe algum registro de execução? Se não existe nenhum, o evento não correspondeu ao gatilho.
+
+  Se você usa a API, pode simular a automação sem executar nada com `POST /api/management/automations/{automation}/simulate`. A resposta mostra quais projetos a automação alcançaria hoje e quais ações rodariam em cada um. A simulação avalia as condições de etapa, etiqueta, status do funil e filtro salvo. Com qualquer outra condição, o projeto fica como indeterminado.
 </Accordion>
 
 <Accordion title="A ação rodou, mas não teve efeito" icon="ban">
