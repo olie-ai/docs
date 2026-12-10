@@ -94,6 +94,16 @@ Além dos números agregados, o histórico individual fica disponível no projet
 
 É o que responde "por que esse item demorou tanto" quando a média não basta.
 
+Pela API, o histórico do funil inteiro está em `GET /api/management/project-funnels/{project_funnel_id}/step-transitions`. A lista é paginada e aceita filtros por projeto, etapa, usuário e período. As transições de projetos excluídos seguem estas regras:
+
+| Chamada | Projetos excluídos |
+| --- | --- |
+| Sem `project_id` | Ficam de fora |
+| Sem `project_id` e com `include_deleted=1` | Entram na lista |
+| Com `project_id` | Entram, mesmo que o projeto tenha sido excluído |
+
+O `include_deleted` aceita `1` ou `0`. Outro valor é recusado com `validation_errors`.
+
 ## Permissões
 
 Ver métricas é controlado separadamente de ver o funil: existem permissões distintas para as métricas do funil e para as métricas de etapa. Um usuário pode operar o quadro sem enxergar os números. Veja [Papéis e permissões](/guides/users/roles-permissions).

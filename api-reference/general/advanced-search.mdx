@@ -2,7 +2,7 @@
 title: 'Busca avançada'
 icon: 'brackets-curly'
 description: 'Filtros com operadores, combinação com and e or e ordenação múltipla no corpo de requisições POST de busca.'
-keywords: ['busca avançada', 'filtros', 'filters', 'sorting', 'ordenação', 'operadores', 'operator', 'logical_operator', 'arguments', 'search', 'system/params', 'validation_errors', 'filter_too_complex', 'filter_query_timeout', 'too_many_concurrent_requests']
+keywords: ['busca avançada', 'filtros', 'filters', 'sorting', 'ordenação', 'operadores', 'operator', 'logical_operator', 'arguments', 'search', 'system/params', 'validation_errors', 'filter_too_complex', 'filter_query_timeout', 'too_many_concurrent_requests', 'illegal_operator_and_value_combination', 'invalid_querying_argument', 'saved-filters']
 ---
 
 A busca avançada filtra e ordena listagens com critérios enviados no corpo de uma requisição `POST`. Esta página mostra a estrutura dos filtros e das ordenações, os operadores aceitos, como descobrir os campos disponíveis e como tratar os erros.
@@ -389,6 +389,10 @@ Os números também estão em [Limites e tetos](/guides/fundamentals/limits#api)
 
 Quando um filtro não é válido, a API responde com HTTP 422, `message: "validation_errors"` e o detalhe em `validation`, como em qualquer [erro de validação](/api-reference/general/response-structure#erros-de-validação). Consulte o [endpoint de metadados](#descobrindo-campos-disponíveis) para ver o que o campo aceita.
 
+Os **filtros salvos** passam pela mesma checagem. Ao criar ou atualizar um filtro salvo (`POST` / `PUT /api/management/saved-filters`), a API confere o campo, o operador e os argumentos de cada item e recusa o que não pode rodar com `validation_errors`. Um argumento que aponta para um funil de outra conta também é recusado. Nada é gravado quando um item é recusado.
+
+Quando um filtro não pode ser aplicado, a API nunca devolve a lista sem ele. A resposta é sempre um erro, como nos casos abaixo.
+
 ### Campo inválido
 
 A API recusa o filtro quando `field` não está na lista de campos do endpoint. A mensagem cita o nome enviado e lista os campos disponíveis. O detalhe fica na chave `filters` de `validation`. No exemplo, a lista de campos está encurtada:
@@ -488,6 +492,29 @@ A API recusa o filtro quando `contains` ou `not_contains` recebe um array que n�
 ```
 
 Para resolver, envie um texto, um número, um booleano, uma lista desses valores ou um objeto com a chave `id`.
+
+### Comparação sem valor
+
+A API recusa um filtro de comparação quando `value` está vazio. Isso acontece, por exemplo, com `greater_than_or_equals` ou `less_than` em `created_at` e `value: ""`. A resposta é HTTP 422 com `message: "illegal_operator_and_value_combination"`:
+
+```json
+{
+  "response": false,
+  "service": "App\\Exceptions\\Utils\\QueryingModels\\IllegalOperatorAndValueCombinationException",
+  "message": "illegal_operator_and_value_combination",
+  "error": "Illegal operator and value combination"
+}
+```
+
+O campo `service` só identifica a origem do erro. Para resolver, preencha `value` ou tire o filtro da lista. Para buscar registros sem valor no campo, use `is_null` quando o campo aceitar esse operador.
+
+### Filtro ou ordenação que não pode ser aplicado
+
+Um filtro ou uma ordenação pode passar na validação e, mesmo assim, não poder ser aplicado com o valor enviado. Nesse caso, a API recusa a busca inteira com HTTP 422 e `message: "invalid_querying_argument"`. Ela não devolve a lista sem o filtro, que traria registros que você não pediu.
+
+O `error` começa com `A filter or sort could not be applied:` e termina com a causa, que varia conforme o filtro ou a ordenação.
+
+Para resolver, confira o tipo de `value` e de `arguments` no [endpoint de metadados](#descobrindo-campos-disponíveis) e envie de novo. Se o erro continuar com um valor que o campo aceita, fale com o suporte e informe o texto de `error`.
 
 ### Filtro grande demais
 

@@ -15972,6 +15972,903 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Atualizar parte de um funil de projeto",
+        "description": "Salva só o que você enviar de um funil existente, com os mesmos campos de `POST /api/management/project-funnel`. Campo omitido mantém o valor atual. Campo enviado substitui o atual, inclusive com `null`, `false` ou lista vazia. Uma lista enviada (`steps`, `tags`, `funnel_status`) é a lista completa: item que ficar de fora é removido, como no salvamento completo. Dentro de uma etapa, etiqueta ou status enviado com `id`, os campos omitidos também mantêm o valor atual. Sem `access`, a lista de acesso não muda. Sem `assistants` nas etapas, os assistentes também não mudam. A resposta é a mesma do salvamento completo. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "operationId": "atualizarParteDoFunilDeProjeto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "ID do funil a atualizar. Obrigatório."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do funil. Obrigatório e sem HTML."
+                  },
+                  "prefix": {
+                    "type": "string",
+                    "description": "Prefixo do código dos projetos. Gerado a partir do nome quando não informado."
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ],
+                    "description": "Situação do funil. Padrão `active`."
+                  },
+                  "allow_multi_step": {
+                    "type": "boolean",
+                    "description": "Permite o projeto em várias etapas ao mesmo tempo."
+                  },
+                  "allow_execution": {
+                    "type": "boolean",
+                    "description": "Permite cronometrar execução nos projetos do funil."
+                  },
+                  "show_cost_info": {
+                    "type": "boolean",
+                    "description": "Exibe informações de custo. Padrão true."
+                  },
+                  "project_term": {
+                    "type": "object",
+                    "description": "Vocabulário do funil para o termo 'projeto', no singular e no plural."
+                  },
+                  "form": {
+                    "type": "object",
+                    "description": "Formulário de vínculo do funil.",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "description": "ID do formulário. Nulo desvincula."
+                      }
+                    }
+                  },
+                  "steps": {
+                    "type": "array",
+                    "description": "Etapas do funil, na ordem desejada. Obrigatório. Etapas ausentes são removidas.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID da etapa a manter. Sem ele, a etapa é criada."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome da etapa. Obrigatório e único dentro do funil."
+                        },
+                        "help_text": {
+                          "type": "string",
+                          "description": "Texto de orientação exibido na etapa."
+                        },
+                        "sensation_amount": {
+                          "type": "integer",
+                          "description": "Percentual de progresso que a etapa representa, de 0 a 100."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Permite cronometrar execução na etapa."
+                        },
+                        "show_customer_form": {
+                          "type": "boolean",
+                          "description": "Exibe o formulário do cliente ao mover o projeto para a etapa."
+                        },
+                        "show_contact_form": {
+                          "type": "boolean",
+                          "description": "Exibe o formulário do contato ao mover o projeto para a etapa."
+                        },
+                        "hide_customer_form_when_linked": {
+                          "type": "boolean",
+                          "description": "Não exibe o formulário do cliente quando já houver cliente vinculado."
+                        },
+                        "hide_contact_form_when_linked": {
+                          "type": "boolean",
+                          "description": "Não exibe o formulário do contato quando já houver contato vinculado."
+                        },
+                        "step_forward": {
+                          "type": "object",
+                          "description": "Etapa de avanço padrão.",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "description": "Nome da etapa de avanço."
+                            }
+                          }
+                        },
+                        "step_backward": {
+                          "type": "object",
+                          "description": "Etapa de retrocesso padrão.",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "description": "Nome da etapa de retrocesso."
+                            }
+                          }
+                        },
+                        "form": {
+                          "type": "object",
+                          "description": "Formulário da etapa.",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "description": "ID do formulário. Nulo desvincula."
+                            }
+                          }
+                        },
+                        "sort_config": {
+                          "type": "object",
+                          "description": "Ordenação automática dos cartões da etapa.",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "description": "Campo de ordenação. Obrigatório quando `sort_config` é enviado."
+                            },
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "asc",
+                                "desc"
+                              ],
+                              "description": "Sentido da ordenação. Obrigatório quando `sort_config` é enviado."
+                            },
+                            "arguments": {
+                              "type": "array",
+                              "description": "Argumentos adicionais do campo.",
+                              "items": {
+                                "type": "string",
+                                "description": "Argumento extra do campo ordenado."
+                              }
+                            }
+                          }
+                        },
+                        "checklists": {
+                          "type": "array",
+                          "description": "Itens de checklist da etapa. Itens ausentes são removidos.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID do item a manter."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Texto do item. Obrigatório."
+                              },
+                              "info": {
+                                "type": "string",
+                                "description": "Orientação adicional. Opcional."
+                              },
+                              "required": {
+                                "type": "boolean",
+                                "description": "Impede a saída da etapa enquanto não for marcado."
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Posição do item na lista. Opcional."
+                              }
+                            },
+                            "required": [
+                              "name"
+                            ]
+                          }
+                        },
+                        "restrictions": {
+                          "type": "array",
+                          "description": "Restrições da etapa. Restrições ausentes são removidas.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID da restrição a atualizar."
+                              },
+                              "name": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "description": "Nome da restrição."
+                              },
+                              "active": {
+                                "type": "boolean",
+                                "description": "Quando false, a restrição fica salva, não é avaliada na movimentação e não consome o limite do plano. Omitido na criação vale true. Omitido na atualização preserva o valor atual. `null` é recusado."
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "incoming",
+                                  "outgoing"
+                                ],
+                                "description": "Se vale na entrada ou na saída da etapa. Obrigatório."
+                              },
+                              "restriction_type": {
+                                "type": "string",
+                                "enum": [
+                                  "step",
+                                  "status",
+                                  "tag",
+                                  "filter"
+                                ],
+                                "description": "O que a restrição avalia. Obrigatório."
+                              },
+                              "target_step_id": {
+                                "type": "integer",
+                                "description": "Etapa avaliada. Obrigatório quando o tipo é `step`."
+                              },
+                              "target_tag_id": {
+                                "type": "integer",
+                                "description": "Etiqueta avaliada. Obrigatório quando o tipo é `tag`."
+                              },
+                              "target_status_id": {
+                                "type": "integer",
+                                "description": "Status avaliado. Obrigatório quando o tipo é `status`."
+                              },
+                              "hierarchy_scope": {
+                                "type": "string",
+                                "enum": [
+                                  "current",
+                                  "descendants",
+                                  "ancestors",
+                                  null
+                                ],
+                                "description": "Sobre quem a regra é avaliada: o próprio projeto, os filhos ou os pais."
+                              },
+                              "hierarchy_depth": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3,
+                                "description": "Quantos níveis da hierarquia considerar, de 1 a 3."
+                              }
+                            },
+                            "required": [
+                              "direction",
+                              "restriction_type"
+                            ]
+                          }
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "description": "Anexos vinculados à etapa.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID do anexo de etapa a vincular."
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "description": "Etiquetas do funil. Nome e cor não podem se repetir no mesmo funil.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID da etiqueta a manter."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome da etiqueta."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "Cor em hexadecimal."
+                        },
+                        "funnel_step_blockings": {
+                          "type": "array",
+                          "description": "Etapas bloqueadas enquanto o projeto tiver esta marcação.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "funnel_step_id": {
+                                "type": "integer",
+                                "description": "Etapa que fica bloqueada. Obrigatório."
+                              },
+                              "automation_bypass": {
+                                "type": "boolean",
+                                "description": "Quando true, automações podem mover o projeto mesmo com o bloqueio ativo."
+                              }
+                            },
+                            "required": [
+                              "funnel_step_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  },
+                  "funnel_status": {
+                    "type": "array",
+                    "description": "Status do funil.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do status a manter."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do status."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "Cor em hexadecimal."
+                        },
+                        "is_conclusive": {
+                          "type": "boolean",
+                          "description": "Marca o status como desfecho do projeto no funil."
+                        },
+                        "funnel_step_blockings": {
+                          "type": "array",
+                          "description": "Etapas bloqueadas enquanto o projeto tiver esta marcação.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "funnel_step_id": {
+                                "type": "integer",
+                                "description": "Etapa que fica bloqueada. Obrigatório."
+                              },
+                              "automation_bypass": {
+                                "type": "boolean",
+                                "description": "Quando true, automações podem mover o projeto mesmo com o bloqueio ativo."
+                              }
+                            },
+                            "required": [
+                              "funnel_step_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  },
+                  "access": {
+                    "type": "array",
+                    "description": "Acesso ao funil por usuário.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "ID (UUID) do usuário.",
+                          "format": "uuid"
+                        },
+                        "index_all": {
+                          "type": "boolean",
+                          "description": "Concede ver todos os projetos do funil."
+                        },
+                        "index_assigned": {
+                          "type": "boolean",
+                          "description": "Concede ver os projetos em que está designado."
+                        },
+                        "index_created": {
+                          "type": "boolean",
+                          "description": "Concede ver os projetos que criou."
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ]
+                    }
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "description": "Anexos do funil. Opcional.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do anexo a vincular ao funil."
+                        }
+                      }
+                    }
+                  },
+                  "template_projects": {
+                    "type": "array",
+                    "description": "Projetos-modelo oferecidos ao criar projetos neste funil.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "ID (UUID) de um projeto-modelo da conta.",
+                          "format": "uuid"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "description": "Só os campos que mudam, além do `id`. Os campos são os mesmos do salvamento completo."
+              },
+              "example": {
+                "id": 7,
+                "steps": [
+                  {
+                    "id": 46,
+                    "name": "Manutenção corretiva"
+                  },
+                  {
+                    "id": 47
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Access-Control-Expose-Headers": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "*"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-cache, private"
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "nosniff"
+              },
+              "X-Frame-Options": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "SAMEORIGIN"
+              },
+              "X-Ratelimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 160
+              },
+              "X-Ratelimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 159
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true quando a operação é concluída."
+                    },
+                    "project_funnel": {
+                      "type": "object",
+                      "description": "Funil de projeto.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do funil."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do funil."
+                        },
+                        "prefix": {
+                          "type": "string",
+                          "description": "Prefixo usado no código dos projetos do funil."
+                        },
+                        "order": {
+                          "type": "integer",
+                          "description": "Posição do funil na ordem de exibição."
+                        },
+                        "condition": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ],
+                          "description": "Situação do funil."
+                        },
+                        "allow_multi_step": {
+                          "type": "boolean",
+                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                        },
+                        "project_term": {
+                          "type": "object",
+                          "description": "Vocabulário do funil para o termo 'projeto'."
+                        },
+                        "show_cost_info": {
+                          "type": "boolean",
+                          "description": "Indica se as informações de custo aparecem no funil."
+                        },
+                        "allow_execution": {
+                          "type": "boolean",
+                          "description": "Indica se o funil permite cronometrar execução."
+                        },
+                        "business_area_id": {
+                          "type": "integer",
+                          "description": "ID da área de negócio do funil."
+                        },
+                        "form_id": {
+                          "type": "integer",
+                          "description": "ID do formulário de vínculo do funil."
+                        },
+                        "funnel_config_template_id": {
+                          "type": "integer",
+                          "description": "Modelo de configuração de quadro em uso."
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da conta dona do funil.",
+                          "format": "uuid"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "description": "Data de arquivamento, quando o funil está arquivado.",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "objects_above_limit": {
+                      "type": "array",
+                      "description": "Objetos barrados pelo limite do plano. Vazio quando tudo coube.",
+                      "items": {
+                        "type": "string",
+                        "description": "Tipo de objeto barrado pelo limite do plano: `project_funnel`, `automation`, `step_assistant` ou `step_restriction`. Nenhum é descartado. O funil fica com `condition` inativa; automação, assistente e restrição ficam com `active: false`."
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "project_funnel"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "project_funnel": {
+                    "order": 11,
+                    "name": "Nome do funil",
+                    "condition": "active",
+                    "allow_multi_step": true,
+                    "show_cost_info": true,
+                    "frame_id": "019c75de-532c-7047-9563-daf1448ca963",
+                    "allow_execution": true,
+                    "prefix": "PREFIX2",
+                    "form_id": 7,
+                    "updated_at": "2026-03-16T16:34:43.000000Z",
+                    "created_at": "2026-03-16T16:34:43.000000Z",
+                    "id": 54,
+                    "business_area_id": 19,
+                    "business_area": {
+                      "id": 19,
+                      "name": "Área de negócio",
+                      "order": 0,
+                      "frame_id": "019c75de-532c-7047-9563-daf1448ca963",
+                      "deleted_at": null
+                    },
+                    "steps": [
+                      {
+                        "id": 240,
+                        "name": "Backlog",
+                        "project_funnel_id": 54,
+                        "sensation_amount": 50,
+                        "step_forward_id": null,
+                        "step_backward_id": null,
+                        "show_contact_form": false,
+                        "hide_contact_form_when_linked": false,
+                        "show_customer_form": false,
+                        "hide_customer_form_when_linked": false,
+                        "order": 1,
+                        "help_text": "Texto de ajuda da etapa",
+                        "form_id": 7,
+                        "sort_config": null,
+                        "allow_execution": true,
+                        "created_at": "2026-03-16T16:34:43.000000Z",
+                        "updated_at": "2026-03-16T16:34:43.000000Z",
+                        "deleted_at": null,
+                        "checklists": [
+                          {
+                            "id": 4,
+                            "name": "Checklist 1",
+                            "info": "Texto informativo da checklist",
+                            "funnel_step_id": 240,
+                            "required": true,
+                            "order": 0
+                          },
+                          {
+                            "id": 5,
+                            "name": "Checklist 2",
+                            "info": null,
+                            "funnel_step_id": 240,
+                            "required": true,
+                            "order": 1
+                          },
+                          {
+                            "id": 6,
+                            "name": "Checklist 3",
+                            "info": null,
+                            "funnel_step_id": 240,
+                            "required": false,
+                            "order": 2
+                          }
+                        ],
+                        "attachments": [
+                          {
+                            "id": 1,
+                            "name": "Captura de tela de 2026-02-12 09-34-45.png",
+                            "technical_name": "",
+                            "extension": "png",
+                            "file_url": "https://olie-main-dev.s3.amazonaws.com/app/frames/019c75de-532c-7047-9563-daf1448ca963/funnel_attachments/EUCnLFRPVhJkpyq6GKDcmXNgI2S1j9HWs0AZ-captura-de-tela-de-2026-02-12-09-34-45.png",
+                            "popup_video": 0,
+                            "watch": false,
+                            "user_id": "019c75de-509e-711a-8933-175cb2514cc5",
+                            "frame_id": "019c75de-532c-7047-9563-daf1448ca963",
+                            "created_at": "2026-03-16T13:23:06.000000Z",
+                            "updated_at": "2026-03-16T13:23:06.000000Z",
+                            "deleted_at": null,
+                            "pivot": {
+                              "funnel_step_id": 240,
+                              "step_attachment_id": 1
+                            }
+                          },
+                          {
+                            "id": 2,
+                            "name": "Link Vídeo",
+                            "technical_name": "link_technical_name",
+                            "extension": "link",
+                            "file_url": "https://youtu.be/JOopR4MKbhI?si=HNIGI1bcPNXUuTVy",
+                            "popup_video": 1,
+                            "watch": true,
+                            "user_id": "019c75de-509e-711a-8933-175cb2514cc5",
+                            "frame_id": "019c75de-532c-7047-9563-daf1448ca963",
+                            "created_at": "2026-03-16T13:24:05.000000Z",
+                            "updated_at": "2026-03-16T13:25:13.000000Z",
+                            "deleted_at": null,
+                            "pivot": {
+                              "funnel_step_id": 240,
+                              "step_attachment_id": 2
+                            }
+                          }
+                        ],
+                        "form": {
+                          "id": 7,
+                          "title": "Formulário para funil",
+                          "frame_id": "019c75de-532c-7047-9563-daf1448ca963",
+                          "created_at": "2026-03-16T13:12:12.000000Z",
+                          "updated_at": "2026-03-16T13:12:12.000000Z",
+                          "deleted_at": null
+                        },
+                        "restrictions": []
+                      },
+                      {
+                        "id": 241,
+                        "name": "Em andamento",
+                        "project_funnel_id": 54,
+                        "sensation_amount": 0,
+                        "step_forward_id": null,
+                        "step_backward_id": null,
+                        "show_contact_form": false,
+                        "hide_contact_form_when_linked": false,
+                        "show_customer_form": false,
+                        "hide_customer_form_when_linked": false,
+                        "order": 2,
+                        "help_text": null,
+                        "form_id": null,
+                        "sort_config": null,
+                        "allow_execution": true,
+                        "created_at": "2026-03-16T16:34:43.000000Z",
+                        "updated_at": "2026-03-16T16:34:43.000000Z",
+                        "deleted_at": null,
+                        "checklists": [],
+                        "attachments": [],
+                        "form": null,
+                        "restrictions": []
+                      },
+                      {
+                        "id": 242,
+                        "name": "Concluído",
+                        "project_funnel_id": 54,
+                        "sensation_amount": 0,
+                        "step_forward_id": null,
+                        "step_backward_id": null,
+                        "show_contact_form": false,
+                        "hide_contact_form_when_linked": false,
+                        "show_customer_form": false,
+                        "hide_customer_form_when_linked": false,
+                        "order": 3,
+                        "help_text": null,
+                        "form_id": null,
+                        "sort_config": null,
+                        "allow_execution": true,
+                        "created_at": "2026-03-16T16:34:43.000000Z",
+                        "updated_at": "2026-03-16T16:34:43.000000Z",
+                        "deleted_at": null,
+                        "checklists": [],
+                        "attachments": [],
+                        "form": null,
+                        "restrictions": []
+                      }
+                    ],
+                    "tags": [
+                      {
+                        "id": 6,
+                        "name": "Nova etiqueta 1",
+                        "color": "#5e4ff8",
+                        "project_funnel_id": 54,
+                        "deleted_at": null
+                      },
+                      {
+                        "id": 7,
+                        "name": "Nova etiqueta 2",
+                        "color": "#7fd87d",
+                        "project_funnel_id": 54,
+                        "deleted_at": null
+                      },
+                      {
+                        "id": 8,
+                        "name": "Nova etiqueta 3",
+                        "color": "#5e4ff8",
+                        "project_funnel_id": 54,
+                        "deleted_at": null
+                      }
+                    ],
+                    "attachments": [],
+                    "funnel_status": [
+                      {
+                        "id": 6,
+                        "name": "Novo status 1",
+                        "color": "#b59ef6",
+                        "project_funnel_id": 54,
+                        "is_conclusive": false,
+                        "created_at": "2026-03-16T16:34:43.000000Z",
+                        "updated_at": "2026-03-16T16:34:43.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": 7,
+                        "name": "Novo status 2",
+                        "color": "#7fd87d",
+                        "project_funnel_id": 54,
+                        "is_conclusive": false,
+                        "created_at": "2026-03-16T16:34:43.000000Z",
+                        "updated_at": "2026-03-16T16:34:43.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": 8,
+                        "name": "Novo status 3",
+                        "color": "#b59ef6",
+                        "project_funnel_id": 54,
+                        "is_conclusive": false,
+                        "created_at": "2026-03-16T16:34:43.000000Z",
+                        "updated_at": "2026-03-16T16:34:43.000000Z",
+                        "deleted_at": null
+                      }
+                    ]
+                  },
+                  "objects_above_limit": []
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: project_funnel_model_not_found (inexistente ou de outra conta)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_model_not_found",
+                  "error": "No query results for model [App\\Models\\ProjectFunnel] 7"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: validation_errors."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mensagens de erro agrupadas pelo caminho do atributo inválido."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The id field is required.",
+                  "validation": {
+                    "id": [
+                      "The id field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/management/project-funnels/{project_funnel}": {
@@ -37194,6 +38091,489 @@
         }
       ]
     },
+    "/api/management/automations/{automation}/simulate": {
+      "post": {
+        "tags": [
+          "automations"
+        ],
+        "summary": "Simular automação",
+        "description": "Mostra o que a automação faria hoje, sem executar nada e sem gravar execução. Sem `project_ids`, os candidatos são os projetos que estão agora na etapa do gatilho: num gatilho de evento, isso é o estado atual, não quem vai disparar. No gatilho de projeto parado na etapa, os candidatos são os projetos que a próxima rodada pegaria. A simulação avalia até 200 candidatos, dos mais novos para os mais antigos, entre os projetos que você pode ver. Só são avaliadas as condições de etapa, etiqueta, status do funil e filtro salvo, no projeto do gatilho e no primeiro nível do fluxo. Qualquer outra condição deixa o projeto como indeterminado a partir dela. Exige a permissão `automations.index`. Conceito em [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy).",
+        "operationId": "simularAutomacao",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Opções da simulação. Todos os campos são opcionais.",
+                "properties": {
+                  "project_ids": {
+                    "type": "array",
+                    "description": "Projetos a avaliar no lugar dos candidatos do gatilho. De 1 a 50 IDs (UUID) da conta, sem repetição.",
+                    "items": {
+                      "type": "string",
+                      "description": "ID (UUID) de um projeto da conta.",
+                      "format": "uuid"
+                    }
+                  },
+                  "sample_size": {
+                    "type": "integer",
+                    "description": "Quantos projetos detalhar em `sample`. De 0 a 50; padrão 20."
+                  }
+                }
+              },
+              "example": {
+                "project_ids": [
+                  "019dd427-5d13-71bf-9a09-d75aa2bf4bd7"
+                ],
+                "sample_size": 20
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resultado da simulação.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre true nas respostas bem-sucedidas."
+                    },
+                    "simulation": {
+                      "type": "object",
+                      "description": "O que a automação faria com os candidatos.",
+                      "properties": {
+                        "automation": {
+                          "type": "object",
+                          "description": "Automação simulada.",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "description": "ID da automação."
+                            },
+                            "title": {
+                              "type": "string",
+                              "description": "Nome da automação."
+                            },
+                            "active": {
+                              "type": "boolean",
+                              "description": "Se a automação está ligada. A simulação roda mesmo desligada."
+                            }
+                          }
+                        },
+                        "trigger": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Gatilho da automação. Nulo quando a automação não tem gatilho.",
+                          "properties": {
+                            "component_id": {
+                              "type": "string",
+                              "description": "ID (UUID) do componente de gatilho.",
+                              "format": "uuid"
+                            },
+                            "variant": {
+                              "type": "string",
+                              "description": "Variante do gatilho (ex.: project_step_moved_trigger)."
+                            },
+                            "step_ids": {
+                              "type": "array",
+                              "description": "Etapas em que o gatilho dispara.",
+                              "items": {
+                                "type": "integer",
+                                "description": "ID da etapa."
+                              }
+                            },
+                            "idle": {
+                              "type": "object",
+                              "nullable": true,
+                              "description": "Só no gatilho de projeto parado na etapa: o tempo configurado.",
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "description": "Quantidade de tempo."
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Unidade do tempo."
+                                },
+                                "repeat": {
+                                  "type": "boolean",
+                                  "description": "Se o gatilho repete."
+                                },
+                                "linked_before": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "Entraram na etapa antes deste momento os projetos que já cumprem o tempo."
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "candidates": {
+                          "type": "object",
+                          "description": "Projetos considerados.",
+                          "properties": {
+                            "source": {
+                              "type": "string",
+                              "enum": [
+                                "trigger",
+                                "project_ids"
+                              ],
+                              "description": "De onde vieram os candidatos: do gatilho ou de `project_ids`."
+                            },
+                            "total": {
+                              "type": "integer",
+                              "description": "Quantos candidatos existem."
+                            },
+                            "evaluated": {
+                              "type": "integer",
+                              "description": "Quantos foram avaliados (até 200)."
+                            },
+                            "truncated": {
+                              "type": "boolean",
+                              "description": "True quando havia mais candidatos que os avaliados."
+                            }
+                          }
+                        },
+                        "actions": {
+                          "type": "array",
+                          "description": "Ações do fluxo, com quantos projetos cada uma alcançaria.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ação da automação.",
+                            "properties": {
+                              "component_id": {
+                                "type": "string",
+                                "description": "ID (UUID) do componente.",
+                                "format": "uuid"
+                              },
+                              "variant": {
+                                "type": "string",
+                                "description": "Variante da ação."
+                              },
+                              "parent_id": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "ID da condição pai. Nulo no primeiro nível."
+                              },
+                              "conditional_case": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Ramo da condição pai."
+                              },
+                              "project_scope": {
+                                "type": "string",
+                                "description": "Escopo de projetos da ação (ex.: trigger)."
+                              },
+                              "would_run": {
+                                "type": "integer",
+                                "description": "Em quantos projetos avaliados a ação rodaria."
+                              }
+                            }
+                          }
+                        },
+                        "conditions": {
+                          "type": "array",
+                          "description": "Condições do primeiro nível e o resultado delas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Resultado de uma condição.",
+                            "properties": {
+                              "component_id": {
+                                "type": "string",
+                                "description": "ID (UUID) da condição.",
+                                "format": "uuid"
+                              },
+                              "evaluated": {
+                                "type": "boolean",
+                                "description": "False quando a condição não pode ser simulada."
+                              },
+                              "passed": {
+                                "type": "integer",
+                                "description": "Projetos que atendem a condição."
+                              },
+                              "failed": {
+                                "type": "integer",
+                                "description": "Projetos que não atendem a condição."
+                              },
+                              "error": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Erro da condição, quando ela falha para todos os projetos: none_tag_defined, none_status_defined, saved_filter_not_found, saved_filter_items_not_found, validation_error ou unknown_error. Com erro, nenhum ramo roda."
+                              }
+                            }
+                          }
+                        },
+                        "undetermined": {
+                          "type": "integer",
+                          "description": "Quantos projetos ficaram indeterminados."
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "description": "Avisos sobre o que a simulação não consegue prever.",
+                          "items": {
+                            "type": "object",
+                            "description": "Aviso.",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "event_trigger_uses_current_state",
+                                  "trigger_not_simulable",
+                                  "trigger_misconfigured",
+                                  "condition_error",
+                                  "action_targets_other_cards"
+                                ],
+                                "description": "Código do aviso."
+                              },
+                              "component_id": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Componente do aviso."
+                              },
+                              "message": {
+                                "type": "string",
+                                "description": "Descrição do aviso."
+                              }
+                            }
+                          }
+                        },
+                        "sample": {
+                          "type": "array",
+                          "description": "Detalhe dos primeiros projetos avaliados, até `sample_size`.",
+                          "items": {
+                            "type": "object",
+                            "description": "Projeto avaliado.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "ID (UUID) do projeto.",
+                                "format": "uuid"
+                              },
+                              "code": {
+                                "type": "string",
+                                "description": "Código do projeto."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Nome do projeto."
+                              },
+                              "actions": {
+                                "type": "array",
+                                "description": "Ações que rodariam no projeto, na ordem.",
+                                "items": {
+                                  "type": "string",
+                                  "description": "ID (UUID) da ação.",
+                                  "format": "uuid"
+                                }
+                              },
+                              "undetermined_reason": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Por que o fluxo não pôde ser seguido: condition_not_simulable:<variante> ou project_scope_not_simulable:<escopo>. Nulo quando o resultado é conhecido."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "simulation": {
+                    "automation": {
+                      "id": 33,
+                      "title": "Avisar equipe na manutenção corretiva",
+                      "active": true
+                    },
+                    "trigger": {
+                      "component_id": "9f3c2a1e-6b4d-4c8a-9e2f-1a7b5c3d8e40",
+                      "variant": "project_step_moved_trigger",
+                      "step_ids": [
+                        46
+                      ],
+                      "idle": null
+                    },
+                    "candidates": {
+                      "source": "trigger",
+                      "total": 2,
+                      "evaluated": 2,
+                      "truncated": false
+                    },
+                    "actions": [
+                      {
+                        "component_id": "2b7e9d4f-1c3a-4e6b-8d2f-5a9c7e1b3d62",
+                        "variant": "project_content_add_action",
+                        "parent_id": "4d1a6c8e-3f2b-4a7d-9c5e-8b2f6a1d4c73",
+                        "conditional_case": "when_true",
+                        "project_scope": "trigger",
+                        "would_run": 1
+                      }
+                    ],
+                    "conditions": [
+                      {
+                        "component_id": "4d1a6c8e-3f2b-4a7d-9c5e-8b2f6a1d4c73",
+                        "evaluated": true,
+                        "passed": 1,
+                        "failed": 1,
+                        "error": null
+                      }
+                    ],
+                    "undetermined": 0,
+                    "warnings": [
+                      {
+                        "code": "event_trigger_uses_current_state",
+                        "component_id": "9f3c2a1e-6b4d-4c8a-9e2f-1a7b5c3d8e40",
+                        "message": "The trigger fires on an event; the candidates are the cards that are in its step now, not the ones that will fire."
+                      }
+                    ],
+                    "sample": [
+                      {
+                        "id": "019dd427-5d13-71bf-9a09-d75aa2bf4bd7",
+                        "code": "MC-12",
+                        "name": "Troca do compressor",
+                        "actions": [
+                          "2b7e9d4f-1c3a-4e6b-8d2f-5a9c7e1b3d62"
+                        ],
+                        "undetermined_reason": null
+                      },
+                      {
+                        "id": "019dd431-8a2e-7c4d-b1f3-6e9a2c5d7f18",
+                        "code": "MC-11",
+                        "name": "Vazamento no setor B",
+                        "actions": [],
+                        "undetermined_reason": null
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: permission_required."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "permission": {
+                      "type": "string",
+                      "description": "Permissão que faltou ao usuário."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "An permission is required to that action",
+                  "permission": "automations.index"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: automation_model_not_found (inexistente, excluída ou de outra conta)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\Automation]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: validation_errors."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mensagens de erro agrupadas pelo caminho do atributo inválido."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The project ids field must not have more than 50 items.",
+                  "validation": {
+                    "project_ids": [
+                      "The project ids field must not have more than 50 items."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "automation",
+          "in": "path",
+          "required": true,
+          "description": "ID (número) da automação.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
+    },
     "/api/management/automations": {
       "get": {
         "tags": [
@@ -37425,6 +38805,24 @@
             "name": "filter[trigger_event]",
             "in": "query",
             "description": "Variante do gatilho (ex.: project_step_moved_trigger).",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[project_funnel_id]",
+            "in": "query",
+            "description": "ID do funil. Traz as automações cujo gatilho está ligado ao funil: a uma etapa, etiqueta ou status dele, ou ao próprio funil.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "filter[funnel_step_id]",
+            "in": "query",
+            "description": "ID da etapa. Traz as automações cujo gatilho dispara nessa etapa. A etapa de origem do gatilho de movimentação (\"vindo de\") não conta.",
             "schema": {
               "type": "string"
             },
@@ -54166,6 +55564,256 @@
         }
       ]
     },
+    "/api/management/forms/{form_id}/usages": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Listar onde o formulário está ligado",
+        "description": "Lista onde o formulário está ligado na conta: funis, etapas, publicações e solicitações (inclusive as excluídas), formulário padrão de objeto, automações e formulários avulsos em projetos. Aceita formulário excluído. `in_use` é true quando existe pelo menos um vínculo. `automations` só vem preenchido para quem tem a permissão `automations.index`; sem ela, vem nulo. Ver [Criar e editar formulários pela API](https://docs.olie.ai/guides/forms/forms-api).",
+        "operationId": "listarUsosDoFormulario",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Vínculos do formulário.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre true nas respostas bem-sucedidas."
+                    },
+                    "form": {
+                      "type": "object",
+                      "description": "Formulário consultado.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do formulário."
+                        },
+                        "title": {
+                          "type": "string",
+                          "description": "Nome do formulário."
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "nullable": true,
+                          "format": "date-time",
+                          "description": "Data de exclusão. Nulo se o formulário está ativo."
+                        }
+                      }
+                    },
+                    "in_use": {
+                      "type": "boolean",
+                      "description": "True quando o formulário tem pelo menos um vínculo."
+                    },
+                    "usages": {
+                      "type": "object",
+                      "description": "Vínculos, por tipo.",
+                      "properties": {
+                        "funnels": {
+                          "type": "array",
+                          "description": "Funis que usam o formulário como formulário de vínculo.",
+                          "items": {
+                            "type": "object",
+                            "description": "Funil.",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID do funil."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Nome do funil."
+                              }
+                            }
+                          }
+                        },
+                        "steps": {
+                          "type": "array",
+                          "description": "Etapas que usam o formulário.",
+                          "items": {
+                            "type": "object",
+                            "description": "Etapa.",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID da etapa."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Nome da etapa."
+                              },
+                              "project_funnel_id": {
+                                "type": "integer",
+                                "description": "ID do funil da etapa."
+                              },
+                              "funnel_name": {
+                                "type": "string",
+                                "description": "Nome do funil da etapa."
+                              }
+                            }
+                          }
+                        },
+                        "publications": {
+                          "type": "array",
+                          "description": "Publicações e solicitações do formulário, inclusive as excluídas.",
+                          "items": {
+                            "type": "object",
+                            "description": "Publicação ou solicitação.",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID da publicação."
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Título da publicação."
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "publication",
+                                  "solicitation"
+                                ],
+                                "description": "Publicação ou solicitação."
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "published",
+                                  "unpublished"
+                                ],
+                                "description": "Situação da publicação."
+                              },
+                              "deleted_at": {
+                                "type": "string",
+                                "nullable": true,
+                                "format": "date-time",
+                                "description": "Data de exclusão."
+                              }
+                            }
+                          }
+                        },
+                        "model_forms": {
+                          "type": "array",
+                          "description": "Classes de objeto que têm o formulário como formulário padrão (ex.: App\\Models\\Project).",
+                          "items": {
+                            "type": "string",
+                            "description": "Classe do objeto."
+                          }
+                        },
+                        "automations": {
+                          "type": "array",
+                          "nullable": true,
+                          "description": "Automações com algum componente ligado ao formulário ou a um campo dele. Nulo sem a permissão `automations.index`.",
+                          "items": {
+                            "type": "object",
+                            "description": "Automação.",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "description": "ID da automação."
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Nome da automação."
+                              },
+                              "active": {
+                                "type": "boolean",
+                                "description": "Se a automação está ligada."
+                              }
+                            }
+                          }
+                        },
+                        "loose_forms_count": {
+                          "type": "integer",
+                          "description": "Em quantos projetos o formulário está como formulário avulso."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "form": {
+                    "id": 19,
+                    "title": "Checklist de vistoria",
+                    "deleted_at": null
+                  },
+                  "in_use": true,
+                  "usages": {
+                    "funnels": [],
+                    "steps": [
+                      {
+                        "id": 46,
+                        "name": "Manutenção Corretiva",
+                        "project_funnel_id": 7,
+                        "funnel_name": "Manutenção"
+                      }
+                    ],
+                    "publications": [],
+                    "model_forms": [],
+                    "automations": [
+                      {
+                        "id": 33,
+                        "title": "Avisar equipe na manutenção corretiva",
+                        "active": true
+                      }
+                    ],
+                    "loose_forms_count": 2
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: form_model_not_found (inexistente ou de outra conta)."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "form_model_not_found",
+                  "error": "No query results for model [App\\Models\\Form] 69"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "form_id",
+          "in": "path",
+          "required": true,
+          "description": "ID do formulário. Aceita formulário excluído.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
+    },
     "/api/management/project-executions/{project_execution_id}": {
       "get": {
         "summary": "Obter uma execução",
@@ -55274,6 +56922,19 @@
               "type": "string"
             },
             "example": ""
+          },
+          {
+            "name": "include_deleted",
+            "in": "query",
+            "description": "Inclui as transições de projetos excluídos. Aceita `1` ou `0`; padrão `0`, que deixa esses projetos de fora. Com `project_id`, as transições do projeto vêm mesmo que ele tenha sido excluído.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "example": "1"
           },
           {
             "name": "page",
@@ -64095,6 +65756,184 @@
         ],
         "description": "Encerra todo o compartilhamento de um app do Studio na empresa atual, usado quando o app é excluído. Não faz nada se o app nunca foi compartilhado. Exige acesso ao Studio e não aceita tokens de aplicação."
       }
+    },
+    "/api/management/apps/{appKey}/transfer": {
+      "post": {
+        "tags": [
+          "studio"
+        ],
+        "summary": "Transferir um app do Studio",
+        "description": "Confirma o novo dono de um app criado no Studio. Chamado pelo Studio, que confere antes se quem pede é o dono do app ou gerencia todos os apps. O novo dono precisa ser membro ativo da empresa atual e ter acesso ao Studio (`studio.access`). Exige acesso ao Studio ou a permissão de gerenciar os apps, e não aceita tokens de aplicação.",
+        "operationId": "transferirAppDoStudio",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Novo dono do app.",
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "description": "ID (UUID) do novo dono. Membro ativo da empresa atual, com acesso ao Studio.",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "user_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "user_id": "7d1e4b2a-3c5f-4e8a-9b1d-2f6a8c0e4b71"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Novo dono confirmado.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre true em caso de sucesso."
+                    },
+                    "owner": {
+                      "type": "object",
+                      "description": "Novo dono do app.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "ID (UUID) do usuário.",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do usuário."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "owner"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "response": true,
+                  "owner": {
+                    "id": "7d1e4b2a-3c5f-4e8a-9b1d-2f6a8c0e4b71",
+                    "name": "Ana Ribeiro"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem acesso ao Studio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Envelope de erro.",
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre false em caso de erro."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro: permission_required."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro, para log e exibição."
+                    },
+                    "permission": {
+                      "type": "string",
+                      "description": "Permissão que faltou ao usuário."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error",
+                    "permission"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "An permission is required to that action",
+                  "permission": "studio.access"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Novo dono inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Resposta de erro.",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: validation_errors. O usuário não é membro ativo da empresa ou não tem acesso ao Studio."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Mensagens de erro agrupadas pelo caminho do atributo inválido."
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The new owner must have access to the Studio (studio.access) in this company.",
+                  "validation": {
+                    "user_id": [
+                      "The new owner must have access to the Studio (studio.access) in this company."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "appKey",
+          "in": "path",
+          "required": true,
+          "description": "Chave do app no Studio: de 1 a 50 caracteres entre letras minúsculas, números e hífen (ex.: crm, inbox-sdr).",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
     },
     "/api/management/forums": {
       "get": {

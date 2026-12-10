@@ -75,6 +75,8 @@ Na leitura, o mesmo campo também devolve `answer_markdown`.
 1500.5
 ```
 
+A API também aceita uma string numérica com ponto decimal, como `"180.50"`. Valor com vírgula (`"180,50"`), com símbolo (`"R$ 180,00"`) ou por extenso é recusado com o erro [`form_answer_incongruous_typeof_answer`](#resposta-recusada-pelo-tipo).
+
 ### Contador {#counter}
 
 `counter`. Um número JSON, no mesmo formato de [Numérico](#number).
@@ -148,6 +150,16 @@ Na leitura, o mesmo campo também devolve `answer_markdown`: uma tabela com os r
 ## Datas e horas
 
 A gravação usa o formato ISO mostrado em cada tipo abaixo, não o formato brasileiro (`DD/MM/AAAA`).
+
+A API confere o valor desses três tipos. Ela recusa com o erro [`form_answer_incongruous_typeof_answer`](#resposta-recusada-pelo-tipo):
+
+- data no formato brasileiro, como `"31/01/2026"`;
+- data que não existe, como `"2026-02-31"`;
+- data e hora com hora fora do relógio, como `"2026-02-10 25:00:00"`;
+- hora fora de `HH:mm` ou `HH:mm:ss` entre `00:00` e `23:59:59`, como `"15h"` ou `"25:00"`;
+- texto livre, como `"amanhã cedo"`.
+
+Em campo não obrigatório, a string vazia (`""`) é aceita e deixa o campo sem valor.
 
 ### Data {#date}
 
@@ -295,3 +307,23 @@ Depois da conversão, cada item precisa de um `id` string não vazio ou de um `n
 ```
 
 Mais de um arquivo no mesmo campo exige `is_multiple: true` na definição dele.
+
+## Resposta recusada pelo tipo
+
+Quando o `answer` não combina com o tipo do campo, a API recusa a gravação com HTTP 422 e `message: "form_answer_incongruous_typeof_answer"`. O motivo mais comum é data, hora ou moeda fora do formato desta página. A chave `edge` traz o campo recusado, e o `error` diz o formato esperado. No exemplo, o objeto `edge` está resumido:
+
+```json
+{
+  "response": false,
+  "message": "form_answer_incongruous_typeof_answer",
+  "error": "An input has a invalid date, expected a real date such as 2026-02-28 or 2026-02-28 10:30:00",
+  "edge": {
+    "id": 42,
+    "label": "Data da visita",
+    "type": "date"
+  },
+  "is_initial_value": false
+}
+```
+
+Para resolver, ache o campo pelo `edge.id` e envie o valor no formato do tipo dele, como `"2026-02-28"` para [Data](#date). Uma resposta antiga, gravada antes dessa conferência, continua aceita enquanto você a reenviar sem mudança.
