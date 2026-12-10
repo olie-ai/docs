@@ -1,7 +1,7 @@
 ---
 title: "Assinatura e licenças"
-description: "O que é a assinatura da Olie, como as licenças se ligam aos tipos de papéis e como o valor é composto"
-keywords: ["assinatura", "licença", "licenças", "assento", "cadeira", "tipo de papel", "tipo de licença", "upgrade", "downgrade", "custo"]
+description: "O que é a assinatura da Olie, como as licenças e os itens recorrentes compõem o valor e como eles se ligam aos tipos de papéis"
+keywords: ["assinatura", "licença", "licenças", "assento", "cadeira", "tipo de papel", "tipo de licença", "upgrade", "downgrade", "custo", "cobrança recorrente", "item recorrente", "usos e limites", "WhatsApp"]
 ---
 
 Esta página explica o que é a assinatura da Olie, o que é uma licença e como o valor da assinatura é calculado a partir das licenças que você contrata.
@@ -29,6 +29,8 @@ Você decide quantas licenças quer de cada tipo de papel. O valor total da assi
 
 Quando você adiciona licenças no meio do ciclo, a Olie gera uma fatura proporcional aos dias restantes. Você paga só pelo tempo que vai usar até a próxima renovação. As licenças ficam liberadas para a equipe assim que essa fatura é paga.
 
+Se o cupom da sua assinatura estiver configurado para valer também em aumentos de vagas, a fatura de adição já sai com o desconto. Veja [Cupons de desconto](/guides/billing/trial-and-subscription-flow#cupons-de-desconto).
+
 ### Remover licenças (downgrade)
 
 A redução de licenças entra em efeito na próxima renovação. Você continua com as licenças atuais até o fim do ciclo em curso e não há reembolso proporcional.
@@ -39,3 +41,22 @@ Os detalhes de cada cenário, como cobrança, prazos e troca de tipo, estão em 
   {/* TODO: time interno — confirmar onde/como visualizar composição e uso de licenças na UI */}
   Você pode acompanhar quantas licenças está usando de cada tipo na área de configurações da sua conta.
 </Tip>
+
+## Itens recorrentes de Usos e limites
+
+Além das licenças, a assinatura pode incluir capacidade extra contratada em **Usos e limites**, como mais números do [WhatsApp hospedado pela Olie](/guides/integrations/overview#conectores-disponíveis). Alguns desses itens têm o selo **Cobrança recorrente**: eles não são uma compra única, e passam a fazer parte da assinatura.
+
+Um item recorrente é cobrado em dois momentos:
+
+| Quando | O que você paga |
+| --- | --- |
+| **Cobrado agora** | O valor proporcional aos dias que faltam no ciclo atual. |
+| **Depois, em todo ciclo** | O valor cheio do item, em todas as faturas da assinatura, junto com as vagas. |
+
+A capacidade extra é liberada quando a primeira fatura é paga. Para contratar um item, a empresa precisa ter uma assinatura ativa e não pode estar em [modo somente leitura](/guides/billing/read-only-mode).
+
+O WhatsApp hospedado pela Olie é um exemplo. A empresa tem **1 número incluso**, tanto no período de teste quanto na assinatura paga. Para conectar mais números, contrate a quantidade extra em **Usos e limites**. Sem capacidade livre, a conexão de um número novo é recusada e os números já conectados continuam funcionando.
+
+Um cupom também pode descontar os itens recorrentes, quando foi configurado para isso. Veja [Cupons de desconto](/guides/billing/trial-and-subscription-flow#cupons-de-desconto).
+
+Uma assinatura com preço fixo especial, combinado à parte com a Olie, não aceita itens recorrentes. Ao tentar contratar, a tela mostra: *Sua assinatura tem um preço fixo especial e não aceita itens de cobrança recorrente. Fale com o suporte para contratar este item.*
