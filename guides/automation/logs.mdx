@@ -254,10 +254,11 @@ Com o gatilho [Data de projeto atingida](/guides/automation/triggers#data-de-pro
 </Accordion>
 
 <Accordion title="A automação parou no meio" icon="circle-stop">
-  Duas causas possíveis, e o log distingue as duas:
+  Três causas possíveis, e o registro de execução distingue as três:
 
   - Uma condição com **bloquear o fluxo** deu falso.
   - A cadeia de automações atingiu o limite de cinco níveis.
+  - A fila de processamento derrubou a execução. O registro fica com `interrupted`; veja [Situação da execução](#situação-da-execução).
 
   Um erro em um componente não para a automação: ele fica registrado naquele componente, a execução é marcada com erro e os componentes seguintes continuam rodando.
 </Accordion>
