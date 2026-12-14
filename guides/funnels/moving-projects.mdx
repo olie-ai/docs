@@ -66,7 +66,7 @@ A ordem importa: a primeira verificação que falhar interrompe a movimentação
 </Step>
 
 <Step title="O projeto já está nesta etapa?">
-  Mover para onde ele já está não faz nada. Em movimentação individual isso vira um aviso; em lote, o item é apenas pulado.
+  Em lote, o item que já está no destino é pulado. Na movimentação individual, o projeto pode já estar no destino e ainda ocupar outras etapas do mesmo funil. Se essa movimentação tira o projeto das demais etapas, a plataforma remove esses vínculos extras e conclui. Nos demais casos, mover para onde ele já está vira um aviso.
 </Step>
 
 <Step title="O projeto está vinculado ao funil?">
@@ -97,7 +97,7 @@ Quando uma verificação falha, a movimentação é recusada com uma das mensage
 | Mensagem | Causa | O que fazer |
 | --- | --- | --- |
 | O funil não está ativo | O funil está inativo | Reative o funil ou confira o limite de funis ativos da conta |
-| O projeto já está vinculado com essa etapa | Destino igual à origem | Nada a fazer |
+| O projeto já está vinculado com essa etapa | Destino igual à origem. O projeto não ficou em outras etapas do funil, ou ficou e a movimentação não as desvincula | Nada a fazer se o projeto já está só nessa etapa. Se ele ainda ocupa outras, ligue **Desvincular de outras etapas do funil selecionado** ou desvincule da etapa extra |
 | Este projeto não está vinculado a este funil | Falta o vínculo com o funil | Vincule ao funil antes de posicionar |
 | Restrições de entrada | Uma regra da etapa de destino não foi cumprida | Ajuste o projeto para atender ao critério exibido |
 | Informações obrigatórias não preenchidas | Checklist ou campo obrigatório pendente | Preencha o que a mensagem lista e mova de novo |
