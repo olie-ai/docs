@@ -24717,6 +24717,859 @@
         }
       ]
     },
+    "/api/management/project-funnels/{project_funnel}/steps/{step}/assistants": {
+      "get": {
+        "tags": [
+          "step-assistants",
+          "Assistentes"
+        ],
+        "summary": "Listar assistentes da etapa do funil",
+        "description": "Lista todos os assistentes desta etapa, do mais recente para o mais antigo. A resposta traz a lista inteira, sem paginação. Exige permissão para ver o funil. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil, de outra empresa ou já excluída responde `funnel_step_model_not_found`. Ver [Assistentes de etapa](https://docs.olie.ai/guides/funnels/step-assistants).",
+        "operationId": "listarAssistentesDaEtapaDoFunil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "assistants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "funnel_step_id": {
+                            "type": "integer"
+                          },
+                          "ai_agent_id": {
+                            "type": "string"
+                          },
+                          "prompt": {
+                            "type": "string"
+                          },
+                          "execute_on": {
+                            "type": "string"
+                          },
+                          "manual_execution_enabled": {
+                            "type": "boolean"
+                          },
+                          "result_as_media": {
+                            "type": "boolean"
+                          },
+                          "result_as_dynamic_form": {
+                            "nullable": true
+                          },
+                          "failure_funnel_step_id": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "deleted_at": {
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "assistants": [
+                    {
+                      "id": "9f1c4b02-6f3a-4b8e-9d21-7c5e0a41b8d3",
+                      "name": "Resumo do atendimento",
+                      "active": true,
+                      "funnel_step_id": 441,
+                      "ai_agent_id": "2b7d94f6-0c31-4a85-b6e2-58f1c0d93a47",
+                      "prompt": "Resuma em até cinco linhas o histórico de conversas do projeto e destaque o que ficou pendente.",
+                      "execute_on": "moved",
+                      "manual_execution_enabled": true,
+                      "result_as_media": true,
+                      "result_as_dynamic_form": null,
+                      "failure_funnel_step_id": 318,
+                      "created_at": "2026-07-28T14:12:03.000000Z",
+                      "updated_at": "2026-08-11T09:41:57.000000Z",
+                      "deleted_at": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.view.120"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "step-assistants",
+          "Assistentes"
+        ],
+        "summary": "Criar um assistente da etapa do funil",
+        "description": "Cria um assistente nesta etapa. A etapa vem da URL; `funnel_step_id` no corpo é proibido. Se `active` for omitido, o padrão é `true`. Se `manual_execution_enabled` for omitido, o padrão é `false`.\n\nÉ obrigatório indicar pelo menos um destino para o resultado: `result_as_media` grava como conteúdo do projeto e `result_as_dynamic_form` grava em um campo de formulário dinâmico. Os dois podem ser usados juntos.\n\n`failure_funnel_step_id` precisa ser de uma etapa da mesma empresa e diferente da etapa da URL. `null` ou omitido deixa o projeto onde está se a execução falhar.\n\nCada execução consome créditos de IA. Exige permissão para editar o funil. Ver [Assistentes de etapa](https://docs.olie.ai/guides/funnels/step-assistants) e [Créditos de IA](https://docs.olie.ai/guides/billing/ai-credits).",
+        "operationId": "criarAssistenteDaEtapaDoFunil",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "ai_agent_id": {
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "execute_on": {
+                    "type": "string"
+                  },
+                  "manual_execution_enabled": {
+                    "type": "boolean"
+                  },
+                  "failure_funnel_step_id": {
+                    "nullable": true
+                  },
+                  "result_as_media": {
+                    "type": "boolean"
+                  },
+                  "result_as_dynamic_form": {
+                    "nullable": true
+                  }
+                }
+              },
+              "example": {
+                "name": "Resumo do atendimento",
+                "active": true,
+                "ai_agent_id": "2b7d94f6-0c31-4a85-b6e2-58f1c0d93a47",
+                "prompt": "Resuma em até cinco linhas o histórico de conversas do projeto e destaque o que ficou pendente.",
+                "execute_on": "moved",
+                "manual_execution_enabled": false,
+                "failure_funnel_step_id": null,
+                "result_as_media": true,
+                "result_as_dynamic_form": null
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "assistant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "ai_agent_id": {
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "execute_on": {
+                          "type": "string"
+                        },
+                        "manual_execution_enabled": {
+                          "type": "boolean"
+                        },
+                        "result_as_media": {
+                          "type": "boolean"
+                        },
+                        "result_as_dynamic_form": {
+                          "nullable": true
+                        },
+                        "failure_funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "assistant": {
+                    "id": "9f1c4b02-6f3a-4b8e-9d21-7c5e0a41b8d3",
+                    "name": "Resumo do atendimento",
+                    "active": true,
+                    "funnel_step_id": 441,
+                    "ai_agent_id": "2b7d94f6-0c31-4a85-b6e2-58f1c0d93a47",
+                    "prompt": "Resuma em até cinco linhas o histórico de conversas do projeto e destaque o que ficou pendente.",
+                    "execute_on": "moved",
+                    "manual_execution_enabled": true,
+                    "result_as_media": true,
+                    "result_as_dynamic_form": null,
+                    "failure_funnel_step_id": 318,
+                    "created_at": "2026-07-28T14:12:03.000000Z",
+                    "updated_at": "2026-08-11T09:41:57.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "result_as_media": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "result_as_dynamic_form": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "O campo result as media é obrigatório quando result_as_dynamic_form não está presente. (and 1 more error)",
+                  "validation": {
+                    "result_as_media": [
+                      "O campo result as media é obrigatório quando result_as_dynamic_form não está presente."
+                    ],
+                    "result_as_dynamic_form": [
+                      "O campo result as dynamic form é obrigatório quando result_as_media não está presente."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "project_funnel",
+          "in": "path",
+          "required": true,
+          "description": "ID do funil de projeto.",
+          "schema": {
+            "type": "integer"
+          },
+          "example": 120
+        },
+        {
+          "name": "step",
+          "in": "path",
+          "required": true,
+          "description": "ID da etapa do funil.",
+          "schema": {
+            "type": "integer"
+          },
+          "example": 441
+        }
+      ]
+    },
+    "/api/management/project-funnels/{project_funnel}/steps/{step}/assistants/{assistant}": {
+      "get": {
+        "tags": [
+          "step-assistants",
+          "Assistentes"
+        ],
+        "summary": "Obter um assistente da etapa do funil",
+        "description": "Retorna a configuração de um assistente desta etapa. Exige permissão para ver o funil. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil responde `funnel_step_model_not_found`. Assistente de outra etapa, inexistente ou já excluído responde `step_assistant_model_not_found`.",
+        "operationId": "obterAssistenteDaEtapaDoFunil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "assistant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "ai_agent_id": {
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "execute_on": {
+                          "type": "string"
+                        },
+                        "manual_execution_enabled": {
+                          "type": "boolean"
+                        },
+                        "result_as_media": {
+                          "type": "boolean"
+                        },
+                        "result_as_dynamic_form": {
+                          "nullable": true
+                        },
+                        "failure_funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "assistant": {
+                    "id": "9f1c4b02-6f3a-4b8e-9d21-7c5e0a41b8d3",
+                    "name": "Resumo do atendimento",
+                    "active": true,
+                    "funnel_step_id": 441,
+                    "ai_agent_id": "2b7d94f6-0c31-4a85-b6e2-58f1c0d93a47",
+                    "prompt": "Resuma em até cinco linhas o histórico de conversas do projeto e destaque o que ficou pendente.",
+                    "execute_on": "moved",
+                    "manual_execution_enabled": true,
+                    "result_as_media": true,
+                    "result_as_dynamic_form": null,
+                    "failure_funnel_step_id": 318,
+                    "created_at": "2026-07-28T14:12:03.000000Z",
+                    "updated_at": "2026-08-11T09:41:57.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.view.120"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "step-assistants",
+          "Assistentes"
+        ],
+        "summary": "Atualizar um assistente da etapa do funil",
+        "description": "Altera só os campos enviados. Corpo vazio não muda o assistente. `funnel_step_id` no corpo é proibido: a etapa continua sendo a da URL.\n\nEnvie `null` em `failure_funnel_step_id` ou em `result_as_dynamic_form` para limpar esses campos. Depois do merge com o que já está gravado, o assistente ainda precisa ter ao menos um destino de resultado (`result_as_media` verdadeiro ou `result_as_dynamic_form` preenchido); caso contrário a resposta é HTTP 422.\n\nEnvie `active: false` para parar novas execuções. As que já estão na fila terminam normalmente. Exige permissão para editar o funil.",
+        "operationId": "atualizarAssistenteDaEtapaDoFunil",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "active": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "assistant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "ai_agent_id": {
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "execute_on": {
+                          "type": "string"
+                        },
+                        "manual_execution_enabled": {
+                          "type": "boolean"
+                        },
+                        "result_as_media": {
+                          "type": "boolean"
+                        },
+                        "result_as_dynamic_form": {
+                          "nullable": true
+                        },
+                        "failure_funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "assistant": {
+                    "id": "9f1c4b02-6f3a-4b8e-9d21-7c5e0a41b8d3",
+                    "name": "Resumo do atendimento",
+                    "active": false,
+                    "funnel_step_id": 441,
+                    "ai_agent_id": "2b7d94f6-0c31-4a85-b6e2-58f1c0d93a47",
+                    "prompt": "Resuma em até cinco linhas o histórico de conversas do projeto e destaque o que ficou pendente.",
+                    "execute_on": "moved",
+                    "manual_execution_enabled": true,
+                    "result_as_media": true,
+                    "result_as_dynamic_form": null,
+                    "failure_funnel_step_id": 318,
+                    "created_at": "2026-07-28T14:12:03.000000Z",
+                    "updated_at": "2026-08-11T09:41:57.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "result_as_media": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "result_as_dynamic_form": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "O campo result as media é obrigatório quando result_as_dynamic_form não está presente. (and 1 more error)",
+                  "validation": {
+                    "result_as_media": [
+                      "O campo result as media é obrigatório quando result_as_dynamic_form não está presente."
+                    ],
+                    "result_as_dynamic_form": [
+                      "O campo result as dynamic form é obrigatório quando result_as_media não está presente."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "step-assistants",
+          "Assistentes"
+        ],
+        "summary": "Excluir um assistente da etapa do funil",
+        "description": "Remove o assistente desta etapa de forma lógica: ele para de disparar e some das listagens. A resposta é HTTP 200 com o assistente excluído (`deleted_at` preenchido). Não há endpoint de restauração nestas rotas — para tirar um assistente de operação temporariamente, envie `active: false` na edição. Excluir de novo o mesmo ID responde `step_assistant_model_not_found`. Exige permissão para editar o funil.",
+        "operationId": "excluirAssistenteDaEtapaDoFunil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "assistant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "ai_agent_id": {
+                          "type": "string"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "execute_on": {
+                          "type": "string"
+                        },
+                        "manual_execution_enabled": {
+                          "type": "boolean"
+                        },
+                        "result_as_media": {
+                          "type": "boolean"
+                        },
+                        "result_as_dynamic_form": {
+                          "nullable": true
+                        },
+                        "failure_funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "assistant": {
+                    "id": "9f1c4b02-6f3a-4b8e-9d21-7c5e0a41b8d3",
+                    "name": "Resumo do atendimento",
+                    "active": true,
+                    "funnel_step_id": 441,
+                    "ai_agent_id": "2b7d94f6-0c31-4a85-b6e2-58f1c0d93a47",
+                    "prompt": "Resuma em até cinco linhas o histórico de conversas do projeto e destaque o que ficou pendente.",
+                    "execute_on": "moved",
+                    "manual_execution_enabled": true,
+                    "result_as_media": true,
+                    "result_as_dynamic_form": null,
+                    "failure_funnel_step_id": 318,
+                    "created_at": "2026-07-28T14:12:03.000000Z",
+                    "updated_at": "2026-08-11T09:41:57.000000Z",
+                    "deleted_at": "2026-12-11T15:22:01.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "project_funnel",
+          "in": "path",
+          "required": true,
+          "description": "ID do funil de projeto.",
+          "schema": {
+            "type": "integer"
+          },
+          "example": 120
+        },
+        {
+          "name": "step",
+          "in": "path",
+          "required": true,
+          "description": "ID da etapa do funil.",
+          "schema": {
+            "type": "integer"
+          },
+          "example": 441
+        },
+        {
+          "name": "assistant",
+          "in": "path",
+          "required": true,
+          "description": "ID (UUID) do assistente.",
+          "schema": {
+            "type": "string"
+          },
+          "example": "9f1c4b02-6f3a-4b8e-9d21-7c5e0a41b8d3"
+        }
+      ]
+    },
     "/api/management/project-funnels/{project_funnel}/steps/{step}/attachments": {
       "get": {
         "tags": [
