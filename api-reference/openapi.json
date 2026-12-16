@@ -25570,6 +25570,1040 @@
         }
       ]
     },
+    "/api/management/project-funnels/{project_funnel}/steps/{step}/restrictions": {
+      "parameters": [
+        {
+          "name": "project_funnel",
+          "in": "path",
+          "required": true,
+          "description": "ID do funil.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "step",
+          "in": "path",
+          "required": true,
+          "description": "ID da etapa.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Listar restrições da etapa",
+        "description": "Lista as restrições desta etapa em ordem crescente de ID. Exige permissão para ver o funil. Funil inexistente ou de outra empresa responde 404. Etapa de outro funil, de outra empresa ou já excluída também responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "operationId": "listarRestricoesDaEtapaDoFunil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "step_restrictions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "step_id": {
+                            "type": "integer"
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "incoming",
+                              "outgoing"
+                            ]
+                          },
+                          "restriction_type": {
+                            "type": "string",
+                            "enum": [
+                              "step",
+                              "tag",
+                              "status",
+                              "filter"
+                            ]
+                          },
+                          "target_step_id": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "target_tag_id": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "target_status_id": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "target_saved_filter_id": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "hierarchy_scope": {
+                            "type": "string",
+                            "enum": [
+                              "current",
+                              "descendants",
+                              "ancestors"
+                            ]
+                          },
+                          "hierarchy_depth": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "target_saved_filter": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "field": {
+                                      "type": "string"
+                                    },
+                                    "operator": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "nullable": true
+                                    },
+                                    "logical_operator": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "arguments": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "step_restrictions": []
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para ver o funil."
+          },
+          "404": {
+            "description": "Funil ou etapa não encontrada nesta empresa."
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Criar uma restrição na etapa",
+        "description": "Cria uma restrição nesta etapa. `direction` e `restriction_type` são obrigatórios. O alvo deve corresponder ao tipo e pertencer ao mesmo funil. Para `filter`, envie ao menos um item em `filter_objects`. `hierarchy_depth` aceita de 1 a 3; sem `hierarchy_scope`, o valor padrão é `current`. Se `active` for omitido, o valor padrão é `true`. Exige permissão para editar o funil. Funil inexistente ou de outra empresa responde 404. Etapa de outro funil, de outra empresa ou já excluída também responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "operationId": "criarRestricaoDaEtapaDoFunil",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120,
+                    "description": "Nome opcional da restrição. Não pode conter HTML."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "incoming",
+                      "outgoing"
+                    ],
+                    "description": "Direção da restrição."
+                  },
+                  "restriction_type": {
+                    "type": "string",
+                    "enum": [
+                      "step",
+                      "tag",
+                      "status",
+                      "filter"
+                    ],
+                    "description": "Critério usado pela restrição."
+                  },
+                  "target_step_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "Obrigatório quando `restriction_type` é `step`; a etapa precisa pertencer ao mesmo funil."
+                  },
+                  "target_tag_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "Obrigatório quando `restriction_type` é `tag`; a etiqueta precisa pertencer ao mesmo funil."
+                  },
+                  "target_status_id": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "Obrigatório quando `restriction_type` é `status`; o status do funil precisa pertencer ao mesmo funil."
+                  },
+                  "filter_objects": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Itens do filtro. Obrigatório quando `restriction_type` é `filter`.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "operator": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "nullable": true
+                        },
+                        "logical_operator": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "nullable": true,
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "operator"
+                      ]
+                    }
+                  },
+                  "hierarchy_scope": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "current",
+                      "descendants",
+                      "ancestors"
+                    ],
+                    "description": "Escopo de avaliação do filtro."
+                  },
+                  "hierarchy_depth": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "Profundidade do escopo hierárquico."
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "description": "Indica se a restrição está ativa."
+                  }
+                },
+                "required": [
+                  "direction",
+                  "restriction_type"
+                ]
+              },
+              "example": {
+                "name": "Exigir etapa anterior",
+                "direction": "incoming",
+                "restriction_type": "step",
+                "target_step_id": 318,
+                "active": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "step_restriction": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "step_id": {
+                          "type": "integer"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "incoming",
+                            "outgoing"
+                          ]
+                        },
+                        "restriction_type": {
+                          "type": "string",
+                          "enum": [
+                            "step",
+                            "tag",
+                            "status",
+                            "filter"
+                          ]
+                        },
+                        "target_step_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_tag_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_status_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_saved_filter_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "hierarchy_scope": {
+                          "type": "string",
+                          "enum": [
+                            "current",
+                            "descendants",
+                            "ancestors"
+                          ]
+                        },
+                        "hierarchy_depth": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "target_saved_filter": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "field": {
+                                    "type": "string"
+                                  },
+                                  "operator": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "nullable": true
+                                  },
+                                  "logical_operator": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "arguments": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "step_restriction": {
+                    "id": 120,
+                    "name": "Exigir etapa anterior",
+                    "step_id": 441,
+                    "direction": "incoming",
+                    "restriction_type": "step",
+                    "target_step_id": 318,
+                    "target_tag_id": null,
+                    "target_status_id": null,
+                    "target_saved_filter_id": null,
+                    "hierarchy_scope": "current",
+                    "hierarchy_depth": null,
+                    "active": true,
+                    "created_at": "2026-12-11T15:22:01.000000Z",
+                    "updated_at": "2026-12-11T15:22:01.000000Z",
+                    "target_saved_filter": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para editar o funil."
+          },
+          "404": {
+            "description": "Funil ou etapa não encontrada nesta empresa."
+          },
+          "422": {
+            "description": "Validação dos campos enviados falhou."
+          }
+        }
+      }
+    },
+    "/api/management/project-funnels/{project_funnel}/steps/{step}/restrictions/{step_restriction}": {
+      "parameters": [
+        {
+          "name": "project_funnel",
+          "in": "path",
+          "required": true,
+          "description": "ID do funil.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "step",
+          "in": "path",
+          "required": true,
+          "description": "ID da etapa.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "step_restriction",
+          "in": "path",
+          "required": true,
+          "description": "ID da restrição.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Obter uma restrição da etapa",
+        "description": "Retorna a restrição indicada, desde que pertença à etapa da URL. Exige permissão para ver o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "operationId": "obterRestricaoDaEtapaDoFunil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "step_restriction": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "step_id": {
+                          "type": "integer"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "incoming",
+                            "outgoing"
+                          ]
+                        },
+                        "restriction_type": {
+                          "type": "string",
+                          "enum": [
+                            "step",
+                            "tag",
+                            "status",
+                            "filter"
+                          ]
+                        },
+                        "target_step_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_tag_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_status_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_saved_filter_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "hierarchy_scope": {
+                          "type": "string",
+                          "enum": [
+                            "current",
+                            "descendants",
+                            "ancestors"
+                          ]
+                        },
+                        "hierarchy_depth": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "target_saved_filter": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "field": {
+                                    "type": "string"
+                                  },
+                                  "operator": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "nullable": true
+                                  },
+                                  "logical_operator": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "arguments": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "step_restriction": {
+                    "id": 120,
+                    "name": "Exigir etapa anterior",
+                    "step_id": 441,
+                    "direction": "incoming",
+                    "restriction_type": "step",
+                    "target_step_id": 318,
+                    "target_tag_id": null,
+                    "target_status_id": null,
+                    "target_saved_filter_id": null,
+                    "hierarchy_scope": "current",
+                    "hierarchy_depth": null,
+                    "active": true,
+                    "created_at": "2026-12-11T15:22:01.000000Z",
+                    "updated_at": "2026-12-11T15:22:01.000000Z",
+                    "target_saved_filter": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para ver o funil."
+          },
+          "404": {
+            "description": "Funil, etapa ou restrição não encontrada nesta relação."
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Atualizar uma restrição da etapa",
+        "description": "Altera apenas os campos enviados. Envie `null` em `name` para limpar o nome e em `hierarchy_depth` para considerar todos os níveis. Para os demais campos, omita os que devem permanecer como estão. Ao editar uma restrição do tipo `filter`, `filter_objects` substitui os itens do filtro. Exige permissão para editar o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "operationId": "atualizarRestricaoDaEtapaDoFunil",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 120,
+                    "description": "Nome da restrição. Envie `null` para limpar."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "incoming",
+                      "outgoing"
+                    ]
+                  },
+                  "restriction_type": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "step",
+                      "tag",
+                      "status",
+                      "filter"
+                    ]
+                  },
+                  "target_step_id": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "target_tag_id": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "target_status_id": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "filter_objects": {
+                    "type": "array",
+                    "nullable": true,
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "operator": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "nullable": true
+                        },
+                        "logical_operator": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "arguments": {
+                          "type": "array",
+                          "nullable": true,
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "operator"
+                      ]
+                    }
+                  },
+                  "hierarchy_scope": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "current",
+                      "descendants",
+                      "ancestors"
+                    ]
+                  },
+                  "hierarchy_depth": {
+                    "type": "integer",
+                    "nullable": true,
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "Envie `null` para considerar todos os níveis."
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              },
+              "example": {
+                "active": false,
+                "name": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "step_restriction": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "step_id": {
+                          "type": "integer"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "incoming",
+                            "outgoing"
+                          ]
+                        },
+                        "restriction_type": {
+                          "type": "string",
+                          "enum": [
+                            "step",
+                            "tag",
+                            "status",
+                            "filter"
+                          ]
+                        },
+                        "target_step_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_tag_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_status_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_saved_filter_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "hierarchy_scope": {
+                          "type": "string",
+                          "enum": [
+                            "current",
+                            "descendants",
+                            "ancestors"
+                          ]
+                        },
+                        "hierarchy_depth": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "target_saved_filter": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "field": {
+                                    "type": "string"
+                                  },
+                                  "operator": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "nullable": true
+                                  },
+                                  "logical_operator": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "arguments": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "step_restriction": {
+                    "id": 120,
+                    "name": "Exigir etapa anterior",
+                    "step_id": 441,
+                    "direction": "incoming",
+                    "restriction_type": "step",
+                    "target_step_id": 318,
+                    "target_tag_id": null,
+                    "target_status_id": null,
+                    "target_saved_filter_id": null,
+                    "hierarchy_scope": "current",
+                    "hierarchy_depth": null,
+                    "active": false,
+                    "created_at": "2026-12-11T15:22:01.000000Z",
+                    "updated_at": "2026-12-11T15:22:01.000000Z",
+                    "target_saved_filter": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para editar o funil."
+          },
+          "404": {
+            "description": "Funil, etapa ou restrição não encontrada nesta relação."
+          },
+          "422": {
+            "description": "Validação dos campos enviados falhou."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "summary": "Excluir uma restrição da etapa",
+        "description": "Exclui a restrição permanentemente. Se ela tiver um filtro salvo, o filtro também é excluído. A resposta é HTTP 200 com a restrição removida. Exige permissão para editar o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "operationId": "excluirRestricaoDaEtapaDoFunil",
+        "responses": {
+          "200": {
+            "description": "Sucesso. A resposta contém a restrição removida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "step_restriction": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "step_id": {
+                          "type": "integer"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "incoming",
+                            "outgoing"
+                          ]
+                        },
+                        "restriction_type": {
+                          "type": "string",
+                          "enum": [
+                            "step",
+                            "tag",
+                            "status",
+                            "filter"
+                          ]
+                        },
+                        "target_step_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_tag_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_status_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_saved_filter_id": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "hierarchy_scope": {
+                          "type": "string",
+                          "enum": [
+                            "current",
+                            "descendants",
+                            "ancestors"
+                          ]
+                        },
+                        "hierarchy_depth": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "step_restriction": {
+                    "id": 120,
+                    "name": "Exigir etapa anterior",
+                    "step_id": 441,
+                    "direction": "incoming",
+                    "restriction_type": "step",
+                    "target_step_id": 318,
+                    "target_tag_id": null,
+                    "target_status_id": null,
+                    "target_saved_filter_id": null,
+                    "hierarchy_scope": "current",
+                    "hierarchy_depth": null,
+                    "active": true,
+                    "created_at": "2026-12-11T15:22:01.000000Z",
+                    "updated_at": "2026-12-11T15:22:01.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para editar o funil."
+          },
+          "404": {
+            "description": "Funil, etapa ou restrição não encontrada nesta relação."
+          }
+        }
+      }
+    },
     "/api/management/project-funnels/{project_funnel}/steps/{step}/attachments": {
       "get": {
         "tags": [
@@ -72030,41 +73064,7 @@
           },
           "example": "{{integration_id}}"
         }
-      ],
-      "delete": {
-        "summary": "Remover integração",
-        "responses": {
-          "200": {
-            "description": "Sucesso",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "description": "Confirmação da remoção da integração.",
-                  "properties": {
-                    "response": {
-                      "type": "boolean",
-                      "description": "Sempre `true` em caso de sucesso."
-                    }
-                  }
-                },
-                "example": {
-                  "response": true
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "integrations"
-        ],
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "description": "Remove uma integração (exclusão lógica). No WhatsApp hospedado pela Olie, a sessão do número também é encerrada. Disponível só para usuários, não para tokens de aplicação; veja [Integrações](https://docs.olie.ai/guides/integrations/overview)."
-      }
+      ]
     },
     "/api/management/integrations/{integration}/pairing-code": {
       "post": {
