@@ -447,7 +447,7 @@
         }
       ],
       "post": {
-        "summary": "Listar conteúdos do projeto",
+        "summary": "Pesquisar conteúdos do projeto",
         "parameters": [
           {
             "name": "page",
@@ -24769,9 +24769,7 @@
                           "result_as_media": {
                             "type": "boolean"
                           },
-                          "result_as_dynamic_form": {
-                            "nullable": true
-                          },
+                          "result_as_dynamic_form": {},
                           "failure_funnel_step_id": {
                             "type": "integer"
                           },
@@ -24783,9 +24781,7 @@
                             "type": "string",
                             "format": "date-time"
                           },
-                          "deleted_at": {
-                            "nullable": true
-                          }
+                          "deleted_at": {}
                         }
                       }
                     }
@@ -24879,15 +24875,11 @@
                   "manual_execution_enabled": {
                     "type": "boolean"
                   },
-                  "failure_funnel_step_id": {
-                    "nullable": true
-                  },
+                  "failure_funnel_step_id": {},
                   "result_as_media": {
                     "type": "boolean"
                   },
-                  "result_as_dynamic_form": {
-                    "nullable": true
-                  }
+                  "result_as_dynamic_form": {}
                 }
               },
               "example": {
@@ -24946,9 +24938,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -24960,9 +24950,7 @@
                           "type": "string",
                           "format": "date-time"
                         },
-                        "deleted_at": {
-                          "nullable": true
-                        }
+                        "deleted_at": {}
                       }
                     }
                   }
@@ -25145,9 +25133,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -25159,9 +25145,7 @@
                           "type": "string",
                           "format": "date-time"
                         },
-                        "deleted_at": {
-                          "nullable": true
-                        }
+                        "deleted_at": {}
                       }
                     }
                   }
@@ -25286,9 +25270,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -25300,9 +25282,7 @@
                           "type": "string",
                           "format": "date-time"
                         },
-                        "deleted_at": {
-                          "nullable": true
-                        }
+                        "deleted_at": {}
                       }
                     }
                   }
@@ -25461,9 +25441,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -25579,7 +25557,8 @@
           "description": "ID do funil.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9844
         },
         {
           "name": "step",
@@ -25588,7 +25567,8 @@
           "description": "ID da etapa.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9844
         }
       ],
       "get": {
@@ -25619,8 +25599,7 @@
                             "type": "integer"
                           },
                           "name": {
-                            "type": "string",
-                            "nullable": true
+                            "type": "string"
                           },
                           "step_id": {
                             "type": "integer"
@@ -25642,20 +25621,16 @@
                             ]
                           },
                           "target_step_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "target_tag_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "target_status_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "target_saved_filter_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "hierarchy_scope": {
                             "type": "string",
@@ -25666,8 +25641,7 @@
                             ]
                           },
                           "hierarchy_depth": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "active": {
                             "type": "boolean"
@@ -25682,7 +25656,6 @@
                           },
                           "target_saved_filter": {
                             "type": "object",
-                            "nullable": true,
                             "properties": {
                               "id": {
                                 "type": "integer"
@@ -25701,12 +25674,9 @@
                                     "operator": {
                                       "type": "string"
                                     },
-                                    "value": {
-                                      "nullable": true
-                                    },
+                                    "value": {},
                                     "logical_operator": {
-                                      "type": "string",
-                                      "nullable": true
+                                      "type": "string"
                                     },
                                     "arguments": {
                                       "type": "array",
@@ -25748,7 +25718,6 @@
         "description": "Cria uma restrição nesta etapa. `direction` e `restriction_type` são obrigatórios. O alvo deve corresponder ao tipo e pertencer ao mesmo funil. Para `filter`, envie ao menos um item em `filter_objects`. `hierarchy_depth` aceita de 1 a 3; sem `hierarchy_scope`, o valor padrão é `current`. Se `active` for omitido, o valor padrão é `true`. Exige permissão para editar o funil. Funil inexistente ou de outra empresa responde 404. Etapa de outro funil, de outra empresa ou já excluída também responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
         "operationId": "criarRestricaoDaEtapaDoFunil",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -25756,7 +25725,6 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "nullable": true,
                     "maxLength": 120,
                     "description": "Nome opcional da restrição. Não pode conter HTML."
                   },
@@ -25780,22 +25748,18 @@
                   },
                   "target_step_id": {
                     "type": "integer",
-                    "nullable": true,
                     "description": "Obrigatório quando `restriction_type` é `step`; a etapa precisa pertencer ao mesmo funil."
                   },
                   "target_tag_id": {
                     "type": "integer",
-                    "nullable": true,
                     "description": "Obrigatório quando `restriction_type` é `tag`; a etiqueta precisa pertencer ao mesmo funil."
                   },
                   "target_status_id": {
                     "type": "integer",
-                    "nullable": true,
                     "description": "Obrigatório quando `restriction_type` é `status`; o status do funil precisa pertencer ao mesmo funil."
                   },
                   "filter_objects": {
                     "type": "array",
-                    "minItems": 1,
                     "description": "Itens do filtro. Obrigatório quando `restriction_type` é `filter`.",
                     "items": {
                       "type": "object",
@@ -25806,16 +25770,12 @@
                         "operator": {
                           "type": "string"
                         },
-                        "value": {
-                          "nullable": true
-                        },
+                        "value": {},
                         "logical_operator": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "arguments": {
                           "type": "array",
-                          "nullable": true,
                           "items": {
                             "type": "object"
                           }
@@ -25829,7 +25789,6 @@
                   },
                   "hierarchy_scope": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "current",
                       "descendants",
@@ -25839,7 +25798,6 @@
                   },
                   "hierarchy_depth": {
                     "type": "integer",
-                    "nullable": true,
                     "minimum": 1,
                     "maximum": 3,
                     "description": "Profundidade do escopo hierárquico."
@@ -25862,7 +25820,8 @@
                 "active": true
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -25882,8 +25841,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -25905,20 +25863,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -25929,8 +25883,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -25945,7 +25898,6 @@
                         },
                         "target_saved_filter": {
                           "type": "object",
-                          "nullable": true,
                           "properties": {
                             "id": {
                               "type": "integer"
@@ -25964,12 +25916,9 @@
                                   "operator": {
                                     "type": "string"
                                   },
-                                  "value": {
-                                    "nullable": true
-                                  },
+                                  "value": {},
                                   "logical_operator": {
-                                    "type": "string",
-                                    "nullable": true
+                                    "type": "string"
                                   },
                                   "arguments": {
                                     "type": "array",
@@ -26030,7 +25979,8 @@
           "description": "ID do funil.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9844
         },
         {
           "name": "step",
@@ -26039,7 +25989,8 @@
           "description": "ID da etapa.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9844
         },
         {
           "name": "step_restriction",
@@ -26048,7 +25999,8 @@
           "description": "ID da restrição.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9844
         }
       ],
       "get": {
@@ -26077,8 +26029,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -26100,20 +26051,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -26124,8 +26071,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -26140,7 +26086,6 @@
                         },
                         "target_saved_filter": {
                           "type": "object",
-                          "nullable": true,
                           "properties": {
                             "id": {
                               "type": "integer"
@@ -26159,12 +26104,9 @@
                                   "operator": {
                                     "type": "string"
                                   },
-                                  "value": {
-                                    "nullable": true
-                                  },
+                                  "value": {},
                                   "logical_operator": {
-                                    "type": "string",
-                                    "nullable": true
+                                    "type": "string"
                                   },
                                   "arguments": {
                                     "type": "array",
@@ -26221,7 +26163,6 @@
         "description": "Altera apenas os campos enviados. Envie `null` em `name` para limpar o nome e em `hierarchy_depth` para considerar todos os níveis. Para os demais campos, omita os que devem permanecer como estão. Ao editar uma restrição do tipo `filter`, `filter_objects` substitui os itens do filtro. Exige permissão para editar o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
         "operationId": "atualizarRestricaoDaEtapaDoFunil",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -26229,13 +26170,11 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "nullable": true,
                     "maxLength": 120,
                     "description": "Nome da restrição. Envie `null` para limpar."
                   },
                   "direction": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "incoming",
                       "outgoing"
@@ -26243,7 +26182,6 @@
                   },
                   "restriction_type": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "step",
                       "tag",
@@ -26252,21 +26190,16 @@
                     ]
                   },
                   "target_step_id": {
-                    "type": "integer",
-                    "nullable": true
+                    "type": "integer"
                   },
                   "target_tag_id": {
-                    "type": "integer",
-                    "nullable": true
+                    "type": "integer"
                   },
                   "target_status_id": {
-                    "type": "integer",
-                    "nullable": true
+                    "type": "integer"
                   },
                   "filter_objects": {
                     "type": "array",
-                    "nullable": true,
-                    "minItems": 1,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -26276,16 +26209,12 @@
                         "operator": {
                           "type": "string"
                         },
-                        "value": {
-                          "nullable": true
-                        },
+                        "value": {},
                         "logical_operator": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "arguments": {
                           "type": "array",
-                          "nullable": true,
                           "items": {
                             "type": "object"
                           }
@@ -26299,7 +26228,6 @@
                   },
                   "hierarchy_scope": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "current",
                       "descendants",
@@ -26308,14 +26236,12 @@
                   },
                   "hierarchy_depth": {
                     "type": "integer",
-                    "nullable": true,
                     "minimum": 1,
                     "maximum": 3,
                     "description": "Envie `null` para considerar todos os níveis."
                   },
                   "active": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   }
                 }
               },
@@ -26324,7 +26250,8 @@
                 "name": null
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -26344,8 +26271,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -26367,20 +26293,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -26391,8 +26313,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -26407,7 +26328,6 @@
                         },
                         "target_saved_filter": {
                           "type": "object",
-                          "nullable": true,
                           "properties": {
                             "id": {
                               "type": "integer"
@@ -26426,12 +26346,9 @@
                                   "operator": {
                                     "type": "string"
                                   },
-                                  "value": {
-                                    "nullable": true
-                                  },
+                                  "value": {},
                                   "logical_operator": {
-                                    "type": "string",
-                                    "nullable": true
+                                    "type": "string"
                                   },
                                   "arguments": {
                                     "type": "array",
@@ -26508,8 +26425,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -26531,20 +26447,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -26555,8 +26467,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -73064,7 +72975,41 @@
           },
           "example": "{{integration_id}}"
         }
-      ]
+      ],
+      "delete": {
+        "summary": "Remover integração",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Confirmação da remoção da integração.",
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre `true` em caso de sucesso."
+                    }
+                  }
+                },
+                "example": {
+                  "response": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integrations"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Remove uma integração (exclusão lógica). No WhatsApp hospedado pela Olie, a sessão do número também é encerrada. Disponível só para usuários, não para tokens de aplicação; veja [Integrações](https://docs.olie.ai/guides/integrations/overview)."
+      }
     },
     "/api/management/integrations/{integration}/pairing-code": {
       "post": {
