@@ -1,7 +1,7 @@
 ---
 title: "Instalação"
-description: "Como conectar a Olie ao ChatGPT e ao Claude pelo catálogo de cada um, ao celular e a editores de código"
-keywords: ["instalação", "configurar mcp", "conector", "plugin", "chatgpt", "claude", "cursor", "claude code", "oauth", "workspace", "olie flow ai", "diretório", "catálogo"]
+description: "Como conectar a Olie ao ChatGPT e ao Claude (plugin ou conector), ao celular e a editores de código"
+keywords: ["instalação", "configurar mcp", "conector", "plugin", "chatgpt", "claude", "cursor", "claude code", "oauth", "workspace", "olie flow ai", "diretório", "catálogo", "plugin claude", "skills", "cowork"]
 ---
 
 No ChatGPT e no Claude, a Olie tem uma página própria no catálogo de cada assistente. Você abre essa página, conecta, entra na Olie e escolhe o workspace, que é a [empresa](/guides/fundamentals/glossary#pessoas-e-conta) na Olie. Nos editores de código e em outros clientes, você informa o endereço do servidor.
@@ -40,7 +40,40 @@ A Olie está publicada como plugin **Olie Flow AI** no catálogo do ChatGPT.
 
 ## Claude
 
-A Olie está publicada como conector **Olie Flow AI** no diretório do Claude.
+No Claude (web e desktop) e no Cowork, a Olie está disponível como **plugin Olie Flow AI**. O plugin traz o conector da Olie e um conjunto de instruções (skills) que ensinam o Claude a trabalhar com a plataforma. Com isso, o Claude acerta de primeira mais vezes quando você pede para:
+
+- montar ou ajustar funis, etapas, status, tags, checklists e restrições;
+- criar, buscar, atualizar e mover cards, preencher formulários e cuidar de clientes e contatos;
+- ler e editar páginas do Caderno;
+- montar a sua agenda do dia, ver métricas de funil, histórico de cards e tempo registrado.
+
+### Plugin (recomendado)
+
+<Steps>
+<Step title="Encontre o plugin" icon="magnifying-glass">
+  No computador, abra o diretório de plugins do Claude e procure por **Olie Flow AI**.
+</Step>
+
+<Step title="Instale o plugin" icon="download">
+  Instale o plugin na sua conta.
+</Step>
+
+<Step title="Entre e escolha o workspace" icon="building">
+  No primeiro uso, o Claude abre a tela de consentimento da Olie. Entre com o seu usuário da Olie, selecione o workspace que essa conexão vai enxergar e autorize o acesso.
+
+  <Check>
+  Peça "Monta um funil de vendas na Olie com as etapas lead, reunião, proposta e fechamento" ou pergunte "O que eu tenho para hoje na Olie?".
+  </Check>
+</Step>
+</Steps>
+
+<Note>
+O plugin contém só as instruções e o endereço do conector. Ele não roda nenhum código no seu computador, e os dados vão apenas para a Olie. O código do plugin é aberto e fica no [repositório olie-ai/claude-plugin](https://github.com/olie-ai/claude-plugin).
+</Note>
+
+### Só o conector
+
+Se preferir, conecte apenas o conector **Olie Flow AI**, sem as skills, pelo diretório do Claude.
 
 <Steps>
 <Step title="Abra a página do conector" icon="arrow-up-right-from-square">
@@ -88,13 +121,22 @@ A conexão criada no computador está ligada à sua conta do assistente, então 
 
 ## Claude Code
 
-Um comando resolve:
+O jeito mais completo é instalar o plugin **Olie Flow AI**, que traz o conector e as skills de uso. Dentro do Claude Code, rode:
+
+```text Claude Code
+/plugin marketplace add olie-ai/claude-plugin
+/plugin install olie-flow-ai@olie
+```
+
+Depois rode `/mcp`, selecione `olie-flow-ai` e faça o login na Olie.
+
+Se quiser só o conector, sem as skills, um comando resolve:
 
 ```bash Terminal
 claude mcp add --transport http olie-flow-ai https://api.olie.ai/mcp/management
 ```
 
-Na primeira chamada de ferramenta, o Claude Code abre o navegador para a autorização. Depois disso, verifique o estado da conexão com:
+Nesse caso, na primeira chamada de ferramenta, o Claude Code abre o navegador para a autorização. Depois disso, verifique o estado da conexão com:
 
 ```bash Terminal
 claude mcp list
