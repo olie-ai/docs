@@ -15163,6 +15163,128 @@
             }
           }
         }
+      },
+      "patch": {
+        "summary": "Reordenar funis de projeto",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "response": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "project_funnel_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The project funnel ids field is required.",
+                  "validation": {
+                    "project_funnel_ids": [
+                      "The project funnel ids field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "description": "Define a ordem de exibição dos funis da conta, para todos os usuários. A lista pode ser parcial: funis de fora mantêm a posição, salvo se ela colidir com uma posição listada. IDs desconhecidos são ignorados e funis arquivados também entram. Exige permissão para editar cada funil da lista. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "project_funnel_ids": {
+                    "type": "array",
+                    "items": {
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "example": {
+                "project_funnel_ids": [
+                  null
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/api/management/project-funnel": {
@@ -81102,6 +81224,2446 @@
             }
           }
         }
+      }
+    },
+    "/api/management/project-funnels/{project_funnel}/attachments": {
+      "get": {
+        "summary": "Listar anexos do funil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "technical_name": {
+                            "type": "string"
+                          },
+                          "extension": {
+                            "type": "string"
+                          },
+                          "file_url": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "user_id": {
+                            "type": "string"
+                          },
+                          "frame_id": {
+                            "type": "string"
+                          },
+                          "project_funnel_id": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "deleted_at": {
+                            "nullable": true
+                          },
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "avatar_url": {
+                                "nullable": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "attachments": [
+                    {
+                      "id": 82,
+                      "name": "Manual",
+                      "technical_name": "",
+                      "extension": "url",
+                      "file_url": "https://example.com/manual",
+                      "user_id": "019b7a10-0000-7000-8000-000000000008",
+                      "frame_id": "00000000-0000-7000-8000-000000000001",
+                      "project_funnel_id": 120,
+                      "created_at": "2026-12-28T12:00:00.000000Z",
+                      "updated_at": "2026-12-28T12:00:00.000000Z",
+                      "deleted_at": null,
+                      "user": {
+                        "id": "019b7a10-0000-7000-8000-000000000008",
+                        "name": "Ana Souza",
+                        "avatar_url": null
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Sem permissão": {
+                    "value": {
+                      "response": false,
+                      "message": "permission_required",
+                      "error": "This action is unauthorized.",
+                      "permission": "project_funnels.view.120"
+                    }
+                  },
+                  "Token de aplicação": {
+                    "value": {
+                      "response": false,
+                      "message": "access_denied_for_applications",
+                      "error": "Access denied for applications"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_model_not_found",
+                  "error": "No query results for model [App\\Models\\ProjectFunnel]."
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "description": "Lista os arquivos e links do funil, do mais novo para o mais antigo. Exige permissão para ver o funil. Só para usuários: token de aplicação responde 403. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments)."
+      },
+      "parameters": [
+        {
+          "name": "project_funnel",
+          "in": "path",
+          "required": true,
+          "description": "ID do funil de projeto.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ],
+      "post": {
+        "summary": "Criar um anexo do funil",
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "attachment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "technical_name": {
+                          "type": "string"
+                        },
+                        "extension": {
+                          "type": "string"
+                        },
+                        "file_url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "project_funnel_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatar_url": {
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "attachment": {
+                    "id": 82,
+                    "name": "Manual",
+                    "technical_name": "",
+                    "extension": "url",
+                    "file_url": "https://example.com/manual",
+                    "user_id": "019b7a10-0000-7000-8000-000000000008",
+                    "frame_id": "00000000-0000-7000-8000-000000000001",
+                    "project_funnel_id": 120,
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null,
+                    "user": {
+                      "id": "019b7a10-0000-7000-8000-000000000008",
+                      "name": "Ana Souza",
+                      "avatar_url": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Sem permissão": {
+                    "value": {
+                      "response": false,
+                      "message": "permission_required",
+                      "error": "This action is unauthorized.",
+                      "permission": "project_funnels.edit.120"
+                    }
+                  },
+                  "Token de aplicação": {
+                    "value": {
+                      "response": false,
+                      "message": "access_denied_for_applications",
+                      "error": "Access denied for applications"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "project_funnel_model_not_found",
+                  "error": "No query results for model [App\\Models\\ProjectFunnel]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The selected id is invalid.",
+                  "validation": {
+                    "id": [
+                      "The selected id is invalid."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "description": "Adiciona um anexo ao funil, um por chamada. Há três formas: um link (`type` igual a `url`), um arquivo (`type` igual a `file`, em `multipart/form-data`) ou um anexo já enviado e sem funil, informando só o `id`. Exige permissão para editar o funil. Só para usuários: token de aplicação responde 403. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              },
+              "example": {
+                "type": "url",
+                "name": "Manual",
+                "url": "https://example.com/manual"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/management/project-funnels/{project_funnel}/attachments/{attachment}": {
+      "patch": {
+        "summary": "Atualizar um anexo do funil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "attachment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "technical_name": {
+                          "type": "string"
+                        },
+                        "extension": {
+                          "type": "string"
+                        },
+                        "file_url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "project_funnel_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatar_url": {
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "attachment": {
+                    "id": 82,
+                    "name": "Manual do processo",
+                    "technical_name": "",
+                    "extension": "url",
+                    "file_url": "https://example.com/manual",
+                    "user_id": "019b7a10-0000-7000-8000-000000000008",
+                    "frame_id": "00000000-0000-7000-8000-000000000001",
+                    "project_funnel_id": 120,
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null,
+                    "user": {
+                      "id": "019b7a10-0000-7000-8000-000000000008",
+                      "name": "Ana Souza",
+                      "avatar_url": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Sem permissão": {
+                    "value": {
+                      "response": false,
+                      "message": "permission_required",
+                      "error": "This action is unauthorized.",
+                      "permission": "project_funnels.edit.120"
+                    }
+                  },
+                  "Token de aplicação": {
+                    "value": {
+                      "response": false,
+                      "message": "access_denied_for_applications",
+                      "error": "Access denied for applications"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "funnel_attachment_model_not_found",
+                  "error": "No query results for model [App\\Models\\FunnelAttachment]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The url field must be a valid URL.",
+                  "validation": {
+                    "url": [
+                      "The url field must be a valid URL."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "description": "Altera o nome, o endereço ou os dois de um anexo do tipo link. Anexo do tipo arquivo responde 404. Exige permissão para editar o funil. Só para usuários: token de aplicação responde 403. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "name": "Manual do processo"
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "project_funnel",
+          "in": "path",
+          "required": true,
+          "description": "ID do funil de projeto.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        },
+        {
+          "name": "attachment",
+          "in": "path",
+          "required": true,
+          "description": "ID do anexo do funil.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ],
+      "delete": {
+        "summary": "Excluir um anexo do funil",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "attachment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "technical_name": {
+                          "type": "string"
+                        },
+                        "extension": {
+                          "type": "string"
+                        },
+                        "file_url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "user_id": {
+                          "type": "string"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "project_funnel_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatar_url": {
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "attachment": {
+                    "id": 82,
+                    "name": "Manual",
+                    "technical_name": "",
+                    "extension": "url",
+                    "file_url": "https://example.com/manual",
+                    "user_id": "019b7a10-0000-7000-8000-000000000008",
+                    "frame_id": "00000000-0000-7000-8000-000000000001",
+                    "project_funnel_id": 120,
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null,
+                    "user": {
+                      "id": "019b7a10-0000-7000-8000-000000000008",
+                      "name": "Ana Souza",
+                      "avatar_url": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Sem permissão": {
+                    "value": {
+                      "response": false,
+                      "message": "permission_required",
+                      "error": "This action is unauthorized.",
+                      "permission": "project_funnels.edit.120"
+                    }
+                  },
+                  "Token de aplicação": {
+                    "value": {
+                      "response": false,
+                      "message": "access_denied_for_applications",
+                      "error": "Access denied for applications"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "funnel_attachment_model_not_found",
+                  "error": "No query results for model [App\\Models\\FunnelAttachment]."
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "project-funnels",
+          "Funis"
+        ],
+        "description": "Exclui o anexo, não só o vínculo com o funil. Exige permissão para editar o funil. Só para usuários: token de aplicação responde 403. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments)."
+      }
+    },
+    "/api/management/automations/{automation}/settings": {
+      "patch": {
+        "summary": "Atualizar as configurações da automação",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "automation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "executions": {
+                          "nullable": true
+                        },
+                        "components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "variant": {
+                                "type": "string"
+                              },
+                              "parent_id": {
+                                "nullable": true
+                              },
+                              "conditional_case": {
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer"
+                              },
+                              "project_scope": {
+                                "nullable": true
+                              },
+                              "project_scope_saved_filter_id": {
+                                "nullable": true
+                              },
+                              "config": {
+                                "type": "object"
+                              },
+                              "relations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "model_type": {
+                                      "type": "string"
+                                    },
+                                    "model_id": {
+                                      "type": "string",
+                                      "format": "color"
+                                    },
+                                    "discriminator": {
+                                      "nullable": true
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "deleted_at": {
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "automation": {
+                    "id": 33,
+                    "title": "Avisar equipe",
+                    "active": true,
+                    "executions": null,
+                    "components": [
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000001",
+                        "type": "trigger",
+                        "variant": "project_step_moved_trigger",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 0,
+                        "project_scope": null,
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000004",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000002",
+                        "type": "condition",
+                        "variant": "project_in_step_condition",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 1,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000005",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000003",
+                        "type": "action",
+                        "variant": "project_content_add_action",
+                        "parent_id": "019b7a10-0000-7000-8000-000000000002",
+                        "conditional_case": "when_true",
+                        "order": 0,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {
+                          "message": "Card recebido"
+                        },
+                        "relations": [],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      }
+                    ],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\Automation]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "O campo título é obrigatório.",
+                  "validation": {
+                    "title": [
+                      "O campo título é obrigatório."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Altera o nome, a situação ou os dois. Envie só o que quiser mudar; os componentes ficam como estão. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "title": "Avisar equipe",
+                "active": true
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "automation",
+          "in": "path",
+          "required": true,
+          "description": "ID da automação.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
+    },
+    "/api/management/automations/{automation}/activate": {
+      "post": {
+        "summary": "Ativar uma automação",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "automation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "executions": {
+                          "nullable": true
+                        },
+                        "components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "variant": {
+                                "type": "string"
+                              },
+                              "parent_id": {
+                                "nullable": true
+                              },
+                              "conditional_case": {
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer"
+                              },
+                              "project_scope": {
+                                "nullable": true
+                              },
+                              "project_scope_saved_filter_id": {
+                                "nullable": true
+                              },
+                              "config": {
+                                "type": "object"
+                              },
+                              "relations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "model_type": {
+                                      "type": "string"
+                                    },
+                                    "model_id": {
+                                      "type": "string",
+                                      "format": "color"
+                                    },
+                                    "discriminator": {
+                                      "nullable": true
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "deleted_at": {
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "automation": {
+                    "id": 33,
+                    "title": "Avisar na entrada",
+                    "active": true,
+                    "executions": null,
+                    "components": [
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000001",
+                        "type": "trigger",
+                        "variant": "project_step_moved_trigger",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 0,
+                        "project_scope": null,
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000004",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000002",
+                        "type": "condition",
+                        "variant": "project_in_step_condition",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 1,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000005",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000003",
+                        "type": "action",
+                        "variant": "project_content_add_action",
+                        "parent_id": "019b7a10-0000-7000-8000-000000000002",
+                        "conditional_case": "when_true",
+                        "order": 0,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {
+                          "message": "Card recebido"
+                        },
+                        "relations": [],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      }
+                    ],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\Automation]."
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Liga a automação, que passa a reagir aos próximos eventos. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
+      },
+      "parameters": [
+        {
+          "name": "automation",
+          "in": "path",
+          "required": true,
+          "description": "ID da automação.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
+    },
+    "/api/management/automations/{automation}/deactivate": {
+      "post": {
+        "summary": "Desativar uma automação",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "automation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "executions": {
+                          "nullable": true
+                        },
+                        "components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "variant": {
+                                "type": "string"
+                              },
+                              "parent_id": {
+                                "nullable": true
+                              },
+                              "conditional_case": {
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer"
+                              },
+                              "project_scope": {
+                                "nullable": true
+                              },
+                              "project_scope_saved_filter_id": {
+                                "nullable": true
+                              },
+                              "config": {
+                                "type": "object"
+                              },
+                              "relations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "model_type": {
+                                      "type": "string"
+                                    },
+                                    "model_id": {
+                                      "type": "string",
+                                      "format": "color"
+                                    },
+                                    "discriminator": {
+                                      "nullable": true
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "deleted_at": {
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "automation": {
+                    "id": 33,
+                    "title": "Avisar na entrada",
+                    "active": false,
+                    "executions": null,
+                    "components": [
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000001",
+                        "type": "trigger",
+                        "variant": "project_step_moved_trigger",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 0,
+                        "project_scope": null,
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000004",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000002",
+                        "type": "condition",
+                        "variant": "project_in_step_condition",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 1,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000005",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000003",
+                        "type": "action",
+                        "variant": "project_content_add_action",
+                        "parent_id": "019b7a10-0000-7000-8000-000000000002",
+                        "conditional_case": "when_true",
+                        "order": 0,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {
+                          "message": "Card recebido"
+                        },
+                        "relations": [],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      }
+                    ],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\Automation]."
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Desliga a automação, que deixa de reagir a novos eventos. Os componentes ficam como estão. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
+      },
+      "parameters": [
+        {
+          "name": "automation",
+          "in": "path",
+          "required": true,
+          "description": "ID da automação.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
+    },
+    "/api/management/automations/{automation}/components": {
+      "post": {
+        "summary": "Adicionar um componente à automação",
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "component": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "variant": {
+                          "type": "string"
+                        },
+                        "parent_id": {
+                          "nullable": true
+                        },
+                        "conditional_case": {
+                          "nullable": true
+                        },
+                        "order": {
+                          "type": "integer"
+                        },
+                        "project_scope": {
+                          "type": "object",
+                          "properties": {
+                            "scope": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "project_scope_saved_filter_id": {
+                          "nullable": true
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "message": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "relations": {
+                          "type": "array",
+                          "items": {}
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "component": {
+                    "id": "019b7a10-0000-7000-8000-000000000006",
+                    "type": "action",
+                    "variant": "project_content_add_action",
+                    "parent_id": null,
+                    "conditional_case": null,
+                    "order": 2,
+                    "project_scope": {
+                      "scope": "trigger"
+                    },
+                    "project_scope_saved_filter_id": null,
+                    "config": {
+                      "message": "Card recebido"
+                    },
+                    "relations": [],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\Automation]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Componente inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "component_key": {
+                      "type": "string"
+                    },
+                    "component_position": {
+                      "nullable": true
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Componente inválido": {
+                    "value": {
+                      "response": false,
+                      "message": "component_validation_errors",
+                      "error": "O campo mensagem é obrigatório.",
+                      "component_key": "019b7a10-0000-7000-8000-000000000006",
+                      "component_position": null,
+                      "validation": {
+                        "message": [
+                          "O campo mensagem é obrigatório."
+                        ]
+                      }
+                    }
+                  },
+                  "Ramos fora de condição": {
+                    "value": {
+                      "response": false,
+                      "message": "nested_branches_only_on_condition_create",
+                      "error": "when_true / when_false nested actions are only accepted when creating a condition."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Adiciona um componente sem mexer nos demais. Ao criar uma condição, `when_true` e `when_false` já criam as ações dos ramos ou movem para eles ações existentes. A resposta traz só o componente criado; os ramos aparecem ao obter a automação. Exige a permissão `automations.edit`. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers) e [Condições](https://docs.olie.ai/guides/automation/conditions).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "variant": {
+                    "type": "string"
+                  },
+                  "order": {
+                    "type": "integer"
+                  },
+                  "parent_id": {
+                    "nullable": true
+                  },
+                  "conditional_case": {
+                    "nullable": true
+                  },
+                  "config": {
+                    "type": "object",
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "relations": {
+                    "type": "array",
+                    "items": {}
+                  }
+                }
+              },
+              "example": {
+                "type": "action",
+                "variant": "project_content_add_action",
+                "order": 2,
+                "parent_id": null,
+                "conditional_case": null,
+                "config": {
+                  "message": "Card recebido"
+                },
+                "relations": []
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "automation",
+          "in": "path",
+          "required": true,
+          "description": "ID da automação.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ]
+    },
+    "/api/management/automations/{automation}/components/{component}": {
+      "patch": {
+        "summary": "Atualizar um componente da automação",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "component": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "variant": {
+                          "type": "string"
+                        },
+                        "parent_id": {
+                          "nullable": true
+                        },
+                        "conditional_case": {
+                          "nullable": true
+                        },
+                        "order": {
+                          "type": "integer"
+                        },
+                        "project_scope": {
+                          "type": "object",
+                          "properties": {
+                            "scope": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "project_scope_saved_filter_id": {
+                          "nullable": true
+                        },
+                        "config": {
+                          "type": "object",
+                          "properties": {
+                            "message": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "relations": {
+                          "type": "array",
+                          "items": {}
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "component": {
+                    "id": "019b7a10-0000-7000-8000-000000000006",
+                    "type": "action",
+                    "variant": "project_content_add_action",
+                    "parent_id": null,
+                    "conditional_case": null,
+                    "order": 2,
+                    "project_scope": {
+                      "scope": "trigger"
+                    },
+                    "project_scope_saved_filter_id": null,
+                    "config": {
+                      "message": "Novo texto"
+                    },
+                    "relations": [],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_component_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\AutomationComponent]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Componente inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "component_key": {
+                      "type": "string"
+                    },
+                    "component_position": {
+                      "nullable": true
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Componente inválido": {
+                    "value": {
+                      "response": false,
+                      "message": "component_validation_errors",
+                      "error": "O campo mensagem é obrigatório.",
+                      "component_key": "019b7a10-0000-7000-8000-000000000006",
+                      "component_position": null,
+                      "validation": {
+                        "message": [
+                          "O campo mensagem é obrigatório."
+                        ]
+                      }
+                    }
+                  },
+                  "Tipo não pode mudar": {
+                    "value": {
+                      "response": false,
+                      "message": "component_type_change_forbidden",
+                      "error": "A component type cannot be changed after create."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Altera só os campos enviados de um componente. `config` e `relations`, quando enviados, substituem tudo o que estava gravado neles. O tipo do componente não muda depois da criação. Exige a permissão `automations.edit`. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers) e [Condições](https://docs.olie.ai/guides/automation/conditions).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "config": {
+                    "type": "object",
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "config": {
+                  "message": "Novo texto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "automation",
+          "in": "path",
+          "required": true,
+          "description": "ID da automação.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        },
+        {
+          "name": "component",
+          "in": "path",
+          "required": true,
+          "description": "ID (UUID) do componente.",
+          "schema": {
+            "type": "string"
+          },
+          "example": ""
+        }
+      ],
+      "delete": {
+        "summary": "Excluir um componente da automação",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "component": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "variant": {
+                          "type": "string"
+                        },
+                        "parent_id": {
+                          "nullable": true
+                        },
+                        "conditional_case": {
+                          "nullable": true
+                        },
+                        "order": {
+                          "type": "integer"
+                        },
+                        "project_scope": {
+                          "type": "object",
+                          "properties": {
+                            "scope": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "project_scope_saved_filter_id": {
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "component": {
+                    "id": "019b7a10-0000-7000-8000-000000000006",
+                    "type": "action",
+                    "variant": "project_content_add_action",
+                    "parent_id": null,
+                    "conditional_case": null,
+                    "order": 2,
+                    "project_scope": {
+                      "scope": "trigger"
+                    },
+                    "project_scope_saved_filter_id": null,
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_component_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\AutomationComponent]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Gatilho não pode ser excluído",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Gatilho não pode ser excluído": {
+                    "value": {
+                      "response": false,
+                      "message": "trigger_delete_forbidden",
+                      "error": "The trigger component cannot be deleted; edit it in place instead."
+                    }
+                  },
+                  "Fluxo mínimo ausente": {
+                    "value": {
+                      "response": false,
+                      "message": "automation_minimum_graph_required",
+                      "error": "An automation needs a trigger and at least one action or one condition."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Exclui um componente. Excluir uma condição exclui também as ações dela. O gatilho não pode ser excluído, e a automação precisa continuar com ao menos uma ação ou condição. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
       }
     }
   },
