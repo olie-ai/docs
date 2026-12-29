@@ -14571,7 +14571,7 @@
           "Funis"
         ],
         "summary": "Criar um funil de projeto",
-        "description": "Cria um funil com os campos gerais — nome, prefixo, condição, termo do projeto, flags e vínculos com área de negócio e formulário — e com as etapas enviadas em `steps`. `steps` é obrigatório e precisa ter pelo menos uma etapa. Não cria etiquetas, status nem o restante da configuração: isso continua no endpoint de salvar o funil inteiro. Se `prefix` vier vazio ou omitido, a API gera um a partir do nome. `null` em flags opcionais e em `prefix` equivale a omitir o campo (os padrões da conta entram). Criar um funil **ativo** quando a conta já está no limite de funis ativos responde 402; para criar mesmo assim, envie `condition` como `inactive`. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "description": "Cria um funil com os campos gerais — nome, prefixo, condição, termo do projeto, flags e vínculos com área de negócio e formulário — e com as etapas enviadas em `steps`. `steps` é obrigatório e precisa ter pelo menos uma etapa. Etiquetas, status e o restante da configuração têm rotas próprias. Se `prefix` vier vazio ou omitido, a API gera um a partir do nome. `null` em flags opcionais e em `prefix` equivale a omitir o campo (os padrões da conta entram). Formulário ou área de negócio excluídos, ou de outra empresa, respondem 422. Criar um funil **ativo** quando a conta já está no limite de funis ativos responde 402; para criar mesmo assim, envie `condition` como `inactive`. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
         "operationId": "criarFunilDeProjeto",
         "requestBody": {
           "content": {
@@ -14727,8 +14727,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Sucesso",
+          "201": {
+            "description": "Criado",
             "content": {
               "application/json": {
                 "schema": {
@@ -14913,6 +14913,7 @@
                     "allow_execution": true,
                     "business_area_id": null,
                     "form_id": null,
+                    "funnel_config_template_id": null,
                     "steps": [
                       {
                         "id": 441,
@@ -24769,9 +24770,7 @@
                           "result_as_media": {
                             "type": "boolean"
                           },
-                          "result_as_dynamic_form": {
-                            "nullable": true
-                          },
+                          "result_as_dynamic_form": {},
                           "failure_funnel_step_id": {
                             "type": "integer"
                           },
@@ -24783,9 +24782,7 @@
                             "type": "string",
                             "format": "date-time"
                           },
-                          "deleted_at": {
-                            "nullable": true
-                          }
+                          "deleted_at": {}
                         }
                       }
                     }
@@ -24879,15 +24876,11 @@
                   "manual_execution_enabled": {
                     "type": "boolean"
                   },
-                  "failure_funnel_step_id": {
-                    "nullable": true
-                  },
+                  "failure_funnel_step_id": {},
                   "result_as_media": {
                     "type": "boolean"
                   },
-                  "result_as_dynamic_form": {
-                    "nullable": true
-                  }
+                  "result_as_dynamic_form": {}
                 }
               },
               "example": {
@@ -24946,9 +24939,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -24960,9 +24951,7 @@
                           "type": "string",
                           "format": "date-time"
                         },
-                        "deleted_at": {
-                          "nullable": true
-                        }
+                        "deleted_at": {}
                       }
                     }
                   }
@@ -25145,9 +25134,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -25159,9 +25146,7 @@
                           "type": "string",
                           "format": "date-time"
                         },
-                        "deleted_at": {
-                          "nullable": true
-                        }
+                        "deleted_at": {}
                       }
                     }
                   }
@@ -25286,9 +25271,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -25300,9 +25283,7 @@
                           "type": "string",
                           "format": "date-time"
                         },
-                        "deleted_at": {
-                          "nullable": true
-                        }
+                        "deleted_at": {}
                       }
                     }
                   }
@@ -25461,9 +25442,7 @@
                         "result_as_media": {
                           "type": "boolean"
                         },
-                        "result_as_dynamic_form": {
-                          "nullable": true
-                        },
+                        "result_as_dynamic_form": {},
                         "failure_funnel_step_id": {
                           "type": "integer"
                         },
@@ -25579,7 +25558,8 @@
           "description": "ID do funil.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9944
         },
         {
           "name": "step",
@@ -25588,7 +25568,8 @@
           "description": "ID da etapa.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9944
         }
       ],
       "get": {
@@ -25619,8 +25600,7 @@
                             "type": "integer"
                           },
                           "name": {
-                            "type": "string",
-                            "nullable": true
+                            "type": "string"
                           },
                           "step_id": {
                             "type": "integer"
@@ -25642,20 +25622,16 @@
                             ]
                           },
                           "target_step_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "target_tag_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "target_status_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "target_saved_filter_id": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "hierarchy_scope": {
                             "type": "string",
@@ -25666,8 +25642,7 @@
                             ]
                           },
                           "hierarchy_depth": {
-                            "type": "integer",
-                            "nullable": true
+                            "type": "integer"
                           },
                           "active": {
                             "type": "boolean"
@@ -25682,7 +25657,6 @@
                           },
                           "target_saved_filter": {
                             "type": "object",
-                            "nullable": true,
                             "properties": {
                               "id": {
                                 "type": "integer"
@@ -25701,12 +25675,9 @@
                                     "operator": {
                                       "type": "string"
                                     },
-                                    "value": {
-                                      "nullable": true
-                                    },
+                                    "value": {},
                                     "logical_operator": {
-                                      "type": "string",
-                                      "nullable": true
+                                      "type": "string"
                                     },
                                     "arguments": {
                                       "type": "array",
@@ -25748,7 +25719,6 @@
         "description": "Cria uma restrição nesta etapa. `direction` e `restriction_type` são obrigatórios. O alvo deve corresponder ao tipo e pertencer ao mesmo funil. Para `filter`, envie ao menos um item em `filter_objects`. `hierarchy_depth` aceita de 1 a 3; sem `hierarchy_scope`, o valor padrão é `current`. Se `active` for omitido, o valor padrão é `true`. Exige permissão para editar o funil. Funil inexistente ou de outra empresa responde 404. Etapa de outro funil, de outra empresa ou já excluída também responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
         "operationId": "criarRestricaoDaEtapaDoFunil",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -25756,7 +25726,6 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "nullable": true,
                     "maxLength": 120,
                     "description": "Nome opcional da restrição. Não pode conter HTML."
                   },
@@ -25780,22 +25749,18 @@
                   },
                   "target_step_id": {
                     "type": "integer",
-                    "nullable": true,
                     "description": "Obrigatório quando `restriction_type` é `step`; a etapa precisa pertencer ao mesmo funil."
                   },
                   "target_tag_id": {
                     "type": "integer",
-                    "nullable": true,
                     "description": "Obrigatório quando `restriction_type` é `tag`; a etiqueta precisa pertencer ao mesmo funil."
                   },
                   "target_status_id": {
                     "type": "integer",
-                    "nullable": true,
                     "description": "Obrigatório quando `restriction_type` é `status`; o status do funil precisa pertencer ao mesmo funil."
                   },
                   "filter_objects": {
                     "type": "array",
-                    "minItems": 1,
                     "description": "Itens do filtro. Obrigatório quando `restriction_type` é `filter`.",
                     "items": {
                       "type": "object",
@@ -25806,16 +25771,12 @@
                         "operator": {
                           "type": "string"
                         },
-                        "value": {
-                          "nullable": true
-                        },
+                        "value": {},
                         "logical_operator": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "arguments": {
                           "type": "array",
-                          "nullable": true,
                           "items": {
                             "type": "object"
                           }
@@ -25829,7 +25790,6 @@
                   },
                   "hierarchy_scope": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "current",
                       "descendants",
@@ -25839,7 +25799,6 @@
                   },
                   "hierarchy_depth": {
                     "type": "integer",
-                    "nullable": true,
                     "minimum": 1,
                     "maximum": 3,
                     "description": "Profundidade do escopo hierárquico."
@@ -25862,7 +25821,8 @@
                 "active": true
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -25882,8 +25842,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -25905,20 +25864,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -25929,8 +25884,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -25945,7 +25899,6 @@
                         },
                         "target_saved_filter": {
                           "type": "object",
-                          "nullable": true,
                           "properties": {
                             "id": {
                               "type": "integer"
@@ -25964,12 +25917,9 @@
                                   "operator": {
                                     "type": "string"
                                   },
-                                  "value": {
-                                    "nullable": true
-                                  },
+                                  "value": {},
                                   "logical_operator": {
-                                    "type": "string",
-                                    "nullable": true
+                                    "type": "string"
                                   },
                                   "arguments": {
                                     "type": "array",
@@ -26030,7 +25980,8 @@
           "description": "ID do funil.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9944
         },
         {
           "name": "step",
@@ -26039,7 +25990,8 @@
           "description": "ID da etapa.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9944
         },
         {
           "name": "step_restriction",
@@ -26048,7 +26000,8 @@
           "description": "ID da restrição.",
           "schema": {
             "type": "integer"
-          }
+          },
+          "example": 9944
         }
       ],
       "get": {
@@ -26077,8 +26030,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -26100,20 +26052,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -26124,8 +26072,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -26140,7 +26087,6 @@
                         },
                         "target_saved_filter": {
                           "type": "object",
-                          "nullable": true,
                           "properties": {
                             "id": {
                               "type": "integer"
@@ -26159,12 +26105,9 @@
                                   "operator": {
                                     "type": "string"
                                   },
-                                  "value": {
-                                    "nullable": true
-                                  },
+                                  "value": {},
                                   "logical_operator": {
-                                    "type": "string",
-                                    "nullable": true
+                                    "type": "string"
                                   },
                                   "arguments": {
                                     "type": "array",
@@ -26221,7 +26164,6 @@
         "description": "Altera apenas os campos enviados. Envie `null` em `name` para limpar o nome e em `hierarchy_depth` para considerar todos os níveis. Para os demais campos, omita os que devem permanecer como estão. Ao editar uma restrição do tipo `filter`, `filter_objects` substitui os itens do filtro. Exige permissão para editar o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
         "operationId": "atualizarRestricaoDaEtapaDoFunil",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -26229,13 +26171,11 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "nullable": true,
                     "maxLength": 120,
                     "description": "Nome da restrição. Envie `null` para limpar."
                   },
                   "direction": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "incoming",
                       "outgoing"
@@ -26243,7 +26183,6 @@
                   },
                   "restriction_type": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "step",
                       "tag",
@@ -26252,21 +26191,16 @@
                     ]
                   },
                   "target_step_id": {
-                    "type": "integer",
-                    "nullable": true
+                    "type": "integer"
                   },
                   "target_tag_id": {
-                    "type": "integer",
-                    "nullable": true
+                    "type": "integer"
                   },
                   "target_status_id": {
-                    "type": "integer",
-                    "nullable": true
+                    "type": "integer"
                   },
                   "filter_objects": {
                     "type": "array",
-                    "nullable": true,
-                    "minItems": 1,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -26276,16 +26210,12 @@
                         "operator": {
                           "type": "string"
                         },
-                        "value": {
-                          "nullable": true
-                        },
+                        "value": {},
                         "logical_operator": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "arguments": {
                           "type": "array",
-                          "nullable": true,
                           "items": {
                             "type": "object"
                           }
@@ -26299,7 +26229,6 @@
                   },
                   "hierarchy_scope": {
                     "type": "string",
-                    "nullable": true,
                     "enum": [
                       "current",
                       "descendants",
@@ -26308,14 +26237,12 @@
                   },
                   "hierarchy_depth": {
                     "type": "integer",
-                    "nullable": true,
                     "minimum": 1,
                     "maximum": 3,
                     "description": "Envie `null` para considerar todos os níveis."
                   },
                   "active": {
-                    "type": "boolean",
-                    "nullable": true
+                    "type": "boolean"
                   }
                 }
               },
@@ -26324,7 +26251,8 @@
                 "name": null
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -26344,8 +26272,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -26367,20 +26294,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -26391,8 +26314,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -26407,7 +26329,6 @@
                         },
                         "target_saved_filter": {
                           "type": "object",
-                          "nullable": true,
                           "properties": {
                             "id": {
                               "type": "integer"
@@ -26426,12 +26347,9 @@
                                   "operator": {
                                     "type": "string"
                                   },
-                                  "value": {
-                                    "nullable": true
-                                  },
+                                  "value": {},
                                   "logical_operator": {
-                                    "type": "string",
-                                    "nullable": true
+                                    "type": "string"
                                   },
                                   "arguments": {
                                     "type": "array",
@@ -26508,8 +26426,7 @@
                           "type": "integer"
                         },
                         "name": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         },
                         "step_id": {
                           "type": "integer"
@@ -26531,20 +26448,16 @@
                           ]
                         },
                         "target_step_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_tag_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_status_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "hierarchy_scope": {
                           "type": "string",
@@ -26555,8 +26468,7 @@
                           ]
                         },
                         "hierarchy_depth": {
-                          "type": "integer",
-                          "nullable": true
+                          "type": "integer"
                         },
                         "active": {
                           "type": "boolean"
@@ -73064,7 +72976,41 @@
           },
           "example": "{{integration_id}}"
         }
-      ]
+      ],
+      "delete": {
+        "summary": "Remover integração",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Confirmação da remoção da integração.",
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Sempre `true` em caso de sucesso."
+                    }
+                  }
+                },
+                "example": {
+                  "response": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integrations"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Remove uma integração (exclusão lógica). No WhatsApp hospedado pela Olie, a sessão do número também é encerrada. Disponível só para usuários, não para tokens de aplicação; veja [Integrações](https://docs.olie.ai/guides/integrations/overview)."
+      }
     },
     "/api/management/integrations/{integration}/pairing-code": {
       "post": {
@@ -80469,6 +80415,694 @@
           "example": ""
         }
       ]
+    },
+    "/api/management/automations/catalog": {
+      "get": {
+        "summary": "Obter o catálogo de automações",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "components": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "variant": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "config": {
+                            "type": "array",
+                            "items": {}
+                          },
+                          "relations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "model_type": {
+                                  "type": "string"
+                                },
+                                "min": {
+                                  "type": "integer"
+                                },
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "notes": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "supports_project_scope": {
+                            "type": "boolean"
+                          },
+                          "supports_block_flow": {
+                            "type": "boolean"
+                          },
+                          "graph": {
+                            "type": "object",
+                            "properties": {
+                              "can_be_root": {
+                                "type": "boolean"
+                              },
+                              "nest_under": {
+                                "nullable": true
+                              },
+                              "max_per_automation": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "variables": {
+                      "type": "object",
+                      "properties": {
+                        "runtime_context": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "keys": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "description": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {}
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "components": [
+                    {
+                      "variant": "project_step_moved_trigger",
+                      "type": "trigger",
+                      "description": "Fires when a project moves into a funnel step, optionally only when it comes from another given step.",
+                      "config": [],
+                      "relations": [
+                        {
+                          "model_type": "App\\Models\\FunnelStep",
+                          "min": 1,
+                          "max": 2,
+                          "required": false,
+                          "notes": "Send one relation without discriminator: the step the card enters, required to fire. Optional second one with discriminator coming_step: the step the card came from"
+                        }
+                      ],
+                      "supports_project_scope": false,
+                      "supports_block_flow": false,
+                      "graph": {
+                        "can_be_root": true,
+                        "nest_under": null,
+                        "max_per_automation": 1
+                      }
+                    },
+                    {
+                      "variant": "project_content_add_action",
+                      "type": "action",
+                      "description": "Adds a message (and optional file) to a project channel.",
+                      "config": [
+                        {
+                          "key": "message",
+                          "type": "string",
+                          "description": "Text of the message. Required when no file relation is sent. Accepts template variables ({{...}}).",
+                          "required": false,
+                          "example": "Hello"
+                        },
+                        {
+                          "key": "destination_mode",
+                          "type": "enum",
+                          "description": "Where the message goes: main (card conversation), internal (internal channel channel_name) or external (client, through integration_id).",
+                          "required": false,
+                          "enum": [
+                            "main",
+                            "internal",
+                            "external"
+                          ]
+                        },
+                        {
+                          "key": "integration_id",
+                          "type": "uuid",
+                          "description": "UUID of the channel integration that sends the message to the client. Required when destination_mode is external.",
+                          "required": false,
+                          "required_if": "destination_mode,external"
+                        }
+                      ],
+                      "relations": [
+                        {
+                          "model_type": "App\\Models\\StepAttachment",
+                          "min": 0,
+                          "discriminators": [
+                            null
+                          ],
+                          "required": false,
+                          "notes": "Optional file (satisfies message required_without)"
+                        }
+                      ],
+                      "supports_project_scope": true,
+                      "supports_block_flow": false,
+                      "graph": {
+                        "can_be_root": true,
+                        "nest_under": {
+                          "parents": [
+                            "condition"
+                          ],
+                          "conditional_cases": [
+                            "when_true",
+                            "when_false"
+                          ]
+                        },
+                        "max_per_automation": null
+                      }
+                    }
+                  ],
+                  "variables": {
+                    "runtime_context": [
+                      {
+                        "key": "user",
+                        "description": "Authenticated/causer user from ContextBuilder::withUser.",
+                        "keys": [
+                          {
+                            "key": "id",
+                            "type": "string",
+                            "description": "User UUID"
+                          },
+                          {
+                            "key": "name",
+                            "type": "string",
+                            "description": "User name"
+                          },
+                          {
+                            "key": "email",
+                            "type": "string",
+                            "description": "User email"
+                          }
+                        ]
+                      },
+                      {
+                        "key": "component_results",
+                        "description": "Results of earlier components, stored under component_{id}.",
+                        "keys": [
+                          {
+                            "key": "results",
+                            "type": "array",
+                            "description": "One item per project: project_id, result, error, message, execution_time, extra_data (conditions add condition)"
+                          }
+                        ],
+                        "notes": "Access as component_{id}.results and component_{id}.universe_metadata in templates."
+                      }
+                    ],
+                    "providers": []
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.index"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Lista tudo o que uma automação aceita: cada componente com suas opções, vínculos e posição no fluxo, e as variáveis que os textos podem usar. Consulte antes de montar uma automação por partes. Exige a permissão `automations.index`. Conceitos em [Gatilhos](https://docs.olie.ai/guides/automation/triggers), [Condições](https://docs.olie.ai/guides/automation/conditions) e [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
+      }
+    },
+    "/api/management/automations/parts": {
+      "post": {
+        "summary": "Criar uma automação por partes",
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "automation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "executions": {
+                          "nullable": true
+                        },
+                        "components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "variant": {
+                                "type": "string"
+                              },
+                              "parent_id": {
+                                "nullable": true
+                              },
+                              "conditional_case": {
+                                "nullable": true
+                              },
+                              "order": {
+                                "type": "integer"
+                              },
+                              "project_scope": {
+                                "nullable": true
+                              },
+                              "project_scope_saved_filter_id": {
+                                "nullable": true
+                              },
+                              "config": {
+                                "type": "object"
+                              },
+                              "relations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "model_type": {
+                                      "type": "string"
+                                    },
+                                    "model_id": {
+                                      "type": "string",
+                                      "format": "color"
+                                    },
+                                    "discriminator": {
+                                      "nullable": true
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "deleted_at": {
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "automation": {
+                    "id": 33,
+                    "title": "Avisar na entrada",
+                    "active": false,
+                    "executions": null,
+                    "components": [
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000001",
+                        "type": "trigger",
+                        "variant": "project_step_moved_trigger",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 0,
+                        "project_scope": null,
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000004",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000002",
+                        "type": "condition",
+                        "variant": "project_in_step_condition",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 1,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000005",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000003",
+                        "type": "action",
+                        "variant": "project_content_add_action",
+                        "parent_id": "019b7a10-0000-7000-8000-000000000002",
+                        "conditional_case": "when_true",
+                        "order": 0,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {
+                          "message": "Card recebido"
+                        },
+                        "relations": [],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      }
+                    ],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de automações atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "object_type": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "usage": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automate\\_automation_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "automate\\_automation",
+                  "limit": 10,
+                  "usage": 10
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.create"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "O campo título é obrigatório.",
+                  "validation": {
+                    "title": [
+                      "O campo título é obrigatório."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Cria uma automação com um gatilho e ao menos uma ação ou condição. Sem `active`, ela nasce desligada; depois, ajuste cada componente pelas rotas próprias, sem reenviar o restante. Exige a permissão `automations.create`. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers), [Condições](https://docs.olie.ai/guides/automation/conditions) e [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "components": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "variant": {
+                          "type": "string"
+                        },
+                        "order": {
+                          "type": "integer"
+                        },
+                        "relations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "model_type": {
+                                "type": "string"
+                              },
+                              "model_id": {
+                                "nullable": true
+                              },
+                              "discriminator": {
+                                "nullable": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "title": "Avisar na entrada",
+                "active": false,
+                "components": [
+                  {
+                    "id": "gatilho",
+                    "type": "trigger",
+                    "variant": "project_step_moved_trigger",
+                    "order": 0,
+                    "relations": [
+                      {
+                        "model_type": "App\\Models\\FunnelStep",
+                        "model_id": null,
+                        "discriminator": null
+                      }
+                    ]
+                  },
+                  {
+                    "id": "condicao",
+                    "type": "condition",
+                    "variant": "project_in_step_condition",
+                    "order": 1,
+                    "relations": [
+                      {
+                        "model_type": "App\\Models\\FunnelStep",
+                        "model_id": null,
+                        "discriminator": null
+                      }
+                    ],
+                    "when_true": [
+                      {
+                        "variant": "project_content_add_action",
+                        "config": {
+                          "message": "Card recebido"
+                        }
+                      }
+                    ],
+                    "when_false": []
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
