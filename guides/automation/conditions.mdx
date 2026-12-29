@@ -1,7 +1,7 @@
 ---
 title: "Condições"
-description: "As cinco checagens que ramificam o fluxo de uma automação"
-keywords: ["condição", "condicional", "checagem", "ramo", "decisor", "filtro", "bloquear fluxo", "conversa", "aguardando resposta", "conversa resolvida"]
+description: "As seis checagens que ramificam o fluxo de uma automação"
+keywords: ["condição", "condicional", "checagem", "ramo", "decisor", "filtro", "bloquear fluxo", "conversa", "aguardando resposta", "conversa resolvida", "decisão com IA", "inteligência artificial"]
 ---
 
 Uma condição avalia algo sobre o projeto e devolve verdadeiro ou falso. O resultado decide qual ramo executa — e, opcionalmente, se a automação continua.
@@ -10,7 +10,7 @@ Condições são **opcionais**. Uma automação sem nenhuma condição é perfei
 
 ## Visão geral
 
-Há cinco condições disponíveis. Cada uma checa um aspecto diferente do projeto:
+Há seis condições disponíveis. Cada uma checa um aspecto diferente do projeto:
 
 | Condição | Checa |
 | --- | --- |
@@ -19,6 +19,7 @@ Há cinco condições disponíveis. Cada uma checa um aspecto diferente do proje
 | [Projeto em etapa](#projeto-em-etapa) | Se o projeto está nas etapas escolhidas |
 | [Decisor com filtro](#decisor-com-filtro) | Se o projeto atende a um filtro montado por você |
 | [Estado da conversa do projeto](#estado-da-conversa-do-projeto) | Se há conversa externa ativa, ou em que estado está a conversa |
+| [Decisão com IA](#decisão-com-ia) | Se a IA responde sim a uma pergunta sobre um texto |
 
 ## Duas opções que aparecem em quase todas
 
@@ -40,7 +41,7 @@ Selecionando um único item, a opção não faz diferença.
 
 ### Bloquear o fluxo
 
-Presente em todas as cinco condições, com o rótulo **Bloquear o fluxo completo dessa automação caso a condição seja falsa**.
+Presente em todas as seis condições, com o rótulo **Bloquear o fluxo completo dessa automação caso a condição seja falsa**.
 
 Ligada, uma condição falsa executa o ramo **Se falso** normalmente e, ao terminar esse ramo, encerra a automação. Os componentes seguintes do nível principal não executam.
 
@@ -144,6 +145,27 @@ O estado é do projeto inteiro, como no gatilho [Estado da conversa do projeto a
 | **Conversa resolvida** | A conversa foi marcada como resolvida, mesmo se a equipe falou por último |
 
 Um projeto sem nenhuma mensagem trocada em linha externa não tem estado de conversa. Nesse caso, **Conversa resolvida** dá verdadeiro, porque nada aguarda resposta. **Aguardando resposta** e **Alguém da equipe respondeu** dão falso.
+
+## Decisão com IA
+
+A IA lê um texto, responde a uma pergunta de sim ou não, e a condição segue o ramo conforme a resposta. Use quando a checagem depende de interpretar um texto: por exemplo, saber se a descrição do projeto traz um pedido de orçamento. Esta condição é experimental e pode mudar.
+
+| Opção | Obrigatória | O que faz |
+| --- | --- | --- |
+| Pergunta para a IA | Sim | A pergunta de sim ou não. É enviada como foi escrita, sem variáveis |
+| O que a IA vai ler | Sim | O texto que a IA analisa. Aceita [variáveis](/guides/automation/variables) e já vem com o nome e a descrição do projeto |
+| Quando considerar sim? | Não | Explica à IA quando a resposta é sim |
+| Quando considerar não? | Não | Explica à IA quando a resposta é não |
+| Certeza mínima | Não | A certeza do sim a partir da qual a condição é verdadeira. O padrão é 80% |
+| Bloquear o fluxo | Não | Encerra a automação se a condição for falsa ou der erro |
+
+Os critérios de sim e de não e a **Certeza mínima** ficam em **Opções avançadas**. Aumente a certeza mínima quando o ramo **Se verdadeiro** tiver ações delicadas, como enviar uma mensagem ao cliente.
+
+Para conferir a pergunta antes de ativar a automação, preencha **Testar com um texto de exemplo** e clique em **Testar**. O teste aparece para quem tem a permissão **Solicitar decisões com IA**.
+
+Cada teste e cada projeto avaliado consomem [créditos de IA](/guides/billing/ai-credits). Se a IA falhar ou o saldo acabar, a condição registra o erro `ai_decision_failed` e nenhum dos dois ramos executa.
+
+O [registro de execução](/guides/automation/logs) mostra a pergunta, o texto que a IA leu e a certeza do sim.
 
 ## Quando a condição não consegue avaliar
 
