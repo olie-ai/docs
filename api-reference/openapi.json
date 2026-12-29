@@ -87046,6 +87046,455 @@
         ],
         "description": "Exclui um componente. Excluir uma condição exclui também as ações dela. O gatilho não pode ser excluído, e a automação precisa continuar com ao menos uma ação ou condição. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
       }
+    },
+    "/api/management/ai/decisions": {
+      "post": {
+        "summary": "Tomar decisão com IA",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "decision": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "object",
+                          "properties": {
+                            "qualificado": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "probability": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "assunto": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "choice": {
+                                  "type": "string"
+                                },
+                                "probabilities": {
+                                  "type": "object",
+                                  "properties": {
+                                    "orcamento": {
+                                      "type": "number"
+                                    },
+                                    "suporte": {
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                "confidence": {
+                                  "type": "number"
+                                }
+                              }
+                            },
+                            "urgencia": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "score": {
+                                  "type": "number"
+                                },
+                                "probabilities": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  }
+                                },
+                                "confidence": {
+                                  "type": "number"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "usage": {
+                          "type": "object",
+                          "properties": {
+                            "input_tokens": {
+                              "type": "integer"
+                            },
+                            "credits": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "decision": {
+                    "id": "01a2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+                    "answers": {
+                      "qualificado": {
+                        "type": "boolean",
+                        "probability": 0.94
+                      },
+                      "assunto": {
+                        "type": "choice",
+                        "choice": "orcamento",
+                        "probabilities": {
+                          "orcamento": 0.9,
+                          "suporte": 0.1
+                        },
+                        "confidence": 0.88
+                      },
+                      "urgencia": {
+                        "type": "score",
+                        "score": 1.8,
+                        "probabilities": [
+                          0.05,
+                          0.1,
+                          0.85
+                        ],
+                        "confidence": 0.8
+                      }
+                    },
+                    "usage": {
+                      "input_tokens": 100,
+                      "credits": 1.3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Créditos de IA esgotados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "available_credits": {
+                      "type": "integer"
+                    },
+                    "auto_recharge_status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Créditos de IA esgotados": {
+                    "value": {
+                      "response": false,
+                      "service": "App\\Exceptions\\Services\\AI\\InsufficientCreditsException",
+                      "message": "insufficient_credits",
+                      "error": "AI credits depleted and auto-recharge is disabled. Purchase a credit pack to continue.",
+                      "available_credits": 0,
+                      "auto_recharge_status": "disabled"
+                    }
+                  },
+                  "Empresa em modo somente leitura": {
+                    "value": {
+                      "response": false,
+                      "message": "frame_read_only",
+                      "error": "This frame is read-only. Only billing-related endpoints are available.",
+                      "read_only_until": "2027-01-15T03:00:00+00:00",
+                      "inactive": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "ai_decisions.create"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "questions.assunto.criteria": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Validação falhou": {
+                    "value": {
+                      "response": false,
+                      "message": "validation_errors",
+                      "error": "O campo criteria é obrigatório.",
+                      "validation": {
+                        "questions.assunto.criteria": [
+                          "O campo criteria é obrigatório."
+                        ]
+                      }
+                    }
+                  },
+                  "Pedido recusado pela IA": {
+                    "value": {
+                      "response": false,
+                      "message": "decision_rejected_by_provider",
+                      "error": "The decision provider rejected the request."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "424": {
+            "description": "Falha da IA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "decision_provider_failed",
+                  "error": "The decision provider failed to answer."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "wait_seconds": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "too_many_requests",
+                  "wait_seconds": 42
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ai-agents",
+          "decisions"
+        ],
+        "description": "Faz de 1 a 10 perguntas à IA sobre um texto ou objeto e devolve as respostas na mesma chamada, com probabilidades: sim ou não (`boolean`), uma opção entre várias (`choice`) ou uma posição em uma escala (`score`). Cada chamada respondida consome [créditos de IA](https://docs.olie.ai/guides/billing/ai-credits); quando a IA falha, nada é cobrado. O limite é de 60 requisições por minuto por usuário ou token.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "object",
+                    "properties": {
+                      "empresa": {
+                        "type": "string"
+                      },
+                      "mensagem": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "questions": {
+                    "type": "object",
+                    "properties": {
+                      "qualificado": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "criteria": {
+                            "type": "object",
+                            "properties": {
+                              "true": {
+                                "type": "string"
+                              },
+                              "false": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "assunto": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "criteria": {
+                            "type": "object",
+                            "properties": {
+                              "orcamento": {
+                                "type": "string"
+                              },
+                              "suporte": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "urgencia": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "instructions": {
+                            "type": "string"
+                          },
+                          "criteria": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "state": {
+                  "empresa": "Loja Centro",
+                  "mensagem": "Quero um orçamento para 20 unidades. Preciso até sexta."
+                },
+                "questions": {
+                  "qualificado": {
+                    "type": "boolean",
+                    "instructions": "Este lead tem intenção de compra?",
+                    "criteria": {
+                      "true": "Pede preço, prazo ou condições de compra.",
+                      "false": "Só tira uma dúvida ou pede suporte."
+                    }
+                  },
+                  "assunto": {
+                    "type": "choice",
+                    "instructions": "Qual é o assunto da mensagem?",
+                    "criteria": {
+                      "orcamento": "Pedido de preço ou proposta.",
+                      "suporte": "Problema com um produto já comprado."
+                    }
+                  },
+                  "urgencia": {
+                    "type": "score",
+                    "instructions": "Qual é a urgência do pedido?",
+                    "criteria": [
+                      "Sem prazo definido.",
+                      "Prazo de algumas semanas.",
+                      "Prazo de poucos dias."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
