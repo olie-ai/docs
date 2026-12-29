@@ -49037,7 +49037,73 @@
                                         },
                                         "extra_data": {
                                           "type": "object",
-                                          "description": "O que o componente produziu (IDs criados, valores calculados, resposta de webhook etc.)."
+                                          "description": "O que o componente produziu (IDs criados, valores calculados, resposta de webhook etc.).",
+                                          "properties": {
+                                            "quantifier": {
+                                              "type": "string",
+                                              "description": "Só em condições: como os resultados dos projetos foram combinados.",
+                                              "enum": [
+                                                "all",
+                                                "any",
+                                                "none"
+                                              ]
+                                            },
+                                            "per_project": {
+                                              "type": "array",
+                                              "description": "Só em condições: resultado de cada projeto avaliado.",
+                                              "items": {
+                                                "type": "object",
+                                                "description": "Resultado de um projeto.",
+                                                "properties": {
+                                                  "project_id": {
+                                                    "type": "string",
+                                                    "description": "ID (UUID) do projeto avaliado.",
+                                                    "format": "uuid"
+                                                  },
+                                                  "condition": {
+                                                    "type": "boolean",
+                                                    "description": "Se a condição foi verdadeira para o projeto."
+                                                  },
+                                                  "error": {
+                                                    "type": "string",
+                                                    "description": "Código do erro da avaliação, como ai_decision_failed; nulo sem erro.",
+                                                    "nullable": true
+                                                  },
+                                                  "extra_data": {
+                                                    "type": "object",
+                                                    "description": "Dados da avaliação. Os campos abaixo aparecem na condição project_ai_decision_condition.",
+                                                    "properties": {
+                                                      "question": {
+                                                        "type": "string",
+                                                        "description": "Pergunta enviada à IA, cortada em 2.000 caracteres."
+                                                      },
+                                                      "context": {
+                                                        "type": "string",
+                                                        "description": "Contexto enviado à IA, com as variáveis já substituídas, cortado em 2.000 caracteres."
+                                                      },
+                                                      "context_truncated": {
+                                                        "type": "boolean",
+                                                        "description": "Se true, o contexto foi cortado no log; a IA recebeu o texto inteiro."
+                                                      },
+                                                      "probability": {
+                                                        "type": "number",
+                                                        "description": "Probabilidade de sim, de 0 a 1. Ausente quando a decisão falha."
+                                                      },
+                                                      "min_probability": {
+                                                        "type": "number",
+                                                        "description": "Probabilidade mínima usada na avaliação. Ausente quando a decisão falha."
+                                                      },
+                                                      "ai_decision_id": {
+                                                        "type": "string",
+                                                        "description": "ID (UUID) da decisão.",
+                                                        "format": "uuid"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
                                         }
                                       }
                                     },
@@ -49672,6 +49738,7 @@
                                   "project_contains_funnel_status_condition",
                                   "project_in_step_condition",
                                   "project_filter_checker_condition",
+                                  "project_ai_decision_condition",
                                   "project_step_put_action",
                                   "project_change_status_action",
                                   "project_content_add_action",
@@ -50803,6 +50870,78 @@
                                             "description": "Tipo do objeto vinculado."
                                           }
                                         }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_ai_decision_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "context": {
+                                          "type": "string",
+                                          "description": "Texto que a IA lê para decidir. Aceita variáveis de template ({{ ... }})."
+                                        },
+                                        "question": {
+                                          "type": "string",
+                                          "description": "Pergunta de sim ou não sobre o contexto. É enviada como está, sem variáveis de template."
+                                        },
+                                        "criteria_true": {
+                                          "type": "string",
+                                          "description": "Explica à IA quando a resposta é sim.",
+                                          "nullable": true
+                                        },
+                                        "criteria_false": {
+                                          "type": "string",
+                                          "description": "Explica à IA quando a resposta é não.",
+                                          "nullable": true
+                                        },
+                                        "min_probability": {
+                                          "type": "number",
+                                          "description": "Probabilidade mínima de sim, de 0 a 1, para a condição ser verdadeira. Padrão: 0.8. Número enviado como texto é recusado.",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação quando a condição for falsa ou terminar em erro."
+                                        }
+                                      },
+                                      "required": [
+                                        "context",
+                                        "question"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Esta variante não aceita vínculos.",
+                                      "maxItems": 0,
+                                      "items": {
+                                        "type": "object",
+                                        "description": "Não se aplica."
                                       }
                                     }
                                   }
@@ -52739,6 +52878,7 @@
                                   "project_contains_funnel_status_condition",
                                   "project_in_step_condition",
                                   "project_filter_checker_condition",
+                                  "project_ai_decision_condition",
                                   "project_step_put_action",
                                   "project_change_status_action",
                                   "project_content_add_action",
@@ -53108,6 +53248,7 @@
                                   "project_contains_funnel_status_condition",
                                   "project_in_step_condition",
                                   "project_filter_checker_condition",
+                                  "project_ai_decision_condition",
                                   "project_step_put_action",
                                   "project_change_status_action",
                                   "project_content_add_action",
@@ -54239,6 +54380,78 @@
                                             "description": "Tipo do objeto vinculado."
                                           }
                                         }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_ai_decision_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "context": {
+                                          "type": "string",
+                                          "description": "Texto que a IA lê para decidir. Aceita variáveis de template ({{ ... }})."
+                                        },
+                                        "question": {
+                                          "type": "string",
+                                          "description": "Pergunta de sim ou não sobre o contexto. É enviada como está, sem variáveis de template."
+                                        },
+                                        "criteria_true": {
+                                          "type": "string",
+                                          "description": "Explica à IA quando a resposta é sim.",
+                                          "nullable": true
+                                        },
+                                        "criteria_false": {
+                                          "type": "string",
+                                          "description": "Explica à IA quando a resposta é não.",
+                                          "nullable": true
+                                        },
+                                        "min_probability": {
+                                          "type": "number",
+                                          "description": "Probabilidade mínima de sim, de 0 a 1, para a condição ser verdadeira. Padrão: 0.8. Número enviado como texto é recusado.",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação quando a condição for falsa ou terminar em erro."
+                                        }
+                                      },
+                                      "required": [
+                                        "context",
+                                        "question"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Esta variante não aceita vínculos.",
+                                      "maxItems": 0,
+                                      "items": {
+                                        "type": "object",
+                                        "description": "Não se aplica."
                                       }
                                     }
                                   }
@@ -87057,85 +87270,125 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "description": "Decisão respondida.",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre true nesta resposta."
                     },
                     "decision": {
                       "type": "object",
+                      "description": "Resultado da decisão.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) da decisão.",
+                          "format": "uuid"
                         },
                         "answers": {
                           "type": "object",
-                          "properties": {
-                            "qualificado": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string"
-                                },
-                                "probability": {
-                                  "type": "number"
+                          "description": "Respostas, com a mesma chave de cada pergunta enviada.",
+                          "additionalProperties": {
+                            "description": "Resposta da pergunta. O formato depende de `type`.",
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "description": "Resposta de sim ou não.",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Tipo da pergunta.",
+                                    "enum": [
+                                      "boolean"
+                                    ]
+                                  },
+                                  "probability": {
+                                    "type": "number",
+                                    "description": "Probabilidade de a resposta ser sim, de 0 a 1.",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
                                 }
-                              }
-                            },
-                            "assunto": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string"
-                                },
-                                "choice": {
-                                  "type": "string"
-                                },
-                                "probabilities": {
-                                  "type": "object",
-                                  "properties": {
-                                    "orcamento": {
-                                      "type": "number"
-                                    },
-                                    "suporte": {
-                                      "type": "number"
+                              },
+                              {
+                                "type": "object",
+                                "description": "Resposta de escolha.",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Tipo da pergunta.",
+                                    "enum": [
+                                      "choice"
+                                    ]
+                                  },
+                                  "choice": {
+                                    "type": "string",
+                                    "description": "Nome da opção escolhida."
+                                  },
+                                  "probabilities": {
+                                    "type": "object",
+                                    "description": "Probabilidade de cada opção, pelo nome.",
+                                    "additionalProperties": {
+                                      "type": "number",
+                                      "description": "Probabilidade da opção, de 0 a 1.",
+                                      "minimum": 0,
+                                      "maximum": 1
                                     }
+                                  },
+                                  "confidence": {
+                                    "type": "number",
+                                    "description": "Certeza da IA na resposta, de 0 a 1; nulo quando não pode ser medida.",
+                                    "nullable": true
                                   }
-                                },
-                                "confidence": {
-                                  "type": "number"
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "description": "Resposta de escala.",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "description": "Tipo da pergunta.",
+                                    "enum": [
+                                      "score"
+                                    ]
+                                  },
+                                  "score": {
+                                    "type": "number",
+                                    "description": "Posição média na escala, ponderada pelas probabilidades. O primeiro nível vale 0, e o valor pode ficar entre dois níveis.",
+                                    "minimum": 0
+                                  },
+                                  "probabilities": {
+                                    "type": "array",
+                                    "description": "Probabilidade de cada nível, na ordem enviada em `criteria`.",
+                                    "items": {
+                                      "type": "number",
+                                      "description": "Probabilidade do nível, de 0 a 1.",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  },
+                                  "confidence": {
+                                    "type": "number",
+                                    "description": "Certeza da IA na resposta, de 0 a 1; nulo quando não pode ser medida.",
+                                    "nullable": true
+                                  }
                                 }
                               }
-                            },
-                            "urgencia": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string"
-                                },
-                                "score": {
-                                  "type": "number"
-                                },
-                                "probabilities": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "number"
-                                  }
-                                },
-                                "confidence": {
-                                  "type": "number"
-                                }
-                              }
-                            }
+                            ]
                           }
                         },
                         "usage": {
                           "type": "object",
+                          "description": "Consumo desta chamada.",
                           "properties": {
                             "input_tokens": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Tokens de entrada lidos pela IA."
                             },
                             "credits": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "Créditos de IA debitados nesta chamada."
                             }
                           }
                         }
@@ -87187,24 +87440,35 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "description": "Resposta de erro.",
                   "properties": {
                     "response": {
-                      "type": "boolean"
-                    },
-                    "service": {
-                      "type": "string"
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: insufficient_credits."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "service": {
+                      "type": "string",
+                      "description": "Identificador interno do erro."
                     },
                     "available_credits": {
-                      "type": "integer"
+                      "type": "number",
+                      "description": "Saldo de créditos disponível; zero ou negativo."
                     },
                     "auto_recharge_status": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Situação da recarga automática: desligada (disabled) ou com falha na última tentativa (failed).",
+                      "enum": [
+                        "disabled",
+                        "failed"
+                      ]
                     }
                   }
                 },
@@ -87238,18 +87502,24 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "description": "Resposta de erro.",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: permission_required."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão que falta.",
+                      "nullable": true
                     }
                   }
                 },
@@ -87268,24 +87538,29 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "description": "Resposta de erro.",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: validation_errors."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
-                      "properties": {
-                        "questions.assunto.criteria": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
+                      "description": "Mensagens por campo. Erros de uma pergunta usam `questions.<chave>.<campo>`.",
+                      "additionalProperties": {
+                        "type": "array",
+                        "description": "Mensagens do campo.",
+                        "items": {
+                          "type": "string",
+                          "description": "Mensagem de validação."
                         }
                       }
                     }
@@ -87321,15 +87596,19 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "description": "Resposta de erro.",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: decision_provider_failed."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
                   }
                 },
@@ -87347,15 +87626,26 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "description": "Resposta de erro.",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indicador de sucesso da requisição. Sempre false em erros."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Código do erro para tratamento no cliente: too_many_requests."
                     },
                     "wait_seconds": {
-                      "type": "integer"
+                      "description": "Segundos de espera até a próxima tentativa.",
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
                     }
                   }
                 },
@@ -87372,91 +87662,146 @@
           "ai-agents",
           "decisions"
         ],
-        "description": "Faz de 1 a 10 perguntas à IA sobre um texto ou objeto e devolve as respostas na mesma chamada, com probabilidades: sim ou não (`boolean`), uma opção entre várias (`choice`) ou uma posição em uma escala (`score`). Cada chamada respondida consome [créditos de IA](https://docs.olie.ai/guides/billing/ai-credits); quando a IA falha, nada é cobrado. O limite é de 60 requisições por minuto por usuário ou token.",
+        "description": "Faz de 1 a 10 perguntas à IA sobre um texto ou objeto e devolve as respostas na mesma chamada, com probabilidades: sim ou não (`boolean`), uma opção entre várias (`choice`) ou uma posição em uma escala (`score`). Cada chamada respondida consome [créditos de IA](https://docs.olie.ai/guides/billing/ai-credits); quando a IA falha, nada é cobrado. O limite de uso é de 60 requisições por minuto por usuário ou token.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "description": "Contexto e perguntas da decisão.",
                 "properties": {
                   "state": {
-                    "type": "object",
-                    "properties": {
-                      "empresa": {
-                        "type": "string"
+                    "description": "Contexto que a IA lê para responder. Não pode ser vazio e tem até 32.768 bytes; um objeto é medido pelo tamanho do seu JSON.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "Contexto em texto."
                       },
-                      "mensagem": {
-                        "type": "string"
+                      {
+                        "type": "object",
+                        "description": "Contexto estruturado, com chaves livres.",
+                        "additionalProperties": true
                       }
-                    }
+                    ]
                   },
                   "questions": {
                     "type": "object",
-                    "properties": {
-                      "qualificado": {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string"
-                          },
-                          "instructions": {
-                            "type": "string"
-                          },
-                          "criteria": {
-                            "type": "object",
-                            "properties": {
-                              "true": {
-                                "type": "string"
+                    "description": "Mapa de 1 a 10 perguntas. A chave é um nome escolhido por você, que não pode ser só números, e volta em `decision.answers`.",
+                    "minProperties": 1,
+                    "maxProperties": 10,
+                    "additionalProperties": {
+                      "description": "Pergunta. O formato de `criteria` depende de `type`.",
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "description": "Pergunta de sim ou não.",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "description": "Tipo da pergunta.",
+                              "enum": [
+                                "boolean"
+                              ]
+                            },
+                            "instructions": {
+                              "type": "string",
+                              "description": "Pergunta ou instrução enviada à IA."
+                            },
+                            "criteria": {
+                              "type": "object",
+                              "description": "Explica cada resposta. Opcional; aceita só as chaves `true` e `false`.",
+                              "properties": {
+                                "true": {
+                                  "type": "string",
+                                  "description": "Quando a resposta é sim."
+                                },
+                                "false": {
+                                  "type": "string",
+                                  "description": "Quando a resposta é não."
+                                }
                               },
-                              "false": {
-                                "type": "string"
+                              "additionalProperties": false,
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "instructions"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "description": "Escolha de uma opção entre várias.",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "description": "Tipo da pergunta.",
+                              "enum": [
+                                "choice"
+                              ]
+                            },
+                            "instructions": {
+                              "type": "string",
+                              "description": "Pergunta ou instrução enviada à IA."
+                            },
+                            "criteria": {
+                              "type": "object",
+                              "description": "Opções possíveis, de 2 a 255. A chave é o nome da opção, que não pode ser só números, e o valor é a descrição dela.",
+                              "minProperties": 2,
+                              "maxProperties": 255,
+                              "additionalProperties": {
+                                "type": "string",
+                                "description": "Quando a IA deve escolher esta opção.",
+                                "nullable": true
                               }
                             }
-                          }
-                        }
-                      },
-                      "assunto": {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string"
                           },
-                          "instructions": {
-                            "type": "string"
-                          },
-                          "criteria": {
-                            "type": "object",
-                            "properties": {
-                              "orcamento": {
-                                "type": "string"
-                              },
-                              "suporte": {
-                                "type": "string"
+                          "required": [
+                            "type",
+                            "instructions",
+                            "criteria"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "description": "Posição em uma escala.",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "description": "Tipo da pergunta.",
+                              "enum": [
+                                "score"
+                              ]
+                            },
+                            "instructions": {
+                              "type": "string",
+                              "description": "Pergunta ou instrução enviada à IA."
+                            },
+                            "criteria": {
+                              "type": "array",
+                              "description": "Níveis da escala, de 2 a 10, do mais baixo para o mais alto.",
+                              "minItems": 2,
+                              "maxItems": 10,
+                              "items": {
+                                "type": "string",
+                                "description": "Descrição do nível."
                               }
                             }
-                          }
-                        }
-                      },
-                      "urgencia": {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string"
                           },
-                          "instructions": {
-                            "type": "string"
-                          },
-                          "criteria": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          }
+                          "required": [
+                            "type",
+                            "instructions",
+                            "criteria"
+                          ]
                         }
-                      }
+                      ]
                     }
                   }
-                }
+                },
+                "required": [
+                  "state",
+                  "questions"
+                ]
               },
               "example": {
                 "state": {
