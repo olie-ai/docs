@@ -14581,7 +14581,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Nome do funil. Obrigatório."
+                    "description": "Nome do funil. Obrigatório.",
+                    "maxLength": 255
                   },
                   "prefix": {
                     "type": "string",
@@ -14629,7 +14630,8 @@
                       "properties": {
                         "name": {
                           "type": "string",
-                          "description": "Nome da etapa. Obrigatório. Único no funil, sem diferenciar maiúsculas. Não pode conter HTML."
+                          "description": "Nome da etapa. Obrigatório. Único no funil, sem diferenciar maiúsculas. Não pode conter HTML.",
+                          "maxLength": 255
                         },
                         "order": {
                           "type": "integer",
@@ -14679,7 +14681,9 @@
                             "arguments": {
                               "type": "array",
                               "description": "Argumentos do campo, quando ele pede.",
-                              "items": {}
+                              "items": {
+                                "description": "Argumento do campo."
+                              }
                             }
                           }
                         },
@@ -14702,7 +14706,8 @@
                       },
                       "required": [
                         "name"
-                      ]
+                      ],
+                      "description": "Etapa inicial do funil."
                     }
                   }
                 },
@@ -14736,11 +14741,11 @@
                   "properties": {
                     "response": {
                       "type": "boolean",
-                      "description": "Sempre true quando a operação é concluída."
+                      "description": "Indica se a requisição deu certo."
                     },
                     "project_funnel": {
                       "type": "object",
-                      "description": "Funil criado.",
+                      "description": "Funil de projeto.",
                       "properties": {
                         "id": {
                           "type": "integer",
@@ -14756,47 +14761,51 @@
                         },
                         "frame_id": {
                           "type": "string",
-                          "description": "ID (UUID) da conta dona do funil.",
+                          "description": "ID (UUID) da empresa.",
                           "format": "uuid"
                         },
                         "condition": {
                           "type": "string",
+                          "description": "Situação do funil.",
                           "enum": [
                             "active",
                             "inactive"
-                          ],
-                          "description": "Situação do funil."
+                          ]
                         },
                         "allow_multi_step": {
                           "type": "boolean",
-                          "description": "Indica se o projeto pode ocupar várias etapas ao mesmo tempo."
+                          "description": "Se o projeto pode ocupar várias etapas ao mesmo tempo."
                         },
                         "project_term": {
-                          "type": "object",
-                          "description": "Termo do projeto deste funil."
+                          "description": "Termo do projeto deste funil.",
+                          "type": "object"
                         },
                         "show_cost_info": {
                           "type": "boolean",
-                          "description": "Indica se as informações de custo aparecem no funil."
+                          "description": "Se as informações de custo aparecem no funil."
                         },
                         "allow_execution": {
                           "type": "boolean",
-                          "description": "Indica se o funil permite cronometrar execução."
+                          "description": "Se o funil permite cronometrar execução."
                         },
                         "business_area_id": {
-                          "type": "integer",
-                          "description": "ID da área de negócio do funil."
+                          "description": "ID da área de negócio.",
+                          "type": "integer"
                         },
                         "form_id": {
-                          "type": "integer",
-                          "description": "ID do formulário de vínculo do funil."
+                          "description": "ID do formulário dinâmico vinculado.",
+                          "type": "integer"
+                        },
+                        "funnel_config_template_id": {
+                          "description": "ID do modelo de configuração de quadro.",
+                          "type": "integer"
                         },
                         "steps": {
                           "type": "array",
-                          "description": "Etapas criadas com o funil, na ordem.",
+                          "description": "Etapas do funil, na ordem.",
                           "items": {
-                            "description": "Etapa do funil.",
                             "type": "object",
+                            "description": "Etapa do funil.",
                             "properties": {
                               "id": {
                                 "type": "integer",
@@ -14808,55 +14817,55 @@
                               },
                               "project_funnel_id": {
                                 "type": "integer",
-                                "description": "ID do funil dono da etapa."
+                                "description": "ID do funil."
                               },
                               "sensation_amount": {
                                 "type": "integer",
-                                "description": "Percentual de progresso que a etapa representa."
+                                "description": "Percentual de progresso da etapa."
                               },
                               "step_forward_id": {
-                                "type": "integer",
-                                "description": "ID da etapa de avanço padrão."
+                                "description": "ID da etapa de avanço padrão.",
+                                "type": "integer"
                               },
                               "step_backward_id": {
-                                "type": "integer",
-                                "description": "ID da etapa de retrocesso padrão."
+                                "description": "ID da etapa de retrocesso padrão.",
+                                "type": "integer"
                               },
                               "order": {
                                 "type": "integer",
-                                "description": "Posição da etapa no funil, a partir de 1."
+                                "description": "Posição da etapa, a partir de 1."
                               },
                               "help_text": {
-                                "type": "string",
-                                "description": "Texto de ajuda da etapa."
+                                "description": "Texto de ajuda da etapa.",
+                                "type": "string"
                               },
                               "form_id": {
-                                "type": "integer",
-                                "description": "ID do formulário da etapa."
+                                "description": "ID do formulário dinâmico vinculado.",
+                                "type": "integer"
                               },
                               "sort_config": {
-                                "type": "object",
-                                "description": "Ordenação automática dos cartões."
+                                "description": "Ordenação automática dos cartões. Nulo sem ordenação.",
+                                "type": "object"
                               },
                               "allow_execution": {
                                 "type": "boolean",
-                                "description": "Indica se a etapa permite cronometrar execução."
+                                "description": "Se a etapa permite cronometrar execução."
                               },
                               "show_customer_form": {
                                 "type": "boolean",
-                                "description": "Indica se o formulário do cliente abre ao mover o projeto para a etapa."
+                                "description": "Abre o formulário do cliente ao mover o projeto para a etapa."
                               },
                               "show_contact_form": {
                                 "type": "boolean",
-                                "description": "Indica se o formulário do contato abre ao mover o projeto para a etapa."
+                                "description": "Abre o formulário do contato ao mover o projeto para a etapa."
                               },
                               "hide_customer_form_when_linked": {
                                 "type": "boolean",
-                                "description": "Indica se o formulário do cliente deixa de abrir quando o projeto já tem cliente."
+                                "description": "Não abre o formulário do cliente se o projeto já tiver cliente."
                               },
                               "hide_contact_form_when_linked": {
                                 "type": "boolean",
-                                "description": "Indica se o formulário do contato deixa de abrir quando o projeto já tem contato."
+                                "description": "Não abre o formulário do contato se o projeto já tiver contato."
                               },
                               "created_at": {
                                 "type": "string",
@@ -14869,8 +14878,8 @@
                                 "format": "date-time"
                               },
                               "deleted_at": {
+                                "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
                                 "type": "string",
-                                "description": "Data de exclusão. `null` quando a etapa está ativa.",
                                 "format": "date-time"
                               }
                             }
@@ -14887,8 +14896,8 @@
                           "format": "date-time"
                         },
                         "deleted_at": {
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
                           "type": "string",
-                          "description": "Data de arquivamento, quando o funil está arquivado.",
                           "format": "date-time"
                         }
                       }
@@ -18141,7 +18150,7 @@
           "Funis"
         ],
         "summary": "Listar modelos de projeto do funil",
-        "description": "Lista os modelos de projeto ligados ao funil. Cada item traz `id`, `name` e `code`. A lista vazia significa que o funil não tem modelo ligado. Exige permissão para ver o funil. Ver [Modelos de projeto](https://docs.olie.ai/guides/projects/project-templates) e [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "description": "Lista os modelos de projeto ligados ao funil. Cada item traz `id`, `name`, `code` e `status`. A lista vazia significa que o funil não tem modelo ligado. Exige permissão para ver o funil. Ver [Modelos de projeto](https://docs.olie.ai/guides/projects/project-templates) e [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
         "operationId": "listarModelosDeProjetoDoFunil",
         "responses": {
           "200": {
@@ -18159,8 +18168,8 @@
                       "type": "array",
                       "description": "Modelos de projeto ligados ao funil.",
                       "items": {
-                        "type": "object",
                         "description": "Modelo de projeto ligado ao funil.",
+                        "type": "object",
                         "properties": {
                           "id": {
                             "type": "string",
@@ -18190,7 +18199,8 @@
                     {
                       "id": "019b140c-235d-73ee-96df-3d2afbf7d13d",
                       "name": "Onboarding de cliente",
-                      "code": "P-80"
+                      "code": "P-80",
+                      "status": 1
                     }
                   ]
                 }
@@ -18244,7 +18254,7 @@
           "Funis"
         ],
         "summary": "Atualizar modelos de projeto do funil",
-        "description": "Substitui a lista completa de modelos de projeto do funil. Envie `template_projects` com todos os modelos que devem continuar ligados; o modelo que ficar de fora é desvinculado. `template_projects: []` limpa a lista. Cada `id` precisa ser de um modelo de projeto da mesma empresa, sem repetir o mesmo `id`. A resposta devolve a lista depois da substituição, no mesmo formato da listagem. Exige permissão para editar o funil. Ver [Modelos de projeto](https://docs.olie.ai/guides/projects/project-templates).",
+        "description": "Substitui a lista completa de modelos de projeto do funil. Envie `template_projects` com todos os modelos que devem continuar ligados; o modelo que ficar de fora é desvinculado. A chave é obrigatória, e `template_projects: []` limpa a lista. Cada `id` precisa ser de um modelo de projeto da mesma empresa, sem repetir o mesmo `id`. A resposta devolve a lista depois da substituição, no mesmo formato da listagem. Exige permissão para editar o funil. Ver [Modelos de projeto](https://docs.olie.ai/guides/projects/project-templates).",
         "operationId": "atualizarModelosDeProjetoDoFunil",
         "requestBody": {
           "required": true,
@@ -18301,8 +18311,8 @@
                       "type": "array",
                       "description": "Modelos de projeto ligados ao funil depois da substituição.",
                       "items": {
-                        "type": "object",
                         "description": "Modelo de projeto ligado ao funil.",
+                        "type": "object",
                         "properties": {
                           "id": {
                             "type": "string",
@@ -18332,7 +18342,8 @@
                     {
                       "id": "019b140c-235d-73ee-96df-3d2afbf7d13d",
                       "name": "Onboarding de cliente",
-                      "code": "P-80"
+                      "code": "P-80",
+                      "status": 1
                     }
                   ]
                 }
@@ -18578,7 +18589,7 @@
           "Funis"
         ],
         "summary": "Atualizar o acesso do funil",
-        "description": "Substitui a lista completa de acesso do funil. Envie `access` com todos os usuários que devem continuar com acesso; o usuário que ficar de fora perde as permissões deste funil. `access: []` limpa a lista. Cada `id` precisa ser de um usuário da mesma empresa, sem repetir o mesmo `id`. Flags omitidas valem `false`. Com `index_all` verdadeiro, `index_assigned` e `index_created` não são concedidos. `name`, `avatar_url`, `role_based_view_all` e `role_based_step_change` são só leitura e, se enviados, não entram na gravação. A resposta devolve a lista depois da substituição, no mesmo formato da listagem. O salvamento do funil inteiro continua usando a mesma substituição quando envia `access`; no salvamento parcial, omitir `access` mantém a lista atual. Exige permissão para editar o funil. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
+        "description": "Substitui a lista completa de acesso do funil. Envie `access` com todos os usuários que devem continuar com acesso; o usuário que ficar de fora perde as permissões deste funil, inclusive a edição direta; as que vêm do cargo não mudam. A chave `access` é obrigatória: sem ela, a chamada responde 422 e nada muda. `access: []` limpa a lista. Cada `id` precisa ser de um usuário da mesma empresa, sem repetir o mesmo `id`. Flags omitidas valem `false`. Com `index_all` verdadeiro, `index_assigned` e `index_created` não são concedidos. `name`, `avatar_url`, `role_based_view_all` e `role_based_step_change` são só leitura e, se enviados, não entram na gravação. A resposta devolve a lista depois da substituição, no mesmo formato da listagem. O salvamento do funil inteiro continua usando a mesma substituição quando envia `access`; no salvamento parcial, omitir `access` mantém a lista atual. Exige permissão para editar o funil. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels).",
         "operationId": "atualizarAcessoDoFunil",
         "requestBody": {
           "required": true,
@@ -48903,7 +48914,7 @@
           "automations"
         ],
         "summary": "Criar automação",
-        "description": "Cria uma automação a partir da lista de componentes: um gatilho, condições opcionais e ao menos uma ação. A automação é criada ativa e passa a reagir aos eventos imediatamente. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers), [Condições](https://docs.olie.ai/guides/automation/conditions) e [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy).",
+        "description": "Cria uma automação a partir da lista de componentes: um gatilho, condições opcionais e ao menos uma ação. A automação é criada ativa e passa a reagir aos eventos imediatamente. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers), [Condições](https://docs.olie.ai/guides/automation/conditions) e [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy). Para montar ou ajustar uma automação aos poucos, sem reenviar todos os componentes, use as rotas por partes: `POST /automations/parts`, `PATCH /automations/{automation}/settings` e `/automations/{automation}/components`.",
         "operationId": "criarAutomaO",
         "responses": {
           "200": {
@@ -52339,7 +52350,7 @@
           "automations"
         ],
         "summary": "Atualizar automação",
-        "description": "Substitui a definição da automação: componentes enviados com o ID de um existente são atualizados, os com ID temporário são criados e os que ficarem de fora são removidos. `active` é obrigatório e liga ou desliga a automação. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers) e [Condições](https://docs.olie.ai/guides/automation/conditions).",
+        "description": "Substitui a definição da automação: componentes enviados com o ID de um existente são atualizados, os com ID temporário são criados e os que ficarem de fora são removidos. `active` é obrigatório e liga ou desliga a automação. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers) e [Condições](https://docs.olie.ai/guides/automation/conditions). Para montar ou ajustar uma automação aos poucos, sem reenviar todos os componentes, use as rotas por partes: `POST /automations/parts`, `PATCH /automations/{automation}/settings` e `/automations/{automation}/components`.",
         "operationId": "atualizarAutomaO",
         "responses": {
           "200": {
@@ -81073,66 +81084,170 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "components": {
                       "type": "array",
+                      "description": "Componentes disponíveis para montar automações.",
                       "items": {
                         "type": "object",
+                        "description": "Componente disponível.",
                         "properties": {
                           "variant": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Variante do componente, usada em `variant` ao criar.",
+                            "enum": [
+                              "project_step_moved_trigger",
+                              "project_idle_in_step_trigger",
+                              "project_field_change_trigger",
+                              "project_tag_linked_trigger",
+                              "project_dynamic_form_edited_trigger",
+                              "project_date_reached_trigger",
+                              "project_execution_trigger",
+                              "project_content_added_trigger",
+                              "project_channel_state_trigger",
+                              "project_contains_tag_condition",
+                              "project_contains_funnel_status_condition",
+                              "project_in_step_condition",
+                              "project_filter_checker_condition",
+                              "project_channel_state_condition",
+                              "project_ai_decision_condition",
+                              "project_step_put_action",
+                              "project_change_status_action",
+                              "project_content_add_action",
+                              "send_an_email_action",
+                              "update_project_funnel_status_action",
+                              "project_funnel_link_toggle_action",
+                              "project_funnel_tag_add_action",
+                              "project_funnel_tag_remove_action",
+                              "project_add_loose_form_action",
+                              "project_group_link_toggle_action",
+                              "update_form_counter_action",
+                              "project_save_form_history_action",
+                              "unlink_project_from_step_action",
+                              "webhook_dispatch_action",
+                              "create_project_action",
+                              "assignee_users_action",
+                              "update_date_field_action",
+                              "update_dynamic_form_action",
+                              "create_customer_action",
+                              "create_contact_action",
+                              "create_project_hierarchy_action",
+                              "step_assistant_execute_manually_action",
+                              "update_manual_goal_progress_action",
+                              "project_execution_control_action",
+                              "project_channel_manage_action"
+                            ]
                           },
                           "type": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Tipo do componente.",
+                            "enum": [
+                              "trigger",
+                              "condition",
+                              "action"
+                            ]
                           },
                           "description": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "O que o componente faz."
                           },
                           "config": {
                             "type": "array",
-                            "items": {}
+                            "description": "Opções aceitas em `config`.",
+                            "items": {
+                              "type": "object",
+                              "description": "Opção de configuração.",
+                              "properties": {
+                                "key": {
+                                  "type": "string",
+                                  "description": "Chave da opção."
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "description": "Tipo do valor, como `string`, `integer`, `boolean`, `enum` ou `uuid`."
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "description": "O que a opção faz."
+                                },
+                                "required": {
+                                  "type": "boolean",
+                                  "description": "Se a opção é sempre obrigatória."
+                                },
+                                "example": {
+                                  "type": "string",
+                                  "description": "Exemplo de valor. Ausente quando não há."
+                                },
+                                "enum": {
+                                  "type": "array",
+                                  "description": "Valores aceitos. Ausente quando o valor é livre.",
+                                  "items": {
+                                    "type": "string",
+                                    "description": "Valor aceito."
+                                  }
+                                },
+                                "required_if": {
+                                  "type": "string",
+                                  "description": "Condição que torna a opção obrigatória, no formato `campo,valor`. Ausente quando não se aplica."
+                                }
+                              }
+                            }
                           },
                           "relations": {
                             "type": "array",
+                            "description": "Vínculos aceitos em `relations`.",
                             "items": {
                               "type": "object",
+                              "description": "Tipo de vínculo aceito.",
                               "properties": {
                                 "model_type": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "description": "Tipo do objeto a vincular."
                                 },
                                 "min": {
-                                  "type": "integer"
+                                  "type": "integer",
+                                  "description": "Quantidade mínima."
                                 },
                                 "max": {
-                                  "type": "integer"
+                                  "type": "integer",
+                                  "description": "Quantidade máxima. Ausente quando não há limite."
                                 },
                                 "required": {
-                                  "type": "boolean"
+                                  "type": "boolean",
+                                  "description": "Se o vínculo é sempre obrigatório."
                                 },
                                 "notes": {
-                                  "type": "string"
+                                  "type": "string",
+                                  "description": "Quando e como usar o vínculo."
                                 }
                               }
                             }
                           },
                           "supports_project_scope": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Se o componente aceita `project_scope`."
                           },
                           "supports_block_flow": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Se o componente aceita `block_flow`, que interrompe o fluxo."
                           },
                           "graph": {
                             "type": "object",
+                            "description": "Onde o componente pode ficar no fluxo.",
                             "properties": {
                               "can_be_root": {
-                                "type": "boolean"
+                                "type": "boolean",
+                                "description": "Se pode ficar no nível principal."
                               },
                               "nest_under": {
-                                "nullable": true
+                                "description": "Onde o componente pode ser aninhado. Nulo quando só cabe no nível principal.",
+                                "type": "object"
                               },
                               "max_per_automation": {
-                                "type": "integer"
+                                "type": "integer",
+                                "description": "Quantidade máxima por automação. Nulo sem limite."
                               }
                             }
                           }
@@ -81141,45 +81256,68 @@
                     },
                     "variables": {
                       "type": "object",
+                      "description": "Variáveis que os textos das opções aceitam.",
                       "properties": {
                         "runtime_context": {
                           "type": "array",
+                          "description": "Variáveis preenchidas a cada execução.",
                           "items": {
                             "type": "object",
+                            "description": "Grupo de variáveis.",
                             "properties": {
                               "key": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Nome do grupo, usado no início da variável."
                               },
                               "description": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "O que o grupo contém."
                               },
                               "keys": {
                                 "type": "array",
+                                "description": "Campos do grupo.",
                                 "items": {
                                   "type": "object",
+                                  "description": "Campo disponível.",
                                   "properties": {
                                     "key": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Nome do campo."
                                     },
                                     "type": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Tipo do valor."
                                     },
                                     "description": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "O que o campo traz."
                                     }
                                   }
                                 }
+                              },
+                              "notes": {
+                                "type": "string",
+                                "description": "Observações de uso. Ausente quando não há."
                               }
                             }
                           }
                         },
                         "providers": {
                           "type": "array",
-                          "items": {}
+                          "description": "Fontes de dados que os textos podem consultar.",
+                          "items": {
+                            "type": "object",
+                            "description": "Item da lista."
+                          }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "components",
+                    "variables"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -81315,18 +81453,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -81356,104 +81503,214 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "automation": {
                       "type": "object",
+                      "description": "Automação com seus componentes.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da automação."
                         },
                         "title": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome da automação."
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se a automação está ligada."
                         },
                         "executions": {
-                          "nullable": true
+                          "description": "Quantas vezes a automação foi executada. Nulo quando ainda não rodou.",
+                          "type": "integer"
                         },
                         "components": {
                           "type": "array",
+                          "description": "Componentes do fluxo.",
                           "items": {
                             "type": "object",
+                            "description": "Componente do fluxo.",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "ID (UUID) do componente.",
+                                "format": "uuid"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Tipo do componente.",
+                                "enum": [
+                                  "trigger",
+                                  "condition",
+                                  "action"
+                                ]
                               },
                               "variant": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Variante do componente. A lista completa está no catálogo.",
+                                "enum": [
+                                  "project_step_moved_trigger",
+                                  "project_idle_in_step_trigger",
+                                  "project_field_change_trigger",
+                                  "project_tag_linked_trigger",
+                                  "project_dynamic_form_edited_trigger",
+                                  "project_date_reached_trigger",
+                                  "project_execution_trigger",
+                                  "project_content_added_trigger",
+                                  "project_channel_state_trigger",
+                                  "project_contains_tag_condition",
+                                  "project_contains_funnel_status_condition",
+                                  "project_in_step_condition",
+                                  "project_filter_checker_condition",
+                                  "project_channel_state_condition",
+                                  "project_ai_decision_condition",
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
                               },
                               "parent_id": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                                "format": "uuid"
                               },
                               "conditional_case": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                                "enum": [
+                                  "when_true",
+                                  "when_false"
+                                ]
                               },
                               "order": {
-                                "type": "integer"
+                                "type": "integer",
+                                "description": "Posição do componente, a partir de 0."
                               },
                               "project_scope": {
-                                "nullable": true
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Nulo em gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  }
+                                }
                               },
                               "project_scope_saved_filter_id": {
-                                "nullable": true
+                                "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                                "type": "string",
+                                "format": "uuid"
                               },
                               "config": {
-                                "type": "object"
+                                "type": "object",
+                                "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Texto da mensagem."
+                                  }
+                                }
                               },
                               "relations": {
                                 "type": "array",
+                                "description": "Vínculos do componente com objetos da conta.",
                                 "items": {
                                   "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
                                   "properties": {
                                     "id": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "ID (UUID) do vínculo.",
+                                      "format": "uuid"
                                     },
                                     "model_type": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado."
                                     },
                                     "model_id": {
                                       "type": "string",
-                                      "format": "color"
+                                      "description": "ID do objeto vinculado, em texto."
                                     },
                                     "discriminator": {
-                                      "nullable": true
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um.",
+                                      "type": "string"
                                     }
                                   }
                                 }
                               },
                               "created_at": {
                                 "type": "string",
+                                "description": "Data de criação.",
                                 "format": "date-time"
                               },
                               "updated_at": {
                                 "type": "string",
+                                "description": "Data da última alteração.",
                                 "format": "date-time"
                               },
                               "deleted_at": {
-                                "nullable": true
+                                "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                                "type": "string",
+                                "format": "date-time"
                               }
                             }
                           }
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "automation"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -81545,24 +81802,35 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "object_type": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Objeto que atingiu o limite do plano."
                     },
                     "limit": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limite do plano para o objeto."
                     },
                     "usage": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Quantidade já usada."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -81583,18 +81851,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -81613,26 +81890,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "title": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -81659,49 +81947,449 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Nome da automação. Obrigatório. Não pode conter HTML.",
+                    "maxLength": 255
                   },
                   "active": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Se a automação já nasce ligada. Omitido cria desligada."
                   },
                   "components": {
                     "type": "array",
+                    "description": "Componentes do fluxo. Obrigatório: um gatilho e ao menos uma ação ou condição.",
+                    "minItems": 1,
                     "items": {
                       "type": "object",
+                      "description": "Componente do fluxo.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Referência temporária, única no corpo. A resposta traz o UUID definitivo."
                         },
                         "type": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Tipo do componente.",
+                          "enum": [
+                            "trigger",
+                            "condition",
+                            "action"
+                          ]
                         },
                         "variant": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Variante do componente. Precisa combinar com `type`.",
+                          "enum": [
+                            "project_step_moved_trigger",
+                            "project_idle_in_step_trigger",
+                            "project_field_change_trigger",
+                            "project_tag_linked_trigger",
+                            "project_dynamic_form_edited_trigger",
+                            "project_date_reached_trigger",
+                            "project_execution_trigger",
+                            "project_content_added_trigger",
+                            "project_channel_state_trigger",
+                            "project_contains_tag_condition",
+                            "project_contains_funnel_status_condition",
+                            "project_in_step_condition",
+                            "project_filter_checker_condition",
+                            "project_channel_state_condition",
+                            "project_ai_decision_condition",
+                            "project_step_put_action",
+                            "project_change_status_action",
+                            "project_content_add_action",
+                            "send_an_email_action",
+                            "update_project_funnel_status_action",
+                            "project_funnel_link_toggle_action",
+                            "project_funnel_tag_add_action",
+                            "project_funnel_tag_remove_action",
+                            "project_add_loose_form_action",
+                            "project_group_link_toggle_action",
+                            "update_form_counter_action",
+                            "project_save_form_history_action",
+                            "unlink_project_from_step_action",
+                            "webhook_dispatch_action",
+                            "create_project_action",
+                            "assignee_users_action",
+                            "update_date_field_action",
+                            "update_dynamic_form_action",
+                            "create_customer_action",
+                            "create_contact_action",
+                            "create_project_hierarchy_action",
+                            "step_assistant_execute_manually_action",
+                            "update_manual_goal_progress_action",
+                            "project_execution_control_action",
+                            "project_channel_manage_action"
+                          ]
                         },
                         "order": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Posição do componente, a partir de 0.",
+                          "minimum": 0
+                        },
+                        "parent_id": {
+                          "type": "string",
+                          "description": "Referência da condição que contém a ação. Vai junto com `conditional_case`."
+                        },
+                        "conditional_case": {
+                          "type": "string",
+                          "description": "Ramo da condição. Vai junto com `parent_id`.",
+                          "enum": [
+                            "when_true",
+                            "when_false"
+                          ]
+                        },
+                        "config": {
+                          "type": "object",
+                          "description": "Opções do componente. As chaves aceitas dependem da variante; consulte o catálogo."
                         },
                         "relations": {
                           "type": "array",
+                          "description": "Vínculos do componente. Os tipos aceitos dependem da variante; consulte o catálogo.",
                           "items": {
                             "type": "object",
+                            "description": "Vínculo com um objeto da conta.",
                             "properties": {
                               "model_type": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
                               },
                               "model_id": {
-                                "nullable": true
+                                "description": "ID do objeto vinculado, da mesma empresa.",
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ]
                               },
                               "discriminator": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                              }
+                            },
+                            "required": [
+                              "model_type",
+                              "model_id"
+                            ]
+                          }
+                        },
+                        "project_scope": {
+                          "type": "object",
+                          "description": "Em quais projetos o componente age. Não se aplica a gatilhos.",
+                          "properties": {
+                            "scope": {
+                              "type": "string",
+                              "description": "Conjunto de projetos alcançado.",
+                              "enum": [
+                                "trigger",
+                                "descendants",
+                                "ancestors",
+                                "siblings",
+                                "siblings_including_trigger",
+                                "advanced_syntax",
+                                "filtered"
+                              ]
+                            },
+                            "quantifier": {
+                              "type": "string",
+                              "description": "Como uma condição combina o resultado de vários projetos.",
+                              "enum": [
+                                "all",
+                                "any",
+                                "none"
+                              ]
+                            },
+                            "advanced_syntax": {
+                              "type": "string",
+                              "description": "Expressão que devolve os projetos."
+                            },
+                            "hierarchy_levels": {
+                              "type": "array",
+                              "description": "Níveis da hierarquia considerados.",
+                              "items": {
+                                "type": "integer",
+                                "description": "Nível da hierarquia."
                               }
                             }
                           }
+                        },
+                        "when_true": {
+                          "type": "array",
+                          "description": "Ações executadas quando a condição é verdadeira. Só em condição.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ação do ramo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Referência temporária da ação. Opcional."
+                              },
+                              "variant": {
+                                "type": "string",
+                                "description": "Variante da ação.",
+                                "enum": [
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Posição da ação no ramo.",
+                                "minimum": 0
+                              },
+                              "config": {
+                                "type": "object",
+                                "description": "Opções do componente. As chaves aceitas dependem da variante; consulte o catálogo."
+                              },
+                              "relations": {
+                                "type": "array",
+                                "description": "Vínculos do componente. Os tipos aceitos dependem da variante; consulte o catálogo.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
+                                  "properties": {
+                                    "model_type": {
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
+                                    },
+                                    "model_id": {
+                                      "description": "ID do objeto vinculado, da mesma empresa.",
+                                      "anyOf": [
+                                        {
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "discriminator": {
+                                      "type": "string",
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                                    }
+                                  },
+                                  "required": [
+                                    "model_type",
+                                    "model_id"
+                                  ]
+                                }
+                              },
+                              "project_scope": {
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Não se aplica a gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  },
+                                  "quantifier": {
+                                    "type": "string",
+                                    "description": "Como uma condição combina o resultado de vários projetos.",
+                                    "enum": [
+                                      "all",
+                                      "any",
+                                      "none"
+                                    ]
+                                  },
+                                  "advanced_syntax": {
+                                    "type": "string",
+                                    "description": "Expressão que devolve os projetos."
+                                  },
+                                  "hierarchy_levels": {
+                                    "type": "array",
+                                    "description": "Níveis da hierarquia considerados.",
+                                    "items": {
+                                      "type": "integer",
+                                      "description": "Nível da hierarquia."
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "required": [
+                              "variant"
+                            ]
+                          }
+                        },
+                        "when_false": {
+                          "type": "array",
+                          "description": "Ações executadas quando a condição é falsa. Só em condição.",
+                          "items": {
+                            "type": "object",
+                            "description": "Ação do ramo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Referência temporária da ação. Opcional."
+                              },
+                              "variant": {
+                                "type": "string",
+                                "description": "Variante da ação.",
+                                "enum": [
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Posição da ação no ramo.",
+                                "minimum": 0
+                              },
+                              "config": {
+                                "type": "object",
+                                "description": "Opções do componente. As chaves aceitas dependem da variante; consulte o catálogo."
+                              },
+                              "relations": {
+                                "type": "array",
+                                "description": "Vínculos do componente. Os tipos aceitos dependem da variante; consulte o catálogo.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
+                                  "properties": {
+                                    "model_type": {
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
+                                    },
+                                    "model_id": {
+                                      "description": "ID do objeto vinculado, da mesma empresa.",
+                                      "anyOf": [
+                                        {
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "type": "string"
+                                        }
+                                      ]
+                                    },
+                                    "discriminator": {
+                                      "type": "string",
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                                    }
+                                  },
+                                  "required": [
+                                    "model_type",
+                                    "model_id"
+                                  ]
+                                }
+                              },
+                              "project_scope": {
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Não se aplica a gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  },
+                                  "quantifier": {
+                                    "type": "string",
+                                    "description": "Como uma condição combina o resultado de vários projetos.",
+                                    "enum": [
+                                      "all",
+                                      "any",
+                                      "none"
+                                    ]
+                                  },
+                                  "advanced_syntax": {
+                                    "type": "string",
+                                    "description": "Expressão que devolve os projetos."
+                                  },
+                                  "hierarchy_levels": {
+                                    "type": "array",
+                                    "description": "Níveis da hierarquia considerados.",
+                                    "items": {
+                                      "type": "integer",
+                                      "description": "Nível da hierarquia."
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "required": [
+                              "variant"
+                            ]
+                          }
                         }
-                      }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "variant",
+                        "order"
+                      ]
                     }
                   }
-                }
+                },
+                "required": [
+                  "title",
+                  "components"
+                ]
               },
               "example": {
                 "title": "Avisar na entrada",
@@ -82603,104 +83291,214 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "automation": {
                       "type": "object",
+                      "description": "Automação com seus componentes.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da automação."
                         },
                         "title": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome da automação."
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se a automação está ligada."
                         },
                         "executions": {
-                          "nullable": true
+                          "description": "Quantas vezes a automação foi executada. Nulo quando ainda não rodou.",
+                          "type": "integer"
                         },
                         "components": {
                           "type": "array",
+                          "description": "Componentes do fluxo.",
                           "items": {
                             "type": "object",
+                            "description": "Componente do fluxo.",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "ID (UUID) do componente.",
+                                "format": "uuid"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Tipo do componente.",
+                                "enum": [
+                                  "trigger",
+                                  "condition",
+                                  "action"
+                                ]
                               },
                               "variant": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Variante do componente. A lista completa está no catálogo.",
+                                "enum": [
+                                  "project_step_moved_trigger",
+                                  "project_idle_in_step_trigger",
+                                  "project_field_change_trigger",
+                                  "project_tag_linked_trigger",
+                                  "project_dynamic_form_edited_trigger",
+                                  "project_date_reached_trigger",
+                                  "project_execution_trigger",
+                                  "project_content_added_trigger",
+                                  "project_channel_state_trigger",
+                                  "project_contains_tag_condition",
+                                  "project_contains_funnel_status_condition",
+                                  "project_in_step_condition",
+                                  "project_filter_checker_condition",
+                                  "project_channel_state_condition",
+                                  "project_ai_decision_condition",
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
                               },
                               "parent_id": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                                "format": "uuid"
                               },
                               "conditional_case": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                                "enum": [
+                                  "when_true",
+                                  "when_false"
+                                ]
                               },
                               "order": {
-                                "type": "integer"
+                                "type": "integer",
+                                "description": "Posição do componente, a partir de 0."
                               },
                               "project_scope": {
-                                "nullable": true
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Nulo em gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  }
+                                }
                               },
                               "project_scope_saved_filter_id": {
-                                "nullable": true
+                                "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                                "type": "string",
+                                "format": "uuid"
                               },
                               "config": {
-                                "type": "object"
+                                "type": "object",
+                                "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Texto da mensagem."
+                                  }
+                                }
                               },
                               "relations": {
                                 "type": "array",
+                                "description": "Vínculos do componente com objetos da conta.",
                                 "items": {
                                   "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
                                   "properties": {
                                     "id": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "ID (UUID) do vínculo.",
+                                      "format": "uuid"
                                     },
                                     "model_type": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado."
                                     },
                                     "model_id": {
                                       "type": "string",
-                                      "format": "color"
+                                      "description": "ID do objeto vinculado, em texto."
                                     },
                                     "discriminator": {
-                                      "nullable": true
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um.",
+                                      "type": "string"
                                     }
                                   }
                                 }
                               },
                               "created_at": {
                                 "type": "string",
+                                "description": "Data de criação.",
                                 "format": "date-time"
                               },
                               "updated_at": {
                                 "type": "string",
+                                "description": "Data da última alteração.",
                                 "format": "date-time"
                               },
                               "deleted_at": {
-                                "nullable": true
+                                "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                                "type": "string",
+                                "format": "date-time"
                               }
                             }
                           }
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "automation"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -82792,18 +83590,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82822,15 +83629,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82848,26 +83663,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "title": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82894,10 +83720,13 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Novo nome da automação. Não pode conter HTML.",
+                    "maxLength": 255
                   },
                   "active": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Liga ou desliga a automação."
                   }
                 }
               },
@@ -82916,9 +83745,9 @@
           "required": true,
           "description": "ID da automação.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
       ]
     },
@@ -82934,104 +83763,214 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "automation": {
                       "type": "object",
+                      "description": "Automação com seus componentes.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da automação."
                         },
                         "title": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome da automação."
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se a automação está ligada."
                         },
                         "executions": {
-                          "nullable": true
+                          "description": "Quantas vezes a automação foi executada. Nulo quando ainda não rodou.",
+                          "type": "integer"
                         },
                         "components": {
                           "type": "array",
+                          "description": "Componentes do fluxo.",
                           "items": {
                             "type": "object",
+                            "description": "Componente do fluxo.",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "ID (UUID) do componente.",
+                                "format": "uuid"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Tipo do componente.",
+                                "enum": [
+                                  "trigger",
+                                  "condition",
+                                  "action"
+                                ]
                               },
                               "variant": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Variante do componente. A lista completa está no catálogo.",
+                                "enum": [
+                                  "project_step_moved_trigger",
+                                  "project_idle_in_step_trigger",
+                                  "project_field_change_trigger",
+                                  "project_tag_linked_trigger",
+                                  "project_dynamic_form_edited_trigger",
+                                  "project_date_reached_trigger",
+                                  "project_execution_trigger",
+                                  "project_content_added_trigger",
+                                  "project_channel_state_trigger",
+                                  "project_contains_tag_condition",
+                                  "project_contains_funnel_status_condition",
+                                  "project_in_step_condition",
+                                  "project_filter_checker_condition",
+                                  "project_channel_state_condition",
+                                  "project_ai_decision_condition",
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
                               },
                               "parent_id": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                                "format": "uuid"
                               },
                               "conditional_case": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                                "enum": [
+                                  "when_true",
+                                  "when_false"
+                                ]
                               },
                               "order": {
-                                "type": "integer"
+                                "type": "integer",
+                                "description": "Posição do componente, a partir de 0."
                               },
                               "project_scope": {
-                                "nullable": true
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Nulo em gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  }
+                                }
                               },
                               "project_scope_saved_filter_id": {
-                                "nullable": true
+                                "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                                "type": "string",
+                                "format": "uuid"
                               },
                               "config": {
-                                "type": "object"
+                                "type": "object",
+                                "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Texto da mensagem."
+                                  }
+                                }
                               },
                               "relations": {
                                 "type": "array",
+                                "description": "Vínculos do componente com objetos da conta.",
                                 "items": {
                                   "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
                                   "properties": {
                                     "id": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "ID (UUID) do vínculo.",
+                                      "format": "uuid"
                                     },
                                     "model_type": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado."
                                     },
                                     "model_id": {
                                       "type": "string",
-                                      "format": "color"
+                                      "description": "ID do objeto vinculado, em texto."
                                     },
                                     "discriminator": {
-                                      "nullable": true
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um.",
+                                      "type": "string"
                                     }
                                   }
                                 }
                               },
                               "created_at": {
                                 "type": "string",
+                                "description": "Data de criação.",
                                 "format": "date-time"
                               },
                               "updated_at": {
                                 "type": "string",
+                                "description": "Data da última alteração.",
                                 "format": "date-time"
                               },
                               "deleted_at": {
-                                "nullable": true
+                                "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                                "type": "string",
+                                "format": "date-time"
                               }
                             }
                           }
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "automation"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -83123,18 +84062,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83153,15 +84101,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83184,9 +84140,9 @@
           "required": true,
           "description": "ID da automação.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
       ]
     },
@@ -83202,104 +84158,214 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "automation": {
                       "type": "object",
+                      "description": "Automação com seus componentes.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da automação."
                         },
                         "title": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome da automação."
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se a automação está ligada."
                         },
                         "executions": {
-                          "nullable": true
+                          "description": "Quantas vezes a automação foi executada. Nulo quando ainda não rodou.",
+                          "type": "integer"
                         },
                         "components": {
                           "type": "array",
+                          "description": "Componentes do fluxo.",
                           "items": {
                             "type": "object",
+                            "description": "Componente do fluxo.",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "ID (UUID) do componente.",
+                                "format": "uuid"
                               },
                               "type": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Tipo do componente.",
+                                "enum": [
+                                  "trigger",
+                                  "condition",
+                                  "action"
+                                ]
                               },
                               "variant": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Variante do componente. A lista completa está no catálogo.",
+                                "enum": [
+                                  "project_step_moved_trigger",
+                                  "project_idle_in_step_trigger",
+                                  "project_field_change_trigger",
+                                  "project_tag_linked_trigger",
+                                  "project_dynamic_form_edited_trigger",
+                                  "project_date_reached_trigger",
+                                  "project_execution_trigger",
+                                  "project_content_added_trigger",
+                                  "project_channel_state_trigger",
+                                  "project_contains_tag_condition",
+                                  "project_contains_funnel_status_condition",
+                                  "project_in_step_condition",
+                                  "project_filter_checker_condition",
+                                  "project_channel_state_condition",
+                                  "project_ai_decision_condition",
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
                               },
                               "parent_id": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                                "format": "uuid"
                               },
                               "conditional_case": {
-                                "nullable": true
+                                "type": "string",
+                                "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                                "enum": [
+                                  "when_true",
+                                  "when_false"
+                                ]
                               },
                               "order": {
-                                "type": "integer"
+                                "type": "integer",
+                                "description": "Posição do componente, a partir de 0."
                               },
                               "project_scope": {
-                                "nullable": true
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Nulo em gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  }
+                                }
                               },
                               "project_scope_saved_filter_id": {
-                                "nullable": true
+                                "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                                "type": "string",
+                                "format": "uuid"
                               },
                               "config": {
-                                "type": "object"
+                                "type": "object",
+                                "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Texto da mensagem."
+                                  }
+                                }
                               },
                               "relations": {
                                 "type": "array",
+                                "description": "Vínculos do componente com objetos da conta.",
                                 "items": {
                                   "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
                                   "properties": {
                                     "id": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "ID (UUID) do vínculo.",
+                                      "format": "uuid"
                                     },
                                     "model_type": {
-                                      "type": "string"
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado."
                                     },
                                     "model_id": {
                                       "type": "string",
-                                      "format": "color"
+                                      "description": "ID do objeto vinculado, em texto."
                                     },
                                     "discriminator": {
-                                      "nullable": true
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um.",
+                                      "type": "string"
                                     }
                                   }
                                 }
                               },
                               "created_at": {
                                 "type": "string",
+                                "description": "Data de criação.",
                                 "format": "date-time"
                               },
                               "updated_at": {
                                 "type": "string",
+                                "description": "Data da última alteração.",
                                 "format": "date-time"
                               },
                               "deleted_at": {
-                                "nullable": true
+                                "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                                "type": "string",
+                                "format": "date-time"
                               }
                             }
                           }
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "automation"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -83391,18 +84457,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83421,15 +84496,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83452,9 +84535,9 @@
           "required": true,
           "description": "ID da automação.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
       ]
     },
@@ -83470,66 +84553,154 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "component": {
                       "type": "object",
+                      "description": "Componente do fluxo.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do componente.",
+                          "format": "uuid"
                         },
                         "type": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Tipo do componente.",
+                          "enum": [
+                            "trigger",
+                            "condition",
+                            "action"
+                          ]
                         },
                         "variant": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Variante do componente. A lista completa está no catálogo.",
+                          "enum": [
+                            "project_step_moved_trigger",
+                            "project_idle_in_step_trigger",
+                            "project_field_change_trigger",
+                            "project_tag_linked_trigger",
+                            "project_dynamic_form_edited_trigger",
+                            "project_date_reached_trigger",
+                            "project_execution_trigger",
+                            "project_content_added_trigger",
+                            "project_channel_state_trigger",
+                            "project_contains_tag_condition",
+                            "project_contains_funnel_status_condition",
+                            "project_in_step_condition",
+                            "project_filter_checker_condition",
+                            "project_channel_state_condition",
+                            "project_ai_decision_condition",
+                            "project_step_put_action",
+                            "project_change_status_action",
+                            "project_content_add_action",
+                            "send_an_email_action",
+                            "update_project_funnel_status_action",
+                            "project_funnel_link_toggle_action",
+                            "project_funnel_tag_add_action",
+                            "project_funnel_tag_remove_action",
+                            "project_add_loose_form_action",
+                            "project_group_link_toggle_action",
+                            "update_form_counter_action",
+                            "project_save_form_history_action",
+                            "unlink_project_from_step_action",
+                            "webhook_dispatch_action",
+                            "create_project_action",
+                            "assignee_users_action",
+                            "update_date_field_action",
+                            "update_dynamic_form_action",
+                            "create_customer_action",
+                            "create_contact_action",
+                            "create_project_hierarchy_action",
+                            "step_assistant_execute_manually_action",
+                            "update_manual_goal_progress_action",
+                            "project_execution_control_action",
+                            "project_channel_manage_action"
+                          ]
                         },
                         "parent_id": {
-                          "nullable": true
+                          "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                          "type": "string",
+                          "format": "uuid"
                         },
                         "conditional_case": {
-                          "nullable": true
+                          "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                          "type": "string",
+                          "enum": [
+                            "when_true",
+                            "when_false"
+                          ]
                         },
                         "order": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Posição do componente, a partir de 0."
                         },
                         "project_scope": {
                           "type": "object",
+                          "description": "Em quais projetos o componente age. Nulo em gatilhos.",
                           "properties": {
                             "scope": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Conjunto de projetos alcançado.",
+                              "enum": [
+                                "trigger",
+                                "descendants",
+                                "ancestors",
+                                "siblings",
+                                "siblings_including_trigger",
+                                "advanced_syntax",
+                                "filtered"
+                              ]
                             }
                           }
                         },
                         "project_scope_saved_filter_id": {
-                          "nullable": true
+                          "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                          "type": "string",
+                          "format": "uuid"
                         },
                         "config": {
                           "type": "object",
+                          "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
                           "properties": {
                             "message": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Texto da mensagem."
                             }
                           }
                         },
                         "relations": {
                           "type": "array",
-                          "items": {}
+                          "description": "Vínculos do componente com objetos da conta.",
+                          "items": {
+                            "type": "object",
+                            "description": "Vínculo com um objeto da conta."
+                          }
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "component"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -83564,18 +84735,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83594,15 +84774,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83620,32 +84808,45 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "component_key": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "ID do componente recusado."
                     },
                     "component_position": {
-                      "nullable": true
+                      "description": "Posição do componente na lista enviada. Nulo na edição de um componente.",
+                      "type": "integer"
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "message": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Componente inválido": {
@@ -83685,33 +84886,421 @@
                 "type": "object",
                 "properties": {
                   "type": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Tipo do componente.",
+                    "enum": [
+                      "trigger",
+                      "condition",
+                      "action"
+                    ]
                   },
                   "variant": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Variante do componente. Precisa combinar com `type`.",
+                    "enum": [
+                      "project_step_moved_trigger",
+                      "project_idle_in_step_trigger",
+                      "project_field_change_trigger",
+                      "project_tag_linked_trigger",
+                      "project_dynamic_form_edited_trigger",
+                      "project_date_reached_trigger",
+                      "project_execution_trigger",
+                      "project_content_added_trigger",
+                      "project_channel_state_trigger",
+                      "project_contains_tag_condition",
+                      "project_contains_funnel_status_condition",
+                      "project_in_step_condition",
+                      "project_filter_checker_condition",
+                      "project_channel_state_condition",
+                      "project_ai_decision_condition",
+                      "project_step_put_action",
+                      "project_change_status_action",
+                      "project_content_add_action",
+                      "send_an_email_action",
+                      "update_project_funnel_status_action",
+                      "project_funnel_link_toggle_action",
+                      "project_funnel_tag_add_action",
+                      "project_funnel_tag_remove_action",
+                      "project_add_loose_form_action",
+                      "project_group_link_toggle_action",
+                      "update_form_counter_action",
+                      "project_save_form_history_action",
+                      "unlink_project_from_step_action",
+                      "webhook_dispatch_action",
+                      "create_project_action",
+                      "assignee_users_action",
+                      "update_date_field_action",
+                      "update_dynamic_form_action",
+                      "create_customer_action",
+                      "create_contact_action",
+                      "create_project_hierarchy_action",
+                      "step_assistant_execute_manually_action",
+                      "update_manual_goal_progress_action",
+                      "project_execution_control_action",
+                      "project_channel_manage_action"
+                    ]
                   },
                   "order": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Posição do componente, a partir de 0.",
+                    "minimum": 0
                   },
                   "parent_id": {
-                    "nullable": true
+                    "type": "string",
+                    "description": "ID da condição que contém a ação. Vai junto com `conditional_case`; `null` deixa no nível principal.",
+                    "format": "uuid"
                   },
                   "conditional_case": {
-                    "nullable": true
+                    "type": "string",
+                    "description": "Ramo da condição. Vai junto com `parent_id`.",
+                    "enum": [
+                      "when_true",
+                      "when_false"
+                    ]
                   },
                   "config": {
                     "type": "object",
-                    "properties": {
-                      "message": {
-                        "type": "string"
-                      }
-                    }
+                    "description": "Opções do componente. As chaves aceitas dependem da variante; consulte o catálogo."
                   },
                   "relations": {
                     "type": "array",
-                    "items": {}
+                    "description": "Vínculos do componente. Os tipos aceitos dependem da variante; consulte o catálogo.",
+                    "items": {
+                      "type": "object",
+                      "description": "Vínculo com um objeto da conta.",
+                      "properties": {
+                        "model_type": {
+                          "type": "string",
+                          "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
+                        },
+                        "model_id": {
+                          "description": "ID do objeto vinculado, da mesma empresa.",
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "discriminator": {
+                          "type": "string",
+                          "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                        }
+                      },
+                      "required": [
+                        "model_type",
+                        "model_id"
+                      ]
+                    }
+                  },
+                  "project_scope": {
+                    "type": "object",
+                    "description": "Em quais projetos o componente age. Não se aplica a gatilhos.",
+                    "properties": {
+                      "scope": {
+                        "type": "string",
+                        "description": "Conjunto de projetos alcançado.",
+                        "enum": [
+                          "trigger",
+                          "descendants",
+                          "ancestors",
+                          "siblings",
+                          "siblings_including_trigger",
+                          "advanced_syntax",
+                          "filtered"
+                        ]
+                      },
+                      "quantifier": {
+                        "type": "string",
+                        "description": "Como uma condição combina o resultado de vários projetos.",
+                        "enum": [
+                          "all",
+                          "any",
+                          "none"
+                        ]
+                      },
+                      "advanced_syntax": {
+                        "type": "string",
+                        "description": "Expressão que devolve os projetos."
+                      },
+                      "hierarchy_levels": {
+                        "type": "array",
+                        "description": "Níveis da hierarquia considerados.",
+                        "items": {
+                          "type": "integer",
+                          "description": "Nível da hierarquia."
+                        }
+                      }
+                    }
+                  },
+                  "when_true": {
+                    "type": "array",
+                    "description": "Ações do ramo verdadeiro. Só ao criar condição.",
+                    "items": {
+                      "type": "object",
+                      "description": "Ação do ramo.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "ID de uma ação já existente nesta automação, para movê-la para o ramo. Omita para criar uma ação nova."
+                        },
+                        "variant": {
+                          "type": "string",
+                          "description": "Variante da ação.",
+                          "enum": [
+                            "project_step_put_action",
+                            "project_change_status_action",
+                            "project_content_add_action",
+                            "send_an_email_action",
+                            "update_project_funnel_status_action",
+                            "project_funnel_link_toggle_action",
+                            "project_funnel_tag_add_action",
+                            "project_funnel_tag_remove_action",
+                            "project_add_loose_form_action",
+                            "project_group_link_toggle_action",
+                            "update_form_counter_action",
+                            "project_save_form_history_action",
+                            "unlink_project_from_step_action",
+                            "webhook_dispatch_action",
+                            "create_project_action",
+                            "assignee_users_action",
+                            "update_date_field_action",
+                            "update_dynamic_form_action",
+                            "create_customer_action",
+                            "create_contact_action",
+                            "create_project_hierarchy_action",
+                            "step_assistant_execute_manually_action",
+                            "update_manual_goal_progress_action",
+                            "project_execution_control_action",
+                            "project_channel_manage_action"
+                          ]
+                        },
+                        "order": {
+                          "type": "integer",
+                          "description": "Posição da ação no ramo.",
+                          "minimum": 0
+                        },
+                        "config": {
+                          "type": "object",
+                          "description": "Opções do componente. As chaves aceitas dependem da variante; consulte o catálogo."
+                        },
+                        "relations": {
+                          "type": "array",
+                          "description": "Vínculos do componente. Os tipos aceitos dependem da variante; consulte o catálogo.",
+                          "items": {
+                            "type": "object",
+                            "description": "Vínculo com um objeto da conta.",
+                            "properties": {
+                              "model_type": {
+                                "type": "string",
+                                "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
+                              },
+                              "model_id": {
+                                "description": "ID do objeto vinculado, da mesma empresa.",
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "discriminator": {
+                                "type": "string",
+                                "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                              }
+                            },
+                            "required": [
+                              "model_type",
+                              "model_id"
+                            ]
+                          }
+                        },
+                        "project_scope": {
+                          "type": "object",
+                          "description": "Em quais projetos o componente age. Não se aplica a gatilhos.",
+                          "properties": {
+                            "scope": {
+                              "type": "string",
+                              "description": "Conjunto de projetos alcançado.",
+                              "enum": [
+                                "trigger",
+                                "descendants",
+                                "ancestors",
+                                "siblings",
+                                "siblings_including_trigger",
+                                "advanced_syntax",
+                                "filtered"
+                              ]
+                            },
+                            "quantifier": {
+                              "type": "string",
+                              "description": "Como uma condição combina o resultado de vários projetos.",
+                              "enum": [
+                                "all",
+                                "any",
+                                "none"
+                              ]
+                            },
+                            "advanced_syntax": {
+                              "type": "string",
+                              "description": "Expressão que devolve os projetos."
+                            },
+                            "hierarchy_levels": {
+                              "type": "array",
+                              "description": "Níveis da hierarquia considerados.",
+                              "items": {
+                                "type": "integer",
+                                "description": "Nível da hierarquia."
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "variant"
+                      ]
+                    }
+                  },
+                  "when_false": {
+                    "type": "array",
+                    "description": "Ações do ramo falso. Só ao criar condição.",
+                    "items": {
+                      "type": "object",
+                      "description": "Ação do ramo.",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "ID de uma ação já existente nesta automação, para movê-la para o ramo. Omita para criar uma ação nova."
+                        },
+                        "variant": {
+                          "type": "string",
+                          "description": "Variante da ação.",
+                          "enum": [
+                            "project_step_put_action",
+                            "project_change_status_action",
+                            "project_content_add_action",
+                            "send_an_email_action",
+                            "update_project_funnel_status_action",
+                            "project_funnel_link_toggle_action",
+                            "project_funnel_tag_add_action",
+                            "project_funnel_tag_remove_action",
+                            "project_add_loose_form_action",
+                            "project_group_link_toggle_action",
+                            "update_form_counter_action",
+                            "project_save_form_history_action",
+                            "unlink_project_from_step_action",
+                            "webhook_dispatch_action",
+                            "create_project_action",
+                            "assignee_users_action",
+                            "update_date_field_action",
+                            "update_dynamic_form_action",
+                            "create_customer_action",
+                            "create_contact_action",
+                            "create_project_hierarchy_action",
+                            "step_assistant_execute_manually_action",
+                            "update_manual_goal_progress_action",
+                            "project_execution_control_action",
+                            "project_channel_manage_action"
+                          ]
+                        },
+                        "order": {
+                          "type": "integer",
+                          "description": "Posição da ação no ramo.",
+                          "minimum": 0
+                        },
+                        "config": {
+                          "type": "object",
+                          "description": "Opções do componente. As chaves aceitas dependem da variante; consulte o catálogo."
+                        },
+                        "relations": {
+                          "type": "array",
+                          "description": "Vínculos do componente. Os tipos aceitos dependem da variante; consulte o catálogo.",
+                          "items": {
+                            "type": "object",
+                            "description": "Vínculo com um objeto da conta.",
+                            "properties": {
+                              "model_type": {
+                                "type": "string",
+                                "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
+                              },
+                              "model_id": {
+                                "description": "ID do objeto vinculado, da mesma empresa.",
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "discriminator": {
+                                "type": "string",
+                                "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                              }
+                            },
+                            "required": [
+                              "model_type",
+                              "model_id"
+                            ]
+                          }
+                        },
+                        "project_scope": {
+                          "type": "object",
+                          "description": "Em quais projetos o componente age. Não se aplica a gatilhos.",
+                          "properties": {
+                            "scope": {
+                              "type": "string",
+                              "description": "Conjunto de projetos alcançado.",
+                              "enum": [
+                                "trigger",
+                                "descendants",
+                                "ancestors",
+                                "siblings",
+                                "siblings_including_trigger",
+                                "advanced_syntax",
+                                "filtered"
+                              ]
+                            },
+                            "quantifier": {
+                              "type": "string",
+                              "description": "Como uma condição combina o resultado de vários projetos.",
+                              "enum": [
+                                "all",
+                                "any",
+                                "none"
+                              ]
+                            },
+                            "advanced_syntax": {
+                              "type": "string",
+                              "description": "Expressão que devolve os projetos."
+                            },
+                            "hierarchy_levels": {
+                              "type": "array",
+                              "description": "Níveis da hierarquia considerados.",
+                              "items": {
+                                "type": "integer",
+                                "description": "Nível da hierarquia."
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "variant"
+                      ]
+                    }
                   }
-                }
+                },
+                "required": [
+                  "type",
+                  "variant",
+                  "order"
+                ]
               },
               "example": {
                 "type": "action",
@@ -83735,9 +85324,9 @@
           "required": true,
           "description": "ID da automação.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
       ]
     },
@@ -83753,66 +85342,154 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "component": {
                       "type": "object",
+                      "description": "Componente do fluxo.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do componente.",
+                          "format": "uuid"
                         },
                         "type": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Tipo do componente.",
+                          "enum": [
+                            "trigger",
+                            "condition",
+                            "action"
+                          ]
                         },
                         "variant": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Variante do componente. A lista completa está no catálogo.",
+                          "enum": [
+                            "project_step_moved_trigger",
+                            "project_idle_in_step_trigger",
+                            "project_field_change_trigger",
+                            "project_tag_linked_trigger",
+                            "project_dynamic_form_edited_trigger",
+                            "project_date_reached_trigger",
+                            "project_execution_trigger",
+                            "project_content_added_trigger",
+                            "project_channel_state_trigger",
+                            "project_contains_tag_condition",
+                            "project_contains_funnel_status_condition",
+                            "project_in_step_condition",
+                            "project_filter_checker_condition",
+                            "project_channel_state_condition",
+                            "project_ai_decision_condition",
+                            "project_step_put_action",
+                            "project_change_status_action",
+                            "project_content_add_action",
+                            "send_an_email_action",
+                            "update_project_funnel_status_action",
+                            "project_funnel_link_toggle_action",
+                            "project_funnel_tag_add_action",
+                            "project_funnel_tag_remove_action",
+                            "project_add_loose_form_action",
+                            "project_group_link_toggle_action",
+                            "update_form_counter_action",
+                            "project_save_form_history_action",
+                            "unlink_project_from_step_action",
+                            "webhook_dispatch_action",
+                            "create_project_action",
+                            "assignee_users_action",
+                            "update_date_field_action",
+                            "update_dynamic_form_action",
+                            "create_customer_action",
+                            "create_contact_action",
+                            "create_project_hierarchy_action",
+                            "step_assistant_execute_manually_action",
+                            "update_manual_goal_progress_action",
+                            "project_execution_control_action",
+                            "project_channel_manage_action"
+                          ]
                         },
                         "parent_id": {
-                          "nullable": true
+                          "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                          "type": "string",
+                          "format": "uuid"
                         },
                         "conditional_case": {
-                          "nullable": true
+                          "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                          "type": "string",
+                          "enum": [
+                            "when_true",
+                            "when_false"
+                          ]
                         },
                         "order": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Posição do componente, a partir de 0."
                         },
                         "project_scope": {
                           "type": "object",
+                          "description": "Em quais projetos o componente age. Nulo em gatilhos.",
                           "properties": {
                             "scope": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Conjunto de projetos alcançado.",
+                              "enum": [
+                                "trigger",
+                                "descendants",
+                                "ancestors",
+                                "siblings",
+                                "siblings_including_trigger",
+                                "advanced_syntax",
+                                "filtered"
+                              ]
                             }
                           }
                         },
                         "project_scope_saved_filter_id": {
-                          "nullable": true
+                          "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                          "type": "string",
+                          "format": "uuid"
                         },
                         "config": {
                           "type": "object",
+                          "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
                           "properties": {
                             "message": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Texto da mensagem."
                             }
                           }
                         },
                         "relations": {
                           "type": "array",
-                          "items": {}
+                          "description": "Vínculos do componente com objetos da conta.",
+                          "items": {
+                            "type": "object",
+                            "description": "Vínculo com um objeto da conta."
+                          }
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "component"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -83847,18 +85524,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83877,15 +85563,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83903,32 +85597,45 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "component_key": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "ID do componente recusado."
                     },
                     "component_position": {
-                      "nullable": true
+                      "description": "Posição do componente na lista enviada. Nulo na edição de um componente.",
+                      "type": "integer"
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "message": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Componente inválido": {
@@ -83967,11 +85674,153 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Só é aceito igual ao tipo atual.",
+                    "enum": [
+                      "trigger",
+                      "condition",
+                      "action"
+                    ]
+                  },
+                  "variant": {
+                    "type": "string",
+                    "description": "Nova variante, do mesmo tipo do componente.",
+                    "enum": [
+                      "project_step_moved_trigger",
+                      "project_idle_in_step_trigger",
+                      "project_field_change_trigger",
+                      "project_tag_linked_trigger",
+                      "project_dynamic_form_edited_trigger",
+                      "project_date_reached_trigger",
+                      "project_execution_trigger",
+                      "project_content_added_trigger",
+                      "project_channel_state_trigger",
+                      "project_contains_tag_condition",
+                      "project_contains_funnel_status_condition",
+                      "project_in_step_condition",
+                      "project_filter_checker_condition",
+                      "project_channel_state_condition",
+                      "project_ai_decision_condition",
+                      "project_step_put_action",
+                      "project_change_status_action",
+                      "project_content_add_action",
+                      "send_an_email_action",
+                      "update_project_funnel_status_action",
+                      "project_funnel_link_toggle_action",
+                      "project_funnel_tag_add_action",
+                      "project_funnel_tag_remove_action",
+                      "project_add_loose_form_action",
+                      "project_group_link_toggle_action",
+                      "update_form_counter_action",
+                      "project_save_form_history_action",
+                      "unlink_project_from_step_action",
+                      "webhook_dispatch_action",
+                      "create_project_action",
+                      "assignee_users_action",
+                      "update_date_field_action",
+                      "update_dynamic_form_action",
+                      "create_customer_action",
+                      "create_contact_action",
+                      "create_project_hierarchy_action",
+                      "step_assistant_execute_manually_action",
+                      "update_manual_goal_progress_action",
+                      "project_execution_control_action",
+                      "project_channel_manage_action"
+                    ]
+                  },
+                  "order": {
+                    "type": "integer",
+                    "description": "Posição do componente, a partir de 0.",
+                    "minimum": 0
+                  },
+                  "parent_id": {
+                    "type": "string",
+                    "description": "ID da condição que contém a ação. Vai junto com `conditional_case`; `null` deixa no nível principal.",
+                    "format": "uuid"
+                  },
+                  "conditional_case": {
+                    "type": "string",
+                    "description": "Ramo da condição. Vai junto com `parent_id`.",
+                    "enum": [
+                      "when_true",
+                      "when_false"
+                    ]
+                  },
                   "config": {
                     "type": "object",
+                    "description": "Opções do componente. Substitui todas as gravadas; `null` é ignorado."
+                  },
+                  "relations": {
+                    "type": "array",
+                    "description": "Vínculos do componente. Substitui todos os gravados; `null` é ignorado.",
+                    "items": {
+                      "type": "object",
+                      "description": "Vínculo com um objeto da conta.",
+                      "properties": {
+                        "model_type": {
+                          "type": "string",
+                          "description": "Tipo do objeto vinculado, como `App\\Models\\FunnelStep`."
+                        },
+                        "model_id": {
+                          "description": "ID do objeto vinculado, da mesma empresa.",
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "discriminator": {
+                          "type": "string",
+                          "description": "Papel do vínculo, quando a variante distingue mais de um. Omitido vale `null`."
+                        }
+                      },
+                      "required": [
+                        "model_type",
+                        "model_id"
+                      ]
+                    }
+                  },
+                  "project_scope": {
+                    "type": "object",
+                    "description": "Em quais projetos o componente age. `null` é ignorado.",
                     "properties": {
-                      "message": {
-                        "type": "string"
+                      "scope": {
+                        "type": "string",
+                        "description": "Conjunto de projetos alcançado.",
+                        "enum": [
+                          "trigger",
+                          "descendants",
+                          "ancestors",
+                          "siblings",
+                          "siblings_including_trigger",
+                          "advanced_syntax",
+                          "filtered"
+                        ]
+                      },
+                      "quantifier": {
+                        "type": "string",
+                        "description": "Como uma condição combina o resultado de vários projetos.",
+                        "enum": [
+                          "all",
+                          "any",
+                          "none"
+                        ]
+                      },
+                      "advanced_syntax": {
+                        "type": "string",
+                        "description": "Expressão que devolve os projetos."
+                      },
+                      "hierarchy_levels": {
+                        "type": "array",
+                        "description": "Níveis da hierarquia considerados.",
+                        "items": {
+                          "type": "integer",
+                          "description": "Nível da hierarquia."
+                        }
                       }
                     }
                   }
