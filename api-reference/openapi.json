@@ -49901,7 +49901,7 @@
                     },
                     "objects_above_limit": {
                       "type": "array",
-                      "description": "Objetos que excederam o limite do plano ao ativar a automação. Na prática vem sempre vazio.",
+                      "description": "Traz `automation` quando a empresa passou do limite do plano e a automação ficou desligada. Vazio nos demais casos.",
                       "items": {
                         "type": "string",
                         "description": "Tipo de objeto acima do limite."
@@ -50164,11 +50164,11 @@
                   },
                   "active": {
                     "type": "boolean",
-                    "description": "Ignorado na criação: a automação é criada ativa."
+                    "description": "Situação inicial. Omitido ou true cria ativa; false cria desligada. Acima do limite do plano, ela nasce desligada."
                   },
                   "components": {
                     "type": "array",
-                    "description": "Lista completa de componentes: ao menos um gatilho e uma ação.",
+                    "description": "Componentes do fluxo: um gatilho e ao menos uma ação. A ação pode vir em `when_true` ou `when_false` de uma condição.",
                     "items": {
                       "description": "Componente do fluxo.",
                       "allOf": [
@@ -53501,6 +53501,14 @@
                           "format": "date-time"
                         }
                       }
+                    },
+                    "objects_above_limit": {
+                      "type": "array",
+                      "description": "Traz `automation` quando a empresa passou do limite do plano e a automação ficou desligada. Vazio nos demais casos.",
+                      "items": {
+                        "type": "string",
+                        "description": "Tipo de objeto acima do limite."
+                      }
                     }
                   }
                 },
@@ -53675,7 +53683,7 @@
                   },
                   "active": {
                     "type": "boolean",
-                    "description": "Liga (true) ou desliga (false) a automação."
+                    "description": "Liga (true) ou desliga (false) a automação. Acima do limite do plano, uma automação desligada continua desligada."
                   },
                   "components": {
                     "type": "array",
@@ -56788,24 +56796,35 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "object_type": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Objeto que atingiu o limite do plano."
                     },
                     "limit": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limite do plano para o objeto."
                     },
                     "usage": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Quantidade já usada."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -56968,12 +56987,2669 @@
                 "properties": {
                   "title": {
                     "type": "string",
-                    "description": "Novo nome da automação. Não pode conter HTML.",
+                    "description": "Novo nome da automação.",
                     "maxLength": 255
                   },
                   "active": {
                     "type": "boolean",
-                    "description": "Liga ou desliga a automação."
+                    "description": "Liga ou desliga a automação. Ligar exige um gatilho e ao menos uma ação."
+                  },
+                  "components": {
+                    "type": "array",
+                    "description": "Opcional. Se enviado, substitui a lista inteira: componentes que não vierem são removidos.",
+                    "items": {
+                      "description": "Componente do fluxo.",
+                      "allOf": [
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante project_step_moved_trigger não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etapa de destino (discriminator nulo, obrigatória) e, opcionalmente, etapa de origem (discriminator \"coming_step\"). Máximo 2.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_idle_in_step_trigger. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "value": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "description": "Quantidade de tempo parado na etapa para disparar (mínimo 1)."
+                                        },
+                                        "unit": {
+                                          "type": "string",
+                                          "enum": [
+                                            "minutes",
+                                            "hours",
+                                            "days",
+                                            "months"
+                                          ],
+                                          "description": "Unidade do tempo."
+                                        },
+                                        "repeat": {
+                                          "type": "boolean",
+                                          "description": "Se true, dispara a cada intervalo enquanto o projeto continuar parado; se false, uma única vez."
+                                        }
+                                      },
+                                      "required": [
+                                        "value",
+                                        "unit",
+                                        "repeat"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etapas observadas (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_field_change_trigger. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "field": {
+                                          "type": "string",
+                                          "enum": [
+                                            "name",
+                                            "impact",
+                                            "status",
+                                            "budget",
+                                            "customer_id",
+                                            "contact_id",
+                                            "description",
+                                            "assignee",
+                                            "funnel_forecast_date"
+                                          ],
+                                          "description": "Campo do projeto observado."
+                                        }
+                                      },
+                                      "required": [
+                                        "field"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Só com field funnel_forecast_date: até 1 funil. Nos demais campos deve ficar vazio.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\ProjectFunnel"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante project_tag_linked_trigger não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etiquetas observadas (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelTag"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_dynamic_form_edited_trigger. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "one_edge_is_enough": {
+                                          "type": "boolean",
+                                          "description": "Com campos vinculados em relations: se true, basta um deles mudar; se false, todos precisam mudar na mesma submissão."
+                                        }
+                                      },
+                                      "required": [
+                                        "one_edge_is_enough"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Formulários ou campos de formulário observados.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\Form",
+                                              "App\\Models\\FormEdge"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_date_reached_trigger. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "field_type": {
+                                          "type": "string",
+                                          "enum": [
+                                            "funnel_forecast_date",
+                                            "form_edge"
+                                          ],
+                                          "description": "Data observada: previsão do funil ou campo de formulário do tipo data."
+                                        },
+                                        "relative_time": {
+                                          "type": "string",
+                                          "description": "Deslocamento em relação à data, em expressão de tempo relativo (ex.: \"-1 day\"), ou \"custom\" para usar custom_relative_time. Nulo dispara na própria data."
+                                        },
+                                        "custom_relative_time": {
+                                          "type": "string",
+                                          "description": "Expressão de tempo relativo customizada, em inglês (ex.: \"next monday\"). Obrigatória quando relative_time é \"custom\"."
+                                        }
+                                      },
+                                      "required": [
+                                        "field_type"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Funil (field_type funnel_forecast_date) ou campo de data do formulário (field_type form_edge).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\ProjectFunnel",
+                                              "App\\Models\\FormEdge"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_execution_trigger. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "event_type": {
+                                          "type": "string",
+                                          "enum": [
+                                            "started",
+                                            "finished",
+                                            "both"
+                                          ],
+                                          "description": "Evento da execução de tempo que dispara a automação."
+                                        },
+                                        "any_step": {
+                                          "type": "boolean",
+                                          "description": "Se true, dispara em qualquer etapa; nesse caso relations deve ficar vazio."
+                                        }
+                                      },
+                                      "required": [
+                                        "event_type"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etapas observadas. Obrigatório, exceto com any_step true (então deve ficar vazio).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_content_added_trigger. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "channel_scope": {
+                                          "type": "string",
+                                          "enum": [
+                                            "main",
+                                            "internal",
+                                            "client",
+                                            null
+                                          ],
+                                          "description": "Onde o conteúdo chegou: main (conteúdo principal), internal (canal interno) ou client (canal com o cliente). Nulo = qualquer lugar."
+                                        },
+                                        "author": {
+                                          "type": "string",
+                                          "enum": [
+                                            "customer",
+                                            "team",
+                                            null
+                                          ],
+                                          "description": "Quem enviou: customer (cliente) ou team (equipe). Nulo = qualquer pessoa."
+                                        },
+                                        "integration_id": {
+                                          "type": "string",
+                                          "description": "ID (UUID) de uma integração da conta para restringir o disparo a ela.",
+                                          "format": "uuid"
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Sem vínculos.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_contains_tag_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação depois do ramo \"se falso\" quando a condição for falsa."
+                                        },
+                                        "only_one_checks": {
+                                          "type": "boolean",
+                                          "description": "Se true, basta um dos itens vinculados; se false, todos precisam estar presentes."
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etiquetas verificadas (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelTag"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_contains_funnel_status_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação depois do ramo \"se falso\" quando a condição for falsa."
+                                        },
+                                        "only_one_checks": {
+                                          "type": "boolean",
+                                          "description": "Se true, basta um dos itens vinculados; se false, todos precisam estar presentes."
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Status de funil verificados.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStatus"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_in_step_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação depois do ramo \"se falso\" quando a condição for falsa."
+                                        },
+                                        "only_one_checks": {
+                                          "type": "boolean",
+                                          "description": "Se true, basta um dos itens vinculados; se false, todos precisam estar presentes."
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etapas verificadas (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_filter_checker_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "filter": {
+                                          "type": "array",
+                                          "description": "Regras do filtro de projetos (ao menos uma).",
+                                          "items": {
+                                            "description": "Regra do filtro.",
+                                            "type": "object",
+                                            "properties": {
+                                              "field": {
+                                                "type": "string",
+                                                "description": "Campo do projeto avaliado."
+                                              },
+                                              "operator": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "equals",
+                                                  "not_equals",
+                                                  "contains",
+                                                  "not_contains",
+                                                  "greater_than",
+                                                  "greater_than_or_equals",
+                                                  "less_than",
+                                                  "less_than_or_equals",
+                                                  "is_null",
+                                                  "is_not_null"
+                                                ],
+                                                "description": "Operador de comparação."
+                                              },
+                                              "value": {
+                                                "description": "Valor comparado.",
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "number"
+                                                  },
+                                                  {
+                                                    "type": "boolean"
+                                                  },
+                                                  {
+                                                    "type": "array",
+                                                    "items": {}
+                                                  }
+                                                ]
+                                              },
+                                              "logical_operator": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "and",
+                                                  "or",
+                                                  null
+                                                ],
+                                                "description": "Como a regra se combina com a anterior. Padrão: and."
+                                              },
+                                              "arguments": {
+                                                "type": "array",
+                                                "description": "Argumentos extras da regra (ex.: campo de formulário ou funil de referência).",
+                                                "items": {
+                                                  "description": "Argumento da regra.",
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "argument_key": {
+                                                      "type": "string",
+                                                      "description": "Nome do argumento."
+                                                    },
+                                                    "argument_value_type": {
+                                                      "type": "string",
+                                                      "description": "Tipo do objeto referenciado."
+                                                    },
+                                                    "argument_value_id": {
+                                                      "description": "ID do objeto referenciado.",
+                                                      "anyOf": [
+                                                        {
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "type": "integer"
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "argument_key",
+                                                    "argument_value_type",
+                                                    "argument_value_id"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "field",
+                                              "operator"
+                                            ]
+                                          }
+                                        },
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação depois do ramo \"se falso\" quando a condição for falsa."
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Gerado a partir de config.filter; não é preciso enviar.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\SavedFilters\\SavedFilter"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_ai_decision_condition. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "context": {
+                                          "type": "string",
+                                          "description": "Texto que a IA lê para decidir. Aceita variáveis de template ({{ ... }})."
+                                        },
+                                        "question": {
+                                          "type": "string",
+                                          "description": "Pergunta de sim ou não sobre o contexto. É enviada como está, sem variáveis de template."
+                                        },
+                                        "criteria_true": {
+                                          "type": "string",
+                                          "description": "Explica à IA quando a resposta é sim.",
+                                          "nullable": true
+                                        },
+                                        "criteria_false": {
+                                          "type": "string",
+                                          "description": "Explica à IA quando a resposta é não.",
+                                          "nullable": true
+                                        },
+                                        "min_probability": {
+                                          "type": "number",
+                                          "description": "Probabilidade mínima de sim, de 0 a 1, para a condição ser verdadeira. Padrão: 0.8. Número enviado como texto é recusado.",
+                                          "minimum": 0,
+                                          "maximum": 1
+                                        },
+                                        "block_flow": {
+                                          "type": "boolean",
+                                          "description": "Se true, encerra a automação quando a condição for falsa ou terminar em erro."
+                                        }
+                                      },
+                                      "required": [
+                                        "context",
+                                        "question"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Esta variante não aceita vínculos.",
+                                      "maxItems": 0,
+                                      "items": {
+                                        "type": "object",
+                                        "description": "Não se aplica."
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_step_put_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "unlink_others": {
+                                          "type": "boolean",
+                                          "description": "Tira o projeto das outras etapas do mesmo funil."
+                                        },
+                                        "force_funnel_link": {
+                                          "type": "boolean",
+                                          "description": "Vincula o projeto ao funil antes de colocá-lo na etapa, se ainda não estiver vinculado."
+                                        }
+                                      },
+                                      "required": [
+                                        "unlink_others",
+                                        "force_funnel_link"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etapa de destino (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_change_status_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "status": {
+                                          "type": "integer",
+                                          "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4
+                                          ],
+                                          "description": "Novo status do projeto: 1 em execução, 2 concluído, 3 arquivado, 4 parado."
+                                        }
+                                      },
+                                      "required": [
+                                        "status"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Sem vínculos.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_content_add_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "message": {
+                                          "type": "string",
+                                          "description": "Texto publicado; aceita variáveis. Obrigatório quando não há vínculo de arquivo (StepAttachment, FunnelAttachment ou FormEdge de anexo) em relations."
+                                        },
+                                        "destination_mode": {
+                                          "type": "string",
+                                          "enum": [
+                                            "main",
+                                            "internal",
+                                            "external",
+                                            null
+                                          ],
+                                          "description": "Destino: main (conteúdo principal do projeto), internal (canal interno nomeado) ou external (canal com o cliente por uma integração)."
+                                        },
+                                        "channel_name": {
+                                          "type": "string",
+                                          "description": "Nome do canal interno de destino."
+                                        },
+                                        "integration_id": {
+                                          "type": "string",
+                                          "description": "ID (UUID) da integração. Obrigatório quando destination_mode é external.",
+                                          "format": "uuid"
+                                        },
+                                        "counterpart_expression": {
+                                          "type": "string",
+                                          "description": "Expressão que calcula o destinatário no canal externo. Vazia usa o único destinatário que o projeto já tem naquela integração."
+                                        },
+                                        "force_reopen": {
+                                          "type": "boolean",
+                                          "description": "Reabre a conversa se ela estiver resolvida."
+                                        },
+                                        "close_reason": {
+                                          "type": "string",
+                                          "description": "Motivo registrado ao encerrar a conversa."
+                                        },
+                                        "form_location": {
+                                          "type": "string",
+                                          "enum": [
+                                            "project",
+                                            "project_funnel",
+                                            "project_step_form",
+                                            "project_loose_form"
+                                          ],
+                                          "description": "Onde ler o campo de anexo do formulário. Obrigatório quando relations inclui FormEdge; com project_funnel ou project_step_form, inclua também o vínculo form_location_model."
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Opcional. Arquivos a enviar: StepAttachment ou FunnelAttachment (arquivo vinculado, não link/url) ou FormEdge do tipo attachment. Com FormEdge, use form_location; em project_funnel ou project_step_form, acrescente form_location_model (ProjectFunnel, FunnelStep ou Form). Vínculos de arquivo ficam sem discriminator; o lugar do formulário usa discriminator form_location_model.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\StepAttachment",
+                                              "App\\Models\\FunnelAttachment",
+                                              "App\\Models\\FormEdge",
+                                              "App\\Models\\ProjectFunnel",
+                                              "App\\Models\\FunnelStep",
+                                              "App\\Models\\Form"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          },
+                                          "discriminator": {
+                                            "type": "string",
+                                            "description": "Papel do vínculo. Use form_location_model para o lugar do formulário; omita nos arquivos."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante send_an_email_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "emails": {
+                                          "description": "Destinatários: lista de e-mails ou texto (aceita variáveis).",
+                                          "anyOf": [
+                                            {
+                                              "type": "array",
+                                              "items": {}
+                                            },
+                                            {
+                                              "type": "string"
+                                            }
+                                          ]
+                                        },
+                                        "subject": {
+                                          "type": "string",
+                                          "description": "Assunto; aceita variáveis."
+                                        },
+                                        "message": {
+                                          "type": "string",
+                                          "description": "Corpo do e-mail; aceita variáveis."
+                                        }
+                                      },
+                                      "required": [
+                                        "emails",
+                                        "subject",
+                                        "message"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Sem vínculos.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante update_project_funnel_status_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "overwrite_current": {
+                                          "type": "boolean",
+                                          "description": "Permite trocar um status que já está definido."
+                                        },
+                                        "unlink": {
+                                          "type": "boolean",
+                                          "description": "Em vez de definir um status, remove o status atual."
+                                        },
+                                        "affect": {
+                                          "type": "string",
+                                          "enum": [
+                                            "trigger_funnel",
+                                            "all",
+                                            null
+                                          ],
+                                          "description": "Ao remover: trigger_funnel (funil da etapa que disparou) ou all (todos os funis). Nulo usa os funis de relations."
+                                        }
+                                      },
+                                      "required": [
+                                        "overwrite_current",
+                                        "unlink"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Status a aplicar (unlink false, obrigatório) ou funis dos quais remover o status (unlink true sem affect). Com affect, deve ficar vazio.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStatus",
+                                              "App\\Models\\ProjectFunnel"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante project_funnel_link_toggle_action não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Funis cujo vínculo é alternado (ao menos um).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\ProjectFunnel"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante project_funnel_tag_add_action não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etiquetas aplicadas (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelTag"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante project_funnel_tag_remove_action não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etiquetas removidas (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelTag"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_add_loose_form_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "ignore_if_has_forms": {
+                                          "type": "boolean",
+                                          "description": "Não anexa o formulário se o projeto já o tiver."
+                                        }
+                                      },
+                                      "required": [
+                                        "ignore_if_has_forms"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Formulário anexado (ao menos um).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\Form"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante project_group_link_toggle_action não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Grupos cujo vínculo é alternado (ao menos um).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\ProjectGroup"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante update_form_counter_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "value": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "description": "Quanto somar ou subtrair (mínimo 1)."
+                                        },
+                                        "action": {
+                                          "type": "string",
+                                          "enum": [
+                                            "add",
+                                            "sub"
+                                          ],
+                                          "description": "add incrementa, sub decrementa."
+                                        }
+                                      },
+                                      "required": [
+                                        "value",
+                                        "action"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Campo contador alterado (ao menos um).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FormEdge"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_save_form_history_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "clean_edges": {
+                                          "type": "boolean",
+                                          "description": "Limpa as respostas depois de salvar a versão."
+                                        }
+                                      },
+                                      "required": [
+                                        "clean_edges"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Formulário cuja versão é salva (ao menos um).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\Form"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante unlink_project_from_step_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "unlink_from_project_funnel": {
+                                          "type": "boolean",
+                                          "description": "Remove também o vínculo com o funil quando essa era a única etapa."
+                                        }
+                                      },
+                                      "required": [
+                                        "unlink_from_project_funnel"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Etapas das quais o projeto é removido (ao menos uma).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante webhook_dispatch_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "description": "URL que recebe a requisição.",
+                                          "format": "uri"
+                                        },
+                                        "custom_body": {
+                                          "description": "Conteúdo extra enviado junto; aceita variáveis.",
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "object"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "url"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Sem vínculos.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante create_project_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "description": "Nome do projeto criado a partir de um modelo. Obrigatório quando project não é enviado."
+                                        },
+                                        "project": {
+                                          "type": "object",
+                                          "description": "Dados do projeto criado do zero. Obrigatório quando name não é enviado.",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string",
+                                              "description": "Nome do projeto."
+                                            },
+                                            "impact": {
+                                              "description": "Impacto do projeto.",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer"
+                                                },
+                                                {
+                                                  "type": "string"
+                                                }
+                                              ]
+                                            },
+                                            "description": {
+                                              "type": "string",
+                                              "description": "Descrição do projeto."
+                                            }
+                                          }
+                                        },
+                                        "form_answers": {
+                                          "description": "Respostas de formulário do projeto criado.",
+                                          "anyOf": [
+                                            {
+                                              "type": "array",
+                                              "items": {}
+                                            },
+                                            {
+                                              "type": "object"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Opcionais: projeto modelo e etapa de destino do projeto criado.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\Project",
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante assignee_users_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "action_type": {
+                                          "type": "string",
+                                          "enum": [
+                                            "add",
+                                            "remove",
+                                            "replace"
+                                          ],
+                                          "description": "add adiciona, remove remove, replace substitui os responsáveis."
+                                        },
+                                        "remove_all_users": {
+                                          "type": "boolean",
+                                          "description": "Com remove, limpa todos os responsáveis."
+                                        },
+                                        "use_random_user": {
+                                          "type": "boolean",
+                                          "description": "Sorteia parte da lista de usuários em vez de usar todos."
+                                        },
+                                        "random_user_count": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "description": "Quantos usuários sortear (mínimo 1)."
+                                        },
+                                        "use_advanced_syntax": {
+                                          "type": "boolean",
+                                          "description": "Monta a lista de usuários por expressão em vez de relations."
+                                        },
+                                        "advanced_syntax_message": {
+                                          "type": "string",
+                                          "description": "Expressão que devolve os usuários. Obrigatória quando use_advanced_syntax é true."
+                                        }
+                                      },
+                                      "required": [
+                                        "action_type",
+                                        "use_random_user",
+                                        "random_user_count",
+                                        "use_advanced_syntax"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Usuários da ação. Obrigatório sem use_advanced_syntax; com use_random_user, ao menos random_user_count usuários.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\User"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante update_date_field_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "target_field": {
+                                          "type": "string",
+                                          "enum": [
+                                            "funnel_forecast",
+                                            "form_edge"
+                                          ],
+                                          "description": "Data alterada: previsão do funil ou campo de formulário."
+                                        },
+                                        "action_type": {
+                                          "type": "string",
+                                          "enum": [
+                                            "manual",
+                                            "relative_date",
+                                            "advanced_syntax"
+                                          ],
+                                          "description": "Como a data é calculada."
+                                        },
+                                        "manual_date": {
+                                          "type": "string",
+                                          "description": "Data fixa. Obrigatória com action_type manual.",
+                                          "format": "date"
+                                        },
+                                        "advanced_syntax": {
+                                          "type": "string",
+                                          "description": "Expressão que devolve a data. Obrigatória com action_type advanced_syntax."
+                                        },
+                                        "overwrite_existing": {
+                                          "type": "boolean",
+                                          "description": "Sobrescreve a data se já estiver preenchida."
+                                        },
+                                        "relative_date_type": {
+                                          "type": "string",
+                                          "enum": [
+                                            "project_creation",
+                                            "funnel_forecast",
+                                            "trigger"
+                                          ],
+                                          "description": "Data de referência. Obrigatória com action_type relative_date."
+                                        },
+                                        "relative_date_operation": {
+                                          "type": "string",
+                                          "enum": [
+                                            "none",
+                                            "add_day",
+                                            "sub_day",
+                                            "add_week",
+                                            "sub_week",
+                                            "add_month",
+                                            "sub_month",
+                                            "add_year",
+                                            "sub_year",
+                                            "add_days",
+                                            "sub_days",
+                                            "start_of_month",
+                                            "end_of_month",
+                                            "start_of_year",
+                                            "end_of_year"
+                                          ],
+                                          "description": "Operação aplicada à data de referência. Obrigatória com action_type relative_date."
+                                        },
+                                        "trigger_date_fallback": {
+                                          "type": "boolean",
+                                          "description": "Usa a data do disparo quando a previsão de referência estiver vazia. Obrigatório com relative_date_type funnel_forecast."
+                                        },
+                                        "offset": {
+                                          "type": "integer",
+                                          "minimum": 1,
+                                          "description": "Quantidade de dias. Obrigatória com add_days e sub_days."
+                                        },
+                                        "form_location": {
+                                          "type": "string",
+                                          "enum": [
+                                            "project",
+                                            "project_funnel",
+                                            "project_step_form",
+                                            "project_loose_form"
+                                          ],
+                                          "description": "Onde está o formulário do campo alterado. Obrigatório com target_field form_edge."
+                                        }
+                                      },
+                                      "required": [
+                                        "target_field",
+                                        "action_type"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Ao menos um. discriminator indica o papel: target_field (data alterada), relative_date_target (data de referência) ou form_location_model (funil ou etapa onde está o formulário).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\ProjectFunnel",
+                                              "App\\Models\\FunnelStep",
+                                              "App\\Models\\FormEdge",
+                                              "App\\Models\\Form"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante create_customer_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "customer": {
+                                          "type": "object",
+                                          "description": "Dados do cliente; os textos aceitam variáveis.",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string",
+                                              "description": "Nome."
+                                            },
+                                            "company_name": {
+                                              "type": "string",
+                                              "description": "Razão social."
+                                            },
+                                            "email": {
+                                              "type": "string",
+                                              "description": "E-mail."
+                                            },
+                                            "customer_type": {
+                                              "description": "1 matriz, 2 filial.",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer"
+                                                },
+                                                {
+                                                  "type": "string"
+                                                }
+                                              ]
+                                            },
+                                            "document_type": {
+                                              "description": "1 pessoa física, 2 pessoa jurídica.",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer"
+                                                },
+                                                {
+                                                  "type": "string"
+                                                }
+                                              ]
+                                            },
+                                            "contacts": {
+                                              "type": "string",
+                                              "description": "Contatos vinculados (expressão)."
+                                            },
+                                            "document": {
+                                              "type": "string",
+                                              "description": "Documento."
+                                            },
+                                            "phone": {
+                                              "type": "string",
+                                              "description": "Telefone."
+                                            },
+                                            "address": {
+                                              "type": "string",
+                                              "description": "Endereço."
+                                            },
+                                            "main_activity": {
+                                              "type": "string",
+                                              "description": "Atividade principal."
+                                            },
+                                            "description": {
+                                              "type": "string",
+                                              "description": "Descrição."
+                                            },
+                                            "parent_id": {
+                                              "type": "string",
+                                              "description": "Cliente matriz (ID ou expressão)."
+                                            }
+                                          },
+                                          "required": [
+                                            "name",
+                                            "customer_type",
+                                            "document_type"
+                                          ]
+                                        },
+                                        "form_answers": {
+                                          "type": "array",
+                                          "description": "Respostas do formulário de cliente.",
+                                          "items": {
+                                            "description": "Resposta de um campo.",
+                                            "type": "object",
+                                            "properties": {
+                                              "id": {
+                                                "type": "integer",
+                                                "description": "ID do campo de formulário."
+                                              },
+                                              "answer": {
+                                                "description": "Resposta do campo.",
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "number"
+                                                  },
+                                                  {
+                                                    "type": "array",
+                                                    "items": {}
+                                                  },
+                                                  {
+                                                    "type": "object"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "id",
+                                              "answer"
+                                            ]
+                                          }
+                                        },
+                                        "project_auto_link_fields": {
+                                          "description": "Expressão que decide quais projetos recebem o cliente.",
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "array",
+                                              "items": {}
+                                            },
+                                            {
+                                              "type": "object"
+                                            }
+                                          ]
+                                        },
+                                        "avoid_duplicates": {
+                                          "type": "boolean",
+                                          "description": "Evita criar um cliente que já existe."
+                                        },
+                                        "duplicate_fields": {
+                                          "type": "array",
+                                          "description": "Campos comparados para detectar duplicidade. Obrigatório com avoid_duplicates true.",
+                                          "items": {
+                                            "type": "string",
+                                            "description": "Campo comparado."
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "customer"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Sem vínculos.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante create_contact_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "contact": {
+                                          "type": "object",
+                                          "description": "Dados do contato; os textos aceitam variáveis.",
+                                          "properties": {
+                                            "name": {
+                                              "type": "string",
+                                              "description": "Nome."
+                                            },
+                                            "email": {
+                                              "type": "string",
+                                              "description": "E-mail."
+                                            },
+                                            "phone": {
+                                              "type": "string",
+                                              "description": "Telefone."
+                                            },
+                                            "description": {
+                                              "type": "string",
+                                              "description": "Descrição."
+                                            },
+                                            "role": {
+                                              "type": "string",
+                                              "description": "Cargo."
+                                            },
+                                            "customers": {
+                                              "type": "string",
+                                              "description": "Clientes vinculados (expressão)."
+                                            },
+                                            "form_answers": {
+                                              "type": "array",
+                                              "description": "Respostas do formulário de contato.",
+                                              "items": {
+                                                "description": "Resposta de um campo.",
+                                                "type": "object",
+                                                "properties": {
+                                                  "id": {
+                                                    "type": "integer",
+                                                    "description": "ID do campo de formulário."
+                                                  },
+                                                  "answer": {
+                                                    "description": "Resposta do campo.",
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "number"
+                                                      },
+                                                      {
+                                                        "type": "array",
+                                                        "items": {}
+                                                      },
+                                                      {
+                                                        "type": "object"
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "id",
+                                                  "answer"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "required": [
+                                            "name"
+                                          ]
+                                        },
+                                        "form_answers": {
+                                          "type": "array",
+                                          "description": "Respostas do formulário de contato.",
+                                          "items": {
+                                            "description": "Resposta de um campo.",
+                                            "type": "object",
+                                            "properties": {
+                                              "id": {
+                                                "type": "integer",
+                                                "description": "ID do campo de formulário."
+                                              },
+                                              "answer": {
+                                                "description": "Resposta do campo.",
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "number"
+                                                  },
+                                                  {
+                                                    "type": "array",
+                                                    "items": {}
+                                                  },
+                                                  {
+                                                    "type": "object"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "id",
+                                              "answer"
+                                            ]
+                                          }
+                                        },
+                                        "project_auto_link_fields": {
+                                          "description": "Expressão que decide quais projetos recebem o contato.",
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "array",
+                                              "items": {}
+                                            },
+                                            {
+                                              "type": "object"
+                                            }
+                                          ]
+                                        },
+                                        "avoid_duplicates": {
+                                          "type": "boolean",
+                                          "description": "Evita criar um contato que já existe."
+                                        },
+                                        "duplicate_fields": {
+                                          "type": "array",
+                                          "description": "Campos comparados para detectar duplicidade. Obrigatório com avoid_duplicates true.",
+                                          "items": {
+                                            "type": "string",
+                                            "description": "Campo comparado."
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "contact"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Sem vínculos.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante create_project_hierarchy_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "hierarchy_action": {
+                                          "type": "string",
+                                          "enum": [
+                                            "create",
+                                            "attach"
+                                          ],
+                                          "description": "create cria projetos filhos novos; attach vincula projetos existentes."
+                                        },
+                                        "structure": {
+                                          "type": "string",
+                                          "description": "Desenho da árvore, uma linha por projeto; aceita variáveis."
+                                        }
+                                      },
+                                      "required": [
+                                        "hierarchy_action",
+                                        "structure"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Opcionais: projeto modelo dos filhos e etapa de destino.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\Project",
+                                              "App\\Models\\FunnelStep"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "A variante step_assistant_execute_manually_action não tem opções.",
+                                      "properties": {}
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Exatamente um assistente de etapa com execução manual habilitada (discriminator nulo).",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\StepAssistant"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante update_manual_goal_progress_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "value": {
+                                          "description": "Número maior que zero ou expressão que devolva um número.",
+                                          "anyOf": [
+                                            {
+                                              "type": "integer"
+                                            },
+                                            {
+                                              "type": "string"
+                                            }
+                                          ]
+                                        },
+                                        "action": {
+                                          "type": "string",
+                                          "enum": [
+                                            "add",
+                                            "sub",
+                                            "set"
+                                          ],
+                                          "description": "add soma, sub subtrai, set define o progresso."
+                                        }
+                                      },
+                                      "required": [
+                                        "value",
+                                        "action"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Exatamente uma meta do tipo manual.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\Goal"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {},
+                                  "required": [
+                                    "variant"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "config": {
+                                      "type": "object",
+                                      "description": "Opções da variante project_execution_control_action. Chaves fora desta lista são recusadas.",
+                                      "properties": {
+                                        "action_type": {
+                                          "type": "string",
+                                          "enum": [
+                                            "play",
+                                            "pause"
+                                          ],
+                                          "description": "play inicia, pause pausa a execução de tempo."
+                                        },
+                                        "target_user_source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "trigger_causer",
+                                            "relations",
+                                            "advanced_syntax"
+                                          ],
+                                          "description": "De onde vêm os usuários afetados: trigger_causer (quem disparou), relations (usuários vinculados) ou advanced_syntax (expressão)."
+                                        },
+                                        "advanced_syntax_message": {
+                                          "type": "string",
+                                          "description": "Expressão que devolve os usuários. Obrigatória com target_user_source advanced_syntax."
+                                        }
+                                      },
+                                      "required": [
+                                        "action_type",
+                                        "target_user_source"
+                                      ]
+                                    },
+                                    "relations": {
+                                      "type": "array",
+                                      "description": "Usuários afetados (obrigatório com target_user_source relations) e, ao iniciar, a etapa da execução.",
+                                      "items": {
+                                        "description": "Vínculo com um objeto da conta.",
+                                        "type": "object",
+                                        "properties": {
+                                          "model_type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "App\\Models\\FunnelStep",
+                                              "App\\Models\\User"
+                                            ],
+                                            "description": "Tipo do objeto vinculado."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "allOf": [
+                                {}
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   }
                 }
               },
@@ -85778,24 +88454,35 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "object_type": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Objeto que atingiu o limite do plano."
                     },
                     "limit": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limite do plano para o objeto."
                     },
                     "usage": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Quantidade já usada."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -85889,15 +88576,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -87922,7 +90617,7 @@
         "tags": [
           "automations"
         ],
-        "description": "Exclui um componente. Excluir uma condição exclui também as ações dela. O gatilho não pode ser excluído, e a automação precisa continuar com ao menos uma ação ou condição. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
+        "description": "Exclui um componente. Excluir uma condição exclui também as ações dela. O gatilho e a última ação não podem ser excluídos: crie a ação nova antes. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
       }
     },
     "/api/management/ai/decisions": {
