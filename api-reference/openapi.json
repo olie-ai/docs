@@ -15109,18 +15109,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -15214,9 +15223,13 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     }
-                  }
+                  },
+                  "required": [
+                    "response"
+                  ]
                 },
                 "example": {
                   "response": true
@@ -15232,18 +15245,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -15262,26 +15284,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "project_funnel_ids": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -15310,11 +15343,17 @@
                 "properties": {
                   "project_funnel_ids": {
                     "type": "array",
+                    "description": "IDs dos funis na ordem desejada, sem repetir. A lista pode ser parcial.",
                     "items": {
-                      "nullable": true
-                    }
+                      "type": "integer",
+                      "description": "ID do funil."
+                    },
+                    "minItems": 1
                   }
-                }
+                },
+                "required": [
+                  "project_funnel_ids"
+                ]
               },
               "example": {
                 "project_funnel_ids": [
@@ -17282,7 +17321,8 @@
                           "description": "Etapas do funil.",
                           "items": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "description": "Etapa do funil."
                           }
                         },
                         "tags": {
@@ -17290,7 +17330,8 @@
                           "description": "Etiquetas do funil.",
                           "items": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "description": "Etiqueta do funil."
                           }
                         },
                         "funnel_status": {
@@ -17298,7 +17339,8 @@
                           "description": "Status do funil.",
                           "items": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "description": "Status do funil."
                           }
                         },
                         "attachments": {
@@ -17306,15 +17348,41 @@
                           "description": "Anexos do funil.",
                           "items": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "description": "Anexo do funil."
                           }
                         },
                         "template_projects": {
                           "type": "array",
-                          "description": "Projetos-modelo vinculados ao funil.",
+                          "description": "Modelos de projeto ligados ao funil.",
                           "items": {
                             "type": "object",
-                            "properties": {}
+                            "description": "Modelo de projeto ligado ao funil.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "ID (UUID) do modelo de projeto.",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Nome do modelo de projeto."
+                              },
+                              "code": {
+                                "type": "string",
+                                "description": "Código do modelo de projeto."
+                              },
+                              "status": {
+                                "type": "integer",
+                                "description": "Situação do projeto: 1 em andamento, 2 concluído, 3 arquivado, 4 parado.",
+                                "enum": [
+                                  1,
+                                  2,
+                                  3,
+                                  4
+                                ]
+                              }
+                            }
                           }
                         },
                         "business_area": {
@@ -17330,7 +17398,8 @@
                           "description": "Usuários com acesso ao funil e o alcance de cada um.",
                           "items": {
                             "type": "object",
-                            "properties": {}
+                            "properties": {},
+                            "description": "Usuário com acesso ao funil."
                           }
                         },
                         "created_at": {
@@ -17355,7 +17424,8 @@
                       "description": "Configuração de quadro do usuário autenticado. Ausente quando o autenticado não é um usuário.",
                       "items": {
                         "type": "object",
-                        "properties": {}
+                        "properties": {},
+                        "description": "Configuração de quadro."
                       }
                     }
                   },
@@ -17693,7 +17763,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Nome do funil."
+                    "description": "Nome do funil.",
+                    "maxLength": 255
                   },
                   "prefix": {
                     "type": "string",
@@ -18162,14 +18233,14 @@
                   "properties": {
                     "response": {
                       "type": "boolean",
-                      "description": "Sempre true quando a operação é concluída."
+                      "description": "Indica se a requisição deu certo."
                     },
                     "template_projects": {
                       "type": "array",
                       "description": "Modelos de projeto ligados ao funil.",
                       "items": {
-                        "description": "Modelo de projeto ligado ao funil.",
                         "type": "object",
+                        "description": "Modelo de projeto ligado ao funil.",
                         "properties": {
                           "id": {
                             "type": "string",
@@ -18183,6 +18254,16 @@
                           "code": {
                             "type": "string",
                             "description": "Código do modelo de projeto."
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "Situação do projeto: 1 em andamento, 2 concluído, 3 arquivado, 4 parado.",
+                            "enum": [
+                              1,
+                              2,
+                              3,
+                              4
+                            ]
                           }
                         }
                       }
@@ -18305,14 +18386,14 @@
                   "properties": {
                     "response": {
                       "type": "boolean",
-                      "description": "Sempre true quando a operação é concluída."
+                      "description": "Indica se a requisição deu certo."
                     },
                     "template_projects": {
                       "type": "array",
-                      "description": "Modelos de projeto ligados ao funil depois da substituição.",
+                      "description": "Modelos de projeto ligados ao funil.",
                       "items": {
-                        "description": "Modelo de projeto ligado ao funil.",
                         "type": "object",
+                        "description": "Modelo de projeto ligado ao funil.",
                         "properties": {
                           "id": {
                             "type": "string",
@@ -18326,6 +18407,16 @@
                           "code": {
                             "type": "string",
                             "description": "Código do modelo de projeto."
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "Situação do projeto: 1 em andamento, 2 concluído, 3 arquivado, 4 parado.",
+                            "enum": [
+                              1,
+                              2,
+                              3,
+                              4
+                            ]
                           }
                         }
                       }
@@ -19428,7 +19519,6 @@
           }
         },
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -19441,12 +19531,11 @@
                   },
                   "color": {
                     "type": "string",
-                    "description": "Cor em hexadecimal, nos formatos `#RGB`, `#RGBA`, `#RRGGBB` ou `#RRGGBBAA`. Obrigatória."
+                    "description": "Cor em hexadecimal, como `#F5A623`. Opcional."
                   }
                 },
                 "required": [
-                  "name",
-                  "color"
+                  "name"
                 ]
               },
               "example": {
@@ -19454,7 +19543,8 @@
                 "color": "#F5A623"
               }
             }
-          }
+          },
+          "required": true
         }
       },
       "parameters": [
@@ -20497,9 +20587,9 @@
             "in": "query",
             "description": "Quando `true`, exclui a etiqueta em definitivo, em vez de arquivar. Omitido, arquiva.",
             "schema": {
-              "type": "string"
+              "type": "boolean"
             },
-            "example": ""
+            "example": false
           }
         ]
       },
@@ -20668,37 +20758,50 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "funnel_step_blocking": {
                       "type": "object",
+                      "description": "Bloqueio de etapa.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do bloqueio."
                         },
                         "automation_bypass": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se uma automação pode aplicar a marca mesmo com o projeto na etapa bloqueada."
                         },
                         "funnel_step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa."
                         },
                         "funnel_status_id": {
-                          "nullable": true
+                          "description": "ID do status do funil. Nulo quando o bloqueio é de etiqueta.",
+                          "type": "integer"
                         },
                         "funnel_tag_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etiqueta. Nulo quando o bloqueio é de status."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "funnel_step_blocking"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -21439,7 +21542,6 @@
           }
         },
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -21452,7 +21554,7 @@
                   },
                   "color": {
                     "type": "string",
-                    "description": "Cor em hexadecimal, nos formatos `#RGB`, `#RGBA`, `#RRGGBB` ou `#RRGGBBAA`. Obrigatória."
+                    "description": "Cor em hexadecimal, como `#F5A623`. Opcional."
                   },
                   "is_conclusive": {
                     "type": "boolean",
@@ -21460,8 +21562,7 @@
                   }
                 },
                 "required": [
-                  "name",
-                  "color"
+                  "name"
                 ]
               },
               "example": {
@@ -21470,7 +21571,8 @@
                 "is_conclusive": false
               }
             }
-          }
+          },
+          "required": true
         }
       },
       "parameters": [
@@ -22546,9 +22648,9 @@
             "in": "query",
             "description": "Quando `true`, exclui o status em definitivo, em vez de arquivar. Omitido, arquiva.",
             "schema": {
-              "type": "string"
+              "type": "boolean"
             },
-            "example": ""
+            "example": false
           }
         ]
       },
@@ -22717,37 +22819,50 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "funnel_step_blocking": {
                       "type": "object",
+                      "description": "Bloqueio de etapa.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do bloqueio."
                         },
                         "automation_bypass": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se uma automação pode aplicar a marca mesmo com o projeto na etapa bloqueada."
                         },
                         "funnel_step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa."
                         },
                         "funnel_status_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do status do funil. Nulo quando o bloqueio é de etiqueta."
                         },
                         "funnel_tag_id": {
-                          "nullable": true
+                          "description": "ID da etiqueta. Nulo quando o bloqueio é de status.",
+                          "type": "integer"
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "funnel_step_blocking"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -23547,7 +23662,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Nome da etapa. Obrigatório. Único no funil, sem diferenciar maiúsculas. Não pode conter HTML."
+                    "description": "Nome da etapa. Obrigatório. Único no funil, sem diferenciar maiúsculas. Não pode conter HTML.",
+                    "maxLength": 255
                   },
                   "order": {
                     "type": "integer",
@@ -23597,7 +23713,9 @@
                       "arguments": {
                         "type": "array",
                         "description": "Argumentos do campo, quando ele pede. Presente quando `sort_config.field` é enviado. Cada item é um ID ou um objeto com `argument_value_id` escalar.",
-                        "items": {}
+                        "items": {
+                          "description": "Argumento do campo."
+                        }
                       }
                     }
                   },
@@ -24633,7 +24751,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Nome da etapa. Quando enviado, não pode ser vazio, precisa ser único no funil e não pode conter HTML."
+                    "description": "Nome da etapa. Quando enviado, não pode ser vazio, precisa ser único no funil e não pode conter HTML.",
+                    "maxLength": 255
                   },
                   "help_text": {
                     "type": "string",
@@ -24678,7 +24797,9 @@
                       "arguments": {
                         "type": "array",
                         "description": "Argumentos do campo, quando ele pede. Presente quando `sort_config.field` é enviado. Cada item é um ID ou um objeto com `argument_value_id` escalar.",
-                        "items": {}
+                        "items": {
+                          "description": "Argumento do campo."
+                        }
                       }
                     }
                   },
@@ -25161,29 +25282,101 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Nome do assistente."
                   },
                   "active": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Se o assistente está ligado. Omitido vale `true`."
                   },
                   "ai_agent_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "ID (UUID) do agente de IA da empresa. Um agente excluído é recusado.",
+                    "format": "uuid"
                   },
                   "prompt": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Instrução dada ao agente."
                   },
                   "execute_on": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Quando executa: `moved` ao entrar na etapa, `unlinked` ao sair do funil, `manual` só sob comando.",
+                    "enum": [
+                      "moved",
+                      "unlinked",
+                      "manual"
+                    ]
                   },
                   "manual_execution_enabled": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Se também pode ser executado manualmente. Omitido vale `false`."
                   },
-                  "failure_funnel_step_id": {},
+                  "failure_funnel_step_id": {
+                    "type": "integer",
+                    "description": "ID da etapa para onde o projeto vai se a execução falhar. Precisa ser deste funil e diferente da etapa da URL."
+                  },
                   "result_as_media": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Se o resultado é gravado como conteúdo do projeto."
                   },
-                  "result_as_dynamic_form": {}
-                }
+                  "result_as_dynamic_form": {
+                    "type": "object",
+                    "description": "Campo de formulário que recebe o resultado.",
+                    "properties": {
+                      "pivot_class": {
+                        "type": "string",
+                        "description": "Tipo do vínculo que guarda o formulário de destino."
+                      },
+                      "form_id": {
+                        "type": "integer",
+                        "description": "ID do formulário de destino."
+                      },
+                      "edge_id": {
+                        "type": "integer",
+                        "description": "ID do campo que recebe o resultado."
+                      },
+                      "id": {
+                        "description": "ID do vínculo de destino, quando o destino pede.",
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "project_id": {
+                        "type": "string",
+                        "description": "ID (UUID) do projeto, quando o destino pede.",
+                        "format": "uuid"
+                      },
+                      "funnel_step_id": {
+                        "type": "integer",
+                        "description": "ID da etapa, quando o destino é o formulário de uma etapa."
+                      },
+                      "loose_form_id": {
+                        "type": "integer",
+                        "description": "ID do formulário avulso, quando o destino pede."
+                      },
+                      "project_funnel_id": {
+                        "type": "integer",
+                        "description": "ID do funil, quando o destino é o formulário do funil."
+                      }
+                    },
+                    "required": [
+                      "pivot_class",
+                      "form_id",
+                      "edge_id"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "ai_agent_id",
+                  "prompt",
+                  "execute_on"
+                ]
               },
               "example": {
                 "name": "Resumo do atendimento",
@@ -25209,54 +25402,86 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "assistant": {
                       "type": "object",
+                      "description": "Assistente da etapa.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do assistente.",
+                          "format": "uuid"
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome do assistente."
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se o assistente está ligado."
                         },
                         "funnel_step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa."
                         },
                         "ai_agent_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do agente de IA.",
+                          "format": "uuid"
                         },
                         "prompt": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Instrução dada ao agente."
                         },
                         "execute_on": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Quando executa: ao entrar na etapa, ao sair do funil ou só manualmente.",
+                          "enum": [
+                            "moved",
+                            "unlinked",
+                            "manual"
+                          ]
                         },
                         "manual_execution_enabled": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se também pode ser executado manualmente."
                         },
                         "result_as_media": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se o resultado é gravado como conteúdo do projeto."
                         },
-                        "result_as_dynamic_form": {},
+                        "result_as_dynamic_form": {
+                          "description": "Campo de formulário que recebe o resultado. Nulo quando não é usado.",
+                          "type": "object"
+                        },
                         "failure_funnel_step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa para onde o projeto vai se a execução falhar. Nulo mantém o projeto onde está."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
-                        "deleted_at": {}
+                        "deleted_at": {
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
+                        }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "assistant"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -25288,24 +25513,35 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "object_type": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Objeto que atingiu o limite do plano."
                     },
                     "limit": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limite do plano para o objeto."
                     },
                     "usage": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Quantidade já usada."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -25326,18 +25562,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -25356,32 +25601,45 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "result_as_media": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         },
                         "result_as_dynamic_form": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -25559,8 +25817,94 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Nome do assistente."
+                  },
                   "active": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Se o assistente está ligado."
+                  },
+                  "ai_agent_id": {
+                    "type": "string",
+                    "description": "ID (UUID) do agente de IA da empresa. Conferido só quando muda.",
+                    "format": "uuid"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "Instrução dada ao agente."
+                  },
+                  "execute_on": {
+                    "type": "string",
+                    "description": "Quando executa: `moved` ao entrar na etapa, `unlinked` ao sair do funil, `manual` só sob comando.",
+                    "enum": [
+                      "moved",
+                      "unlinked",
+                      "manual"
+                    ]
+                  },
+                  "manual_execution_enabled": {
+                    "type": "boolean",
+                    "description": "Se também pode ser executado manualmente."
+                  },
+                  "failure_funnel_step_id": {
+                    "type": "integer",
+                    "description": "ID da etapa para onde o projeto vai se a execução falhar. Precisa ser deste funil e diferente da etapa da URL. Conferido só quando muda; `null` limpa."
+                  },
+                  "result_as_media": {
+                    "type": "boolean",
+                    "description": "Se o resultado é gravado como conteúdo do projeto."
+                  },
+                  "result_as_dynamic_form": {
+                    "type": "object",
+                    "description": "Campo de formulário que recebe o resultado. `null` limpa.",
+                    "properties": {
+                      "pivot_class": {
+                        "type": "string",
+                        "description": "Tipo do vínculo que guarda o formulário de destino."
+                      },
+                      "form_id": {
+                        "type": "integer",
+                        "description": "ID do formulário de destino."
+                      },
+                      "edge_id": {
+                        "type": "integer",
+                        "description": "ID do campo que recebe o resultado."
+                      },
+                      "id": {
+                        "description": "ID do vínculo de destino, quando o destino pede.",
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "project_id": {
+                        "type": "string",
+                        "description": "ID (UUID) do projeto, quando o destino pede.",
+                        "format": "uuid"
+                      },
+                      "funnel_step_id": {
+                        "type": "integer",
+                        "description": "ID da etapa, quando o destino é o formulário de uma etapa."
+                      },
+                      "loose_form_id": {
+                        "type": "integer",
+                        "description": "ID do formulário avulso, quando o destino pede."
+                      },
+                      "project_funnel_id": {
+                        "type": "integer",
+                        "description": "ID do funil, quando o destino é o formulário do funil."
+                      }
+                    },
+                    "required": [
+                      "pivot_class",
+                      "form_id",
+                      "edge_id"
+                    ]
                   }
                 }
               },
@@ -25579,54 +25923,86 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "assistant": {
                       "type": "object",
+                      "description": "Assistente da etapa.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do assistente.",
+                          "format": "uuid"
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome do assistente."
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se o assistente está ligado."
                         },
                         "funnel_step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa."
                         },
                         "ai_agent_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do agente de IA.",
+                          "format": "uuid"
                         },
                         "prompt": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Instrução dada ao agente."
                         },
                         "execute_on": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Quando executa: ao entrar na etapa, ao sair do funil ou só manualmente.",
+                          "enum": [
+                            "moved",
+                            "unlinked",
+                            "manual"
+                          ]
                         },
                         "manual_execution_enabled": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se também pode ser executado manualmente."
                         },
                         "result_as_media": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se o resultado é gravado como conteúdo do projeto."
                         },
-                        "result_as_dynamic_form": {},
+                        "result_as_dynamic_form": {
+                          "description": "Campo de formulário que recebe o resultado. Nulo quando não é usado.",
+                          "type": "object"
+                        },
                         "failure_funnel_step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa para onde o projeto vai se a execução falhar. Nulo mantém o projeto onde está."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
-                        "deleted_at": {}
+                        "deleted_at": {
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
+                        }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "assistant"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -25658,18 +26034,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -25688,32 +26073,45 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "result_as_media": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         },
                         "result_as_dynamic_form": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26067,7 +26465,7 @@
                   "name": {
                     "type": "string",
                     "maxLength": 120,
-                    "description": "Nome opcional da restrição. Não pode conter HTML."
+                    "description": "Nome da restrição. Não pode conter HTML."
                   },
                   "direction": {
                     "type": "string",
@@ -26075,7 +26473,7 @@
                       "incoming",
                       "outgoing"
                     ],
-                    "description": "Direção da restrição."
+                    "description": "Se a regra vale na entrada (`incoming`) ou na saída (`outgoing`) da etapa."
                   },
                   "restriction_type": {
                     "type": "string",
@@ -26089,43 +26487,67 @@
                   },
                   "target_step_id": {
                     "type": "integer",
-                    "description": "Obrigatório quando `restriction_type` é `step`; a etapa precisa pertencer ao mesmo funil."
+                    "description": "ID da etapa alvo, deste funil. Só para o tipo `step`."
                   },
                   "target_tag_id": {
                     "type": "integer",
-                    "description": "Obrigatório quando `restriction_type` é `tag`; a etiqueta precisa pertencer ao mesmo funil."
+                    "description": "ID da etiqueta alvo, deste funil. Só para o tipo `tag`."
                   },
                   "target_status_id": {
                     "type": "integer",
-                    "description": "Obrigatório quando `restriction_type` é `status`; o status do funil precisa pertencer ao mesmo funil."
+                    "description": "ID do status alvo, deste funil. Só para o tipo `status`."
                   },
                   "filter_objects": {
                     "type": "array",
-                    "description": "Itens do filtro. Obrigatório quando `restriction_type` é `filter`.",
+                    "description": "Itens do filtro. Só para o tipo `filter`. Obrigatório nesse tipo.",
                     "items": {
                       "type": "object",
                       "properties": {
                         "field": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Campo do projeto avaliado."
                         },
                         "operator": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Operador da comparação, em minúsculas.",
+                          "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "greater_than",
+                            "greater_than_or_equals",
+                            "less_than",
+                            "less_than_or_equals",
+                            "is_null",
+                            "is_not_null"
+                          ]
                         },
-                        "value": {},
+                        "value": {
+                          "description": "Valor comparado. Dispensado em `is_null` e `is_not_null`."
+                        },
                         "logical_operator": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Ligação com o item anterior.",
+                          "enum": [
+                            "and",
+                            "or"
+                          ]
                         },
                         "arguments": {
                           "type": "array",
                           "items": {
-                            "type": "object"
-                          }
+                            "type": "object",
+                            "description": "Argumento do campo."
+                          },
+                          "description": "Argumentos do campo, quando ele pede."
                         }
                       },
                       "required": [
                         "field",
                         "operator"
-                      ]
+                      ],
+                      "description": "Item do filtro."
                     }
                   },
                   "hierarchy_scope": {
@@ -26135,17 +26557,17 @@
                       "descendants",
                       "ancestors"
                     ],
-                    "description": "Escopo de avaliação do filtro."
+                    "description": "Em quais projetos da hierarquia a regra é avaliada. Omitido vale `current`."
                   },
                   "hierarchy_depth": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 3,
-                    "description": "Profundidade do escopo hierárquico."
+                    "description": "Quantos níveis da hierarquia são avaliados. `null` são todos."
                   },
                   "active": {
                     "type": "boolean",
-                    "description": "Indica se a restrição está ativa."
+                    "description": "Se a restrição é avaliada na movimentação. Omitido vale `true`."
                   }
                 },
                 "required": [
@@ -26173,22 +26595,28 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "step_restriction": {
                       "type": "object",
+                      "description": "Restrição da etapa.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da restrição."
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome da restrição."
                         },
                         "step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa."
                         },
                         "direction": {
                           "type": "string",
+                          "description": "Se a regra vale na entrada ou na saída da etapa.",
                           "enum": [
                             "incoming",
                             "outgoing"
@@ -26196,6 +26624,7 @@
                         },
                         "restriction_type": {
                           "type": "string",
+                          "description": "Critério usado pela restrição.",
                           "enum": [
                             "step",
                             "tag",
@@ -26204,19 +26633,25 @@
                           ]
                         },
                         "target_step_id": {
+                          "description": "ID da etapa alvo. Nulo nos outros tipos.",
                           "type": "integer"
                         },
                         "target_tag_id": {
+                          "description": "ID da etiqueta alvo. Nulo nos outros tipos.",
                           "type": "integer"
                         },
                         "target_status_id": {
+                          "description": "ID do status alvo. Nulo nos outros tipos.",
                           "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer"
+                          "type": "string",
+                          "description": "ID (UUID) do filtro salvo. Nulo nos outros tipos.",
+                          "format": "uuid"
                         },
                         "hierarchy_scope": {
                           "type": "string",
+                          "description": "Em quais projetos da hierarquia a regra é avaliada.",
                           "enum": [
                             "current",
                             "descendants",
@@ -26224,47 +26659,68 @@
                           ]
                         },
                         "hierarchy_depth": {
+                          "description": "Quantos níveis da hierarquia são avaliados. Nulo são todos.",
                           "type": "integer"
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se a restrição é avaliada na movimentação."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "target_saved_filter": {
                           "type": "object",
+                          "description": "Filtro salvo da restrição. Nulo nos outros tipos.",
                           "properties": {
                             "id": {
-                              "type": "integer"
+                              "type": "string",
+                              "description": "ID (UUID) do filtro salvo.",
+                              "format": "uuid"
                             },
                             "name": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Nome do filtro salvo."
                             },
                             "items": {
                               "type": "array",
+                              "description": "Itens do filtro.",
                               "items": {
                                 "type": "object",
+                                "description": "Item do filtro.",
                                 "properties": {
                                   "field": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Campo do projeto avaliado."
                                   },
                                   "operator": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Operador da comparação."
                                   },
-                                  "value": {},
+                                  "value": {
+                                    "description": "Valor comparado."
+                                  },
                                   "logical_operator": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Ligação com o item anterior.",
+                                    "enum": [
+                                      "and",
+                                      "or"
+                                    ]
                                   },
                                   "arguments": {
                                     "type": "array",
+                                    "description": "Argumentos do campo, quando ele pede.",
                                     "items": {
-                                      "type": "object"
+                                      "type": "object",
+                                      "description": "Argumento do campo."
                                     }
                                   }
                                 }
@@ -26274,7 +26730,11 @@
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "step_restriction"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -26307,24 +26767,35 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "object_type": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Objeto que atingiu o limite do plano."
                     },
                     "limit": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limite do plano para o objeto."
                     },
                     "usage": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Quantidade já usada."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26345,18 +26816,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26375,15 +26855,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26401,26 +26889,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "direction": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26639,14 +27138,15 @@
                   "name": {
                     "type": "string",
                     "maxLength": 120,
-                    "description": "Nome da restrição. Envie `null` para limpar."
+                    "description": "Nome da restrição. Não pode conter HTML. `null` limpa."
                   },
                   "direction": {
                     "type": "string",
                     "enum": [
                       "incoming",
                       "outgoing"
-                    ]
+                    ],
+                    "description": "Se a regra vale na entrada (`incoming`) ou na saída (`outgoing`) da etapa."
                   },
                   "restriction_type": {
                     "type": "string",
@@ -26655,16 +27155,20 @@
                       "tag",
                       "status",
                       "filter"
-                    ]
+                    ],
+                    "description": "Critério usado pela restrição. Ao trocar, envie também o alvo do tipo novo."
                   },
                   "target_step_id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "ID da etapa alvo, deste funil. Só para o tipo `step`."
                   },
                   "target_tag_id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "ID da etiqueta alvo, deste funil. Só para o tipo `tag`."
                   },
                   "target_status_id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "ID do status alvo, deste funil. Só para o tipo `status`."
                   },
                   "filter_objects": {
                     "type": "array",
@@ -26672,27 +27176,52 @@
                       "type": "object",
                       "properties": {
                         "field": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Campo do projeto avaliado."
                         },
                         "operator": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Operador da comparação, em minúsculas.",
+                          "enum": [
+                            "equals",
+                            "not_equals",
+                            "contains",
+                            "not_contains",
+                            "greater_than",
+                            "greater_than_or_equals",
+                            "less_than",
+                            "less_than_or_equals",
+                            "is_null",
+                            "is_not_null"
+                          ]
                         },
-                        "value": {},
+                        "value": {
+                          "description": "Valor comparado. Dispensado em `is_null` e `is_not_null`."
+                        },
                         "logical_operator": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Ligação com o item anterior.",
+                          "enum": [
+                            "and",
+                            "or"
+                          ]
                         },
                         "arguments": {
                           "type": "array",
                           "items": {
-                            "type": "object"
-                          }
+                            "type": "object",
+                            "description": "Argumento do campo."
+                          },
+                          "description": "Argumentos do campo, quando ele pede."
                         }
                       },
                       "required": [
                         "field",
                         "operator"
-                      ]
-                    }
+                      ],
+                      "description": "Item do filtro."
+                    },
+                    "description": "Itens do filtro. Só para o tipo `filter`. Substitui os itens atuais."
                   },
                   "hierarchy_scope": {
                     "type": "string",
@@ -26700,16 +27229,18 @@
                       "current",
                       "descendants",
                       "ancestors"
-                    ]
+                    ],
+                    "description": "Em quais projetos da hierarquia a regra é avaliada."
                   },
                   "hierarchy_depth": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 3,
-                    "description": "Envie `null` para considerar todos os níveis."
+                    "description": "Quantos níveis da hierarquia são avaliados. `null` são todos."
                   },
                   "active": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Se a restrição é avaliada na movimentação."
                   }
                 }
               },
@@ -26730,22 +27261,28 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "step_restriction": {
                       "type": "object",
+                      "description": "Restrição da etapa.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da restrição."
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome da restrição."
                         },
                         "step_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID da etapa."
                         },
                         "direction": {
                           "type": "string",
+                          "description": "Se a regra vale na entrada ou na saída da etapa.",
                           "enum": [
                             "incoming",
                             "outgoing"
@@ -26753,6 +27290,7 @@
                         },
                         "restriction_type": {
                           "type": "string",
+                          "description": "Critério usado pela restrição.",
                           "enum": [
                             "step",
                             "tag",
@@ -26761,19 +27299,25 @@
                           ]
                         },
                         "target_step_id": {
+                          "description": "ID da etapa alvo. Nulo nos outros tipos.",
                           "type": "integer"
                         },
                         "target_tag_id": {
+                          "description": "ID da etiqueta alvo. Nulo nos outros tipos.",
                           "type": "integer"
                         },
                         "target_status_id": {
+                          "description": "ID do status alvo. Nulo nos outros tipos.",
                           "type": "integer"
                         },
                         "target_saved_filter_id": {
-                          "type": "integer"
+                          "type": "string",
+                          "description": "ID (UUID) do filtro salvo. Nulo nos outros tipos.",
+                          "format": "uuid"
                         },
                         "hierarchy_scope": {
                           "type": "string",
+                          "description": "Em quais projetos da hierarquia a regra é avaliada.",
                           "enum": [
                             "current",
                             "descendants",
@@ -26781,47 +27325,68 @@
                           ]
                         },
                         "hierarchy_depth": {
+                          "description": "Quantos níveis da hierarquia são avaliados. Nulo são todos.",
                           "type": "integer"
                         },
                         "active": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "Se a restrição é avaliada na movimentação."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "target_saved_filter": {
                           "type": "object",
+                          "description": "Filtro salvo da restrição. Nulo nos outros tipos.",
                           "properties": {
                             "id": {
-                              "type": "integer"
+                              "type": "string",
+                              "description": "ID (UUID) do filtro salvo.",
+                              "format": "uuid"
                             },
                             "name": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Nome do filtro salvo."
                             },
                             "items": {
                               "type": "array",
+                              "description": "Itens do filtro.",
                               "items": {
                                 "type": "object",
+                                "description": "Item do filtro.",
                                 "properties": {
                                   "field": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Campo do projeto avaliado."
                                   },
                                   "operator": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Operador da comparação."
                                   },
-                                  "value": {},
+                                  "value": {
+                                    "description": "Valor comparado."
+                                  },
                                   "logical_operator": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "description": "Ligação com o item anterior.",
+                                    "enum": [
+                                      "and",
+                                      "or"
+                                    ]
                                   },
                                   "arguments": {
                                     "type": "array",
+                                    "description": "Argumentos do campo, quando ele pede.",
                                     "items": {
-                                      "type": "object"
+                                      "type": "object",
+                                      "description": "Argumento do campo."
                                     }
                                   }
                                 }
@@ -26831,7 +27396,11 @@
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "step_restriction"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -26864,24 +27433,35 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "object_type": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Objeto que atingiu o limite do plano."
                     },
                     "limit": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Limite do plano para o objeto."
                     },
                     "usage": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Quantidade já usada."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26902,18 +27482,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26932,15 +27521,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -26958,26 +27555,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "target_tag_id": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Validação dos campos enviados falhou.": {
@@ -27609,7 +28217,77 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
+                    },
+                    "step_attachment": {
+                      "type": "object",
+                      "description": "Anexo que foi desvinculado da etapa.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID do anexo."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Nome do anexo."
+                        },
+                        "technical_name": {
+                          "type": "string",
+                          "description": "Nome técnico do arquivo."
+                        },
+                        "extension": {
+                          "type": "string",
+                          "description": "Extensão do arquivo. Vale `url` quando o anexo é um link."
+                        },
+                        "file_url": {
+                          "type": "string",
+                          "description": "Endereço do arquivo ou do link.",
+                          "format": "uri"
+                        },
+                        "popup_video": {
+                          "type": "integer",
+                          "description": "Legado: indica vídeo aberto em janela."
+                        },
+                        "user_id": {
+                          "description": "ID (UUID) de quem enviou ou alterou o anexo por último.",
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "frame_id": {
+                          "type": "string",
+                          "description": "ID (UUID) da empresa.",
+                          "format": "uuid"
+                        },
+                        "watch": {
+                          "type": "boolean",
+                          "description": "Se a visualização do vídeo é obrigatória."
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "step_attachment"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -30269,18 +30947,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82449,67 +83136,93 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "attachments": {
                       "type": "array",
+                      "description": "Anexos do funil, do mais novo para o mais antigo.",
                       "items": {
                         "type": "object",
+                        "description": "Anexo do funil.",
                         "properties": {
                           "id": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "ID do anexo."
                           },
                           "name": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Nome do anexo."
                           },
                           "technical_name": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Nome técnico do arquivo."
                           },
                           "extension": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Extensão do arquivo. Vale `url` quando o anexo é um link."
                           },
                           "file_url": {
                             "type": "string",
+                            "description": "Endereço do arquivo ou do link.",
                             "format": "uri"
                           },
                           "user_id": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "ID (UUID) de quem enviou ou alterou o anexo por último.",
+                            "format": "uuid"
                           },
                           "frame_id": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "ID (UUID) da empresa.",
+                            "format": "uuid"
                           },
                           "project_funnel_id": {
-                            "type": "integer"
+                            "type": "integer",
+                            "description": "ID do funil."
                           },
                           "created_at": {
                             "type": "string",
+                            "description": "Data de criação.",
                             "format": "date-time"
                           },
                           "updated_at": {
                             "type": "string",
+                            "description": "Data da última alteração.",
                             "format": "date-time"
                           },
                           "deleted_at": {
-                            "nullable": true
+                            "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                            "type": "string",
+                            "format": "date-time"
                           },
                           "user": {
                             "type": "object",
+                            "description": "Usuário ligado ao anexo.",
                             "properties": {
                               "id": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "ID (UUID) do usuário.",
+                                "format": "uuid"
                               },
                               "name": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Nome do usuário."
                               },
                               "avatar_url": {
-                                "nullable": true
+                                "description": "Endereço da foto do usuário.",
+                                "type": "string"
                               }
                             }
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "attachments"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -82545,18 +83258,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Sem permissão": {
@@ -82586,15 +83308,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82618,9 +83348,9 @@
           "required": true,
           "description": "ID do funil de projeto.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
       ],
       "post": {
@@ -82634,64 +83364,89 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "attachment": {
                       "type": "object",
+                      "description": "Anexo do funil.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do anexo."
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome do anexo."
                         },
                         "technical_name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome técnico do arquivo."
                         },
                         "extension": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Extensão do arquivo. Vale `url` quando o anexo é um link."
                         },
                         "file_url": {
                           "type": "string",
+                          "description": "Endereço do arquivo ou do link.",
                           "format": "uri"
                         },
                         "user_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) de quem enviou ou alterou o anexo por último.",
+                          "format": "uuid"
                         },
                         "frame_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) da empresa.",
+                          "format": "uuid"
                         },
                         "project_funnel_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do funil."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         },
                         "user": {
                           "type": "object",
+                          "description": "Usuário ligado ao anexo.",
                           "properties": {
                             "id": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "ID (UUID) do usuário.",
+                              "format": "uuid"
                             },
                             "name": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Nome do usuário."
                             },
                             "avatar_url": {
-                              "nullable": true
+                              "description": "Endereço da foto do usuário.",
+                              "type": "string"
                             }
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "attachment"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -82725,18 +83480,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Sem permissão": {
@@ -82766,15 +83530,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82792,26 +83564,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "id": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -82838,15 +83621,32 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "ID de um anexo já enviado e ainda sem funil. Quando enviado, os outros campos são proibidos."
+                  },
                   "type": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Tipo do anexo. Obrigatório sem `id`.",
+                    "enum": [
+                      "file",
+                      "url"
+                    ]
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Nome do link. Obrigatório quando `type` é `url`.",
+                    "maxLength": 255
                   },
                   "url": {
                     "type": "string",
+                    "description": "Endereço do link. Obrigatório quando `type` é `url`.",
                     "format": "uri"
+                  },
+                  "file": {
+                    "type": "string",
+                    "description": "Arquivo, enviado em `multipart/form-data`. Obrigatório quando `type` é `file`.",
+                    "format": "binary"
                   }
                 }
               },
@@ -82872,64 +83672,89 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "attachment": {
                       "type": "object",
+                      "description": "Anexo do funil.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do anexo."
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome do anexo."
                         },
                         "technical_name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome técnico do arquivo."
                         },
                         "extension": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Extensão do arquivo. Vale `url` quando o anexo é um link."
                         },
                         "file_url": {
                           "type": "string",
+                          "description": "Endereço do arquivo ou do link.",
                           "format": "uri"
                         },
                         "user_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) de quem enviou ou alterou o anexo por último.",
+                          "format": "uuid"
                         },
                         "frame_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) da empresa.",
+                          "format": "uuid"
                         },
                         "project_funnel_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do funil."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         },
                         "user": {
                           "type": "object",
+                          "description": "Usuário ligado ao anexo.",
                           "properties": {
                             "id": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "ID (UUID) do usuário.",
+                              "format": "uuid"
                             },
                             "name": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Nome do usuário."
                             },
                             "avatar_url": {
-                              "nullable": true
+                              "description": "Endereço da foto do usuário.",
+                              "type": "string"
                             }
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "attachment"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -82963,18 +83788,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Sem permissão": {
@@ -83004,15 +83838,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83030,26 +83872,37 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "validation": {
                       "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
                       "properties": {
                         "url": {
                           "type": "array",
+                          "description": "Motivos da recusa deste campo.",
                           "items": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Texto do motivo."
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -83077,7 +83930,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Novo nome do link.",
+                    "maxLength": 255
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Novo endereço do link.",
+                    "format": "uri"
                   }
                 }
               },
@@ -83095,9 +83955,9 @@
           "required": true,
           "description": "ID do funil de projeto.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         },
         {
           "name": "attachment",
@@ -83105,9 +83965,9 @@
           "required": true,
           "description": "ID do anexo do funil.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
       ],
       "delete": {
@@ -83121,64 +83981,89 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "attachment": {
                       "type": "object",
+                      "description": "Anexo do funil.",
                       "properties": {
                         "id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do anexo."
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome do anexo."
                         },
                         "technical_name": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Nome técnico do arquivo."
                         },
                         "extension": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Extensão do arquivo. Vale `url` quando o anexo é um link."
                         },
                         "file_url": {
                           "type": "string",
+                          "description": "Endereço do arquivo ou do link.",
                           "format": "uri"
                         },
                         "user_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) de quem enviou ou alterou o anexo por último.",
+                          "format": "uuid"
                         },
                         "frame_id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) da empresa.",
+                          "format": "uuid"
                         },
                         "project_funnel_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "ID do funil."
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         },
                         "user": {
                           "type": "object",
+                          "description": "Usuário ligado ao anexo.",
                           "properties": {
                             "id": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "ID (UUID) do usuário.",
+                              "format": "uuid"
                             },
                             "name": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Nome do usuário."
                             },
                             "avatar_url": {
-                              "nullable": true
+                              "description": "Endereço da foto do usuário.",
+                              "type": "string"
                             }
                           }
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "attachment"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -83212,18 +84097,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Sem permissão": {
@@ -83253,15 +84147,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -85842,9 +86744,9 @@
           "required": true,
           "description": "ID da automação.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         },
         {
           "name": "component",
@@ -85868,54 +86770,136 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "component": {
                       "type": "object",
+                      "description": "Componente do fluxo.",
                       "properties": {
                         "id": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "ID (UUID) do componente.",
+                          "format": "uuid"
                         },
                         "type": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Tipo do componente.",
+                          "enum": [
+                            "trigger",
+                            "condition",
+                            "action"
+                          ]
                         },
                         "variant": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Variante do componente. A lista completa está no catálogo.",
+                          "enum": [
+                            "project_step_moved_trigger",
+                            "project_idle_in_step_trigger",
+                            "project_field_change_trigger",
+                            "project_tag_linked_trigger",
+                            "project_dynamic_form_edited_trigger",
+                            "project_date_reached_trigger",
+                            "project_execution_trigger",
+                            "project_content_added_trigger",
+                            "project_channel_state_trigger",
+                            "project_contains_tag_condition",
+                            "project_contains_funnel_status_condition",
+                            "project_in_step_condition",
+                            "project_filter_checker_condition",
+                            "project_channel_state_condition",
+                            "project_ai_decision_condition",
+                            "project_step_put_action",
+                            "project_change_status_action",
+                            "project_content_add_action",
+                            "send_an_email_action",
+                            "update_project_funnel_status_action",
+                            "project_funnel_link_toggle_action",
+                            "project_funnel_tag_add_action",
+                            "project_funnel_tag_remove_action",
+                            "project_add_loose_form_action",
+                            "project_group_link_toggle_action",
+                            "update_form_counter_action",
+                            "project_save_form_history_action",
+                            "unlink_project_from_step_action",
+                            "webhook_dispatch_action",
+                            "create_project_action",
+                            "assignee_users_action",
+                            "update_date_field_action",
+                            "update_dynamic_form_action",
+                            "create_customer_action",
+                            "create_contact_action",
+                            "create_project_hierarchy_action",
+                            "step_assistant_execute_manually_action",
+                            "update_manual_goal_progress_action",
+                            "project_execution_control_action",
+                            "project_channel_manage_action"
+                          ]
                         },
                         "parent_id": {
-                          "nullable": true
+                          "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                          "type": "string",
+                          "format": "uuid"
                         },
                         "conditional_case": {
-                          "nullable": true
+                          "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                          "type": "string",
+                          "enum": [
+                            "when_true",
+                            "when_false"
+                          ]
                         },
                         "order": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "Posição do componente, a partir de 0."
                         },
                         "project_scope": {
                           "type": "object",
+                          "description": "Em quais projetos o componente age. Nulo em gatilhos.",
                           "properties": {
                             "scope": {
-                              "type": "string"
+                              "type": "string",
+                              "description": "Conjunto de projetos alcançado.",
+                              "enum": [
+                                "trigger",
+                                "descendants",
+                                "ancestors",
+                                "siblings",
+                                "siblings_including_trigger",
+                                "advanced_syntax",
+                                "filtered"
+                              ]
                             }
                           }
                         },
                         "project_scope_saved_filter_id": {
-                          "nullable": true
+                          "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                          "type": "string",
+                          "format": "uuid"
                         },
                         "created_at": {
                           "type": "string",
+                          "description": "Data de criação.",
                           "format": "date-time"
                         },
                         "updated_at": {
                           "type": "string",
+                          "description": "Data da última alteração.",
                           "format": "date-time"
                         },
                         "deleted_at": {
-                          "nullable": true
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
                         }
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "component"
+                  ]
                 },
                 "example": {
                   "response": true,
@@ -85946,18 +86930,27 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     },
                     "permission": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -85976,15 +86969,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "example": {
                   "response": false,
@@ -86002,15 +87003,23 @@
                   "type": "object",
                   "properties": {
                     "response": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
                     },
                     "message": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
                     },
                     "error": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Descrição legível do erro."
                     }
-                  }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
                 },
                 "examples": {
                   "Gatilho não pode ser excluído": {
