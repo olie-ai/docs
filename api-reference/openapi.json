@@ -49667,11 +49667,11 @@
           "automations"
         ],
         "summary": "Criar automação",
-        "description": "Cria uma automação a partir da lista de componentes: um gatilho, condições opcionais e ao menos uma ação. A automação é criada ativa e passa a reagir aos eventos imediatamente. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers), [Condições](https://docs.olie.ai/guides/automation/conditions) e [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy). Para montar ou ajustar uma automação aos poucos, sem reenviar todos os componentes, use as rotas por partes: `POST /automations/parts`, `PATCH /automations/{automation}/settings` e `/automations/{automation}/components`.",
+        "description": "Cria uma automação com um gatilho, condições opcionais e ao menos uma ação, que também pode vir dentro de `when_true` ou `when_false` de uma condição. Ela nasce ativa e passa a reagir aos próximos eventos; envie `active: false` para criá-la desligada. Se a empresa já atingiu o limite de automações do plano, ela é criada desligada e `objects_above_limit` traz `automation`. Exige a permissão `automations.create`. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers), [Condições](https://docs.olie.ai/guides/automation/conditions) e [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy). Depois de criada, cada componente pode ser ajustado sozinho em `/automations/{automation}/components`.",
         "operationId": "criarAutomaO",
         "responses": {
-          "200": {
-            "description": "Sucesso",
+          "201": {
+            "description": "Criado",
             "content": {
               "application/json": {
                 "schema": {
@@ -49909,90 +49909,183 @@
                     }
                   }
                 },
-                "example": {
-                  "response": true,
-                  "automation": {
-                    "id": 33,
-                    "title": "[Postman doc] Avisar equipe na manutenção corretiva",
-                    "active": true,
-                    "executions": null,
-                    "components": [
-                      {
-                        "id": "01a0cb23-fd4a-71aa-9174-55786e2af56d",
-                        "type": "trigger",
-                        "variant": "project_step_moved_trigger",
-                        "parent_id": null,
-                        "conditional_case": null,
-                        "order": 0,
-                        "project_scope": null,
-                        "project_scope_saved_filter_id": null,
-                        "config": {},
-                        "relations": [
+                "examples": {
+                  "Criado": {
+                    "value": {
+                      "response": true,
+                      "automation": {
+                        "id": 33,
+                        "title": "[Postman doc] Avisar equipe na manutenção corretiva",
+                        "active": true,
+                        "executions": null,
+                        "components": [
                           {
-                            "id": "01a0cb23-fd4d-730f-9846-5cb1df92495c",
-                            "model_type": "App\\Models\\FunnelStep",
-                            "model_id": "46",
-                            "discriminator": null
+                            "id": "01a0cb23-fd4a-71aa-9174-55786e2af56d",
+                            "type": "trigger",
+                            "variant": "project_step_moved_trigger",
+                            "parent_id": null,
+                            "conditional_case": null,
+                            "order": 0,
+                            "project_scope": null,
+                            "project_scope_saved_filter_id": null,
+                            "config": {},
+                            "relations": [
+                              {
+                                "id": "01a0cb23-fd4d-730f-9846-5cb1df92495c",
+                                "model_type": "App\\Models\\FunnelStep",
+                                "model_id": "46",
+                                "discriminator": null
+                              }
+                            ],
+                            "created_at": "2026-09-22T22:02:08.000000Z",
+                            "updated_at": "2026-09-22T22:02:08.000000Z",
+                            "deleted_at": null
+                          },
+                          {
+                            "id": "01a0cb23-fd56-71cc-a75b-b28ff7970270",
+                            "type": "action",
+                            "variant": "project_content_add_action",
+                            "parent_id": "01a0cb23-fd4f-7197-9018-b10f48d439c7",
+                            "conditional_case": "when_true",
+                            "order": 0,
+                            "project_scope": {
+                              "scope": "trigger"
+                            },
+                            "project_scope_saved_filter_id": null,
+                            "config": {
+                              "channel_name": "Equipe",
+                              "destination_mode": "internal",
+                              "message": "O projeto {{project.name}} entrou em manutenção corretiva."
+                            },
+                            "relations": [],
+                            "created_at": "2026-09-22T22:02:08.000000Z",
+                            "updated_at": "2026-09-22T22:02:08.000000Z",
+                            "deleted_at": null
+                          },
+                          {
+                            "id": "01a0cb23-fd4f-7197-9018-b10f48d439c7",
+                            "type": "condition",
+                            "variant": "project_contains_tag_condition",
+                            "parent_id": null,
+                            "conditional_case": null,
+                            "order": 1,
+                            "project_scope": {
+                              "scope": "trigger"
+                            },
+                            "project_scope_saved_filter_id": null,
+                            "config": {
+                              "block_flow": true,
+                              "only_one_checks": true
+                            },
+                            "relations": [
+                              {
+                                "id": "01a0cb23-fd54-7002-a076-d16dde248be5",
+                                "model_type": "App\\Models\\FunnelTag",
+                                "model_id": "53",
+                                "discriminator": null
+                              }
+                            ],
+                            "created_at": "2026-09-22T22:02:08.000000Z",
+                            "updated_at": "2026-09-22T22:02:08.000000Z",
+                            "deleted_at": null
                           }
                         ],
                         "created_at": "2026-09-22T22:02:08.000000Z",
                         "updated_at": "2026-09-22T22:02:08.000000Z",
                         "deleted_at": null
                       },
-                      {
-                        "id": "01a0cb23-fd56-71cc-a75b-b28ff7970270",
-                        "type": "action",
-                        "variant": "project_content_add_action",
-                        "parent_id": "01a0cb23-fd4f-7197-9018-b10f48d439c7",
-                        "conditional_case": "when_true",
-                        "order": 0,
-                        "project_scope": {
-                          "scope": "trigger"
-                        },
-                        "project_scope_saved_filter_id": null,
-                        "config": {
-                          "channel_name": "Equipe",
-                          "destination_mode": "internal",
-                          "message": "O projeto {{project.name}} entrou em manutenção corretiva."
-                        },
-                        "relations": [],
-                        "created_at": "2026-09-22T22:02:08.000000Z",
-                        "updated_at": "2026-09-22T22:02:08.000000Z",
-                        "deleted_at": null
-                      },
-                      {
-                        "id": "01a0cb23-fd4f-7197-9018-b10f48d439c7",
-                        "type": "condition",
-                        "variant": "project_contains_tag_condition",
-                        "parent_id": null,
-                        "conditional_case": null,
-                        "order": 1,
-                        "project_scope": {
-                          "scope": "trigger"
-                        },
-                        "project_scope_saved_filter_id": null,
-                        "config": {
-                          "block_flow": true,
-                          "only_one_checks": true
-                        },
-                        "relations": [
-                          {
-                            "id": "01a0cb23-fd54-7002-a076-d16dde248be5",
-                            "model_type": "App\\Models\\FunnelTag",
-                            "model_id": "53",
-                            "discriminator": null
-                          }
-                        ],
-                        "created_at": "2026-09-22T22:02:08.000000Z",
-                        "updated_at": "2026-09-22T22:02:08.000000Z",
-                        "deleted_at": null
-                      }
-                    ],
-                    "created_at": "2026-09-22T22:02:08.000000Z",
-                    "updated_at": "2026-09-22T22:02:08.000000Z",
-                    "deleted_at": null
+                      "objects_above_limit": []
+                    }
                   },
-                  "objects_above_limit": []
+                  "Criada desligada por limite do plano": {
+                    "value": {
+                      "response": true,
+                      "automation": {
+                        "id": 33,
+                        "title": "[Postman doc] Avisar equipe na manutenção corretiva",
+                        "active": false,
+                        "executions": null,
+                        "components": [
+                          {
+                            "id": "01a0cb23-fd4a-71aa-9174-55786e2af56d",
+                            "type": "trigger",
+                            "variant": "project_step_moved_trigger",
+                            "parent_id": null,
+                            "conditional_case": null,
+                            "order": 0,
+                            "project_scope": null,
+                            "project_scope_saved_filter_id": null,
+                            "config": {},
+                            "relations": [
+                              {
+                                "id": "01a0cb23-fd4d-730f-9846-5cb1df92495c",
+                                "model_type": "App\\Models\\FunnelStep",
+                                "model_id": "46",
+                                "discriminator": null
+                              }
+                            ],
+                            "created_at": "2026-09-22T22:02:08.000000Z",
+                            "updated_at": "2026-09-22T22:02:08.000000Z",
+                            "deleted_at": null
+                          },
+                          {
+                            "id": "01a0cb23-fd56-71cc-a75b-b28ff7970270",
+                            "type": "action",
+                            "variant": "project_content_add_action",
+                            "parent_id": "01a0cb23-fd4f-7197-9018-b10f48d439c7",
+                            "conditional_case": "when_true",
+                            "order": 0,
+                            "project_scope": {
+                              "scope": "trigger"
+                            },
+                            "project_scope_saved_filter_id": null,
+                            "config": {
+                              "channel_name": "Equipe",
+                              "destination_mode": "internal",
+                              "message": "O projeto {{project.name}} entrou em manutenção corretiva."
+                            },
+                            "relations": [],
+                            "created_at": "2026-09-22T22:02:08.000000Z",
+                            "updated_at": "2026-09-22T22:02:08.000000Z",
+                            "deleted_at": null
+                          },
+                          {
+                            "id": "01a0cb23-fd4f-7197-9018-b10f48d439c7",
+                            "type": "condition",
+                            "variant": "project_contains_tag_condition",
+                            "parent_id": null,
+                            "conditional_case": null,
+                            "order": 1,
+                            "project_scope": {
+                              "scope": "trigger"
+                            },
+                            "project_scope_saved_filter_id": null,
+                            "config": {
+                              "block_flow": true,
+                              "only_one_checks": true
+                            },
+                            "relations": [
+                              {
+                                "id": "01a0cb23-fd54-7002-a076-d16dde248be5",
+                                "model_type": "App\\Models\\FunnelTag",
+                                "model_id": "53",
+                                "discriminator": null
+                              }
+                            ],
+                            "created_at": "2026-09-22T22:02:08.000000Z",
+                            "updated_at": "2026-09-22T22:02:08.000000Z",
+                            "deleted_at": null
+                          }
+                        ],
+                        "created_at": "2026-09-22T22:02:08.000000Z",
+                        "updated_at": "2026-09-22T22:02:08.000000Z",
+                        "deleted_at": null
+                      },
+                      "objects_above_limit": [
+                        "automation"
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -53177,7 +53270,7 @@
           "automations"
         ],
         "summary": "Atualizar automação",
-        "description": "Substitui a definição da automação: componentes enviados com o ID de um existente são atualizados, os com ID temporário são criados e os que ficarem de fora são removidos. `active` é obrigatório e liga ou desliga a automação. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers) e [Condições](https://docs.olie.ai/guides/automation/conditions). Para montar ou ajustar uma automação aos poucos, sem reenviar todos os componentes, use as rotas por partes: `POST /automations/parts`, `PATCH /automations/{automation}/settings` e `/automations/{automation}/components`.",
+        "description": "Substitui a definição da automação: componentes enviados com o ID de um existente são atualizados, os com ID temporário são criados e os que ficarem de fora são removidos. `active` é obrigatório e liga ou desliga a automação. Ao ligar com a empresa acima do limite de automações do plano, o resto é salvo, ela continua desligada e `objects_above_limit` traz `automation`. Componentes e opções em [Gatilhos](https://docs.olie.ai/guides/automation/triggers) e [Condições](https://docs.olie.ai/guides/automation/conditions). Para mudar só uma parte, use `PATCH /automations/{automation}` ou `/automations/{automation}/components`.",
         "operationId": "atualizarAutomaO",
         "responses": {
           "200": {
@@ -53493,7 +53586,8 @@
                     "created_at": "2026-09-22T22:02:08.000000Z",
                     "updated_at": "2026-09-22T22:02:16.000000Z",
                     "deleted_at": null
-                  }
+                  },
+                  "objects_above_limit": []
                 }
               }
             }
@@ -56377,13 +56471,520 @@
           "name": "automation",
           "in": "path",
           "required": true,
-          "description": "ID (número) da automação.",
+          "description": "ID da automação.",
           "schema": {
-            "type": "string"
+            "type": "integer"
           },
-          "example": ""
+          "example": 0
         }
-      ]
+      ],
+      "patch": {
+        "summary": "Editar automação",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
+                    },
+                    "automation": {
+                      "type": "object",
+                      "description": "Automação com seus componentes.",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "ID da automação."
+                        },
+                        "title": {
+                          "type": "string",
+                          "description": "Nome da automação."
+                        },
+                        "active": {
+                          "type": "boolean",
+                          "description": "Se a automação está ligada."
+                        },
+                        "executions": {
+                          "description": "Quantas vezes a automação foi executada. Nulo quando ainda não rodou.",
+                          "type": "integer"
+                        },
+                        "components": {
+                          "type": "array",
+                          "description": "Componentes do fluxo.",
+                          "items": {
+                            "type": "object",
+                            "description": "Componente do fluxo.",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "ID (UUID) do componente.",
+                                "format": "uuid"
+                              },
+                              "type": {
+                                "type": "string",
+                                "description": "Tipo do componente.",
+                                "enum": [
+                                  "trigger",
+                                  "condition",
+                                  "action"
+                                ]
+                              },
+                              "variant": {
+                                "type": "string",
+                                "description": "Variante do componente. A lista completa está no catálogo.",
+                                "enum": [
+                                  "project_step_moved_trigger",
+                                  "project_idle_in_step_trigger",
+                                  "project_field_change_trigger",
+                                  "project_tag_linked_trigger",
+                                  "project_dynamic_form_edited_trigger",
+                                  "project_date_reached_trigger",
+                                  "project_execution_trigger",
+                                  "project_content_added_trigger",
+                                  "project_channel_state_trigger",
+                                  "project_contains_tag_condition",
+                                  "project_contains_funnel_status_condition",
+                                  "project_in_step_condition",
+                                  "project_filter_checker_condition",
+                                  "project_channel_state_condition",
+                                  "project_ai_decision_condition",
+                                  "project_step_put_action",
+                                  "project_change_status_action",
+                                  "project_content_add_action",
+                                  "send_an_email_action",
+                                  "update_project_funnel_status_action",
+                                  "project_funnel_link_toggle_action",
+                                  "project_funnel_tag_add_action",
+                                  "project_funnel_tag_remove_action",
+                                  "project_add_loose_form_action",
+                                  "project_group_link_toggle_action",
+                                  "update_form_counter_action",
+                                  "project_save_form_history_action",
+                                  "unlink_project_from_step_action",
+                                  "webhook_dispatch_action",
+                                  "create_project_action",
+                                  "assignee_users_action",
+                                  "update_date_field_action",
+                                  "update_dynamic_form_action",
+                                  "create_customer_action",
+                                  "create_contact_action",
+                                  "create_project_hierarchy_action",
+                                  "step_assistant_execute_manually_action",
+                                  "update_manual_goal_progress_action",
+                                  "project_execution_control_action",
+                                  "project_channel_manage_action"
+                                ]
+                              },
+                              "parent_id": {
+                                "type": "string",
+                                "description": "ID da condição que contém o componente. Nulo no nível principal.",
+                                "format": "uuid"
+                              },
+                              "conditional_case": {
+                                "type": "string",
+                                "description": "Ramo da condição que contém o componente. Nulo no nível principal.",
+                                "enum": [
+                                  "when_true",
+                                  "when_false"
+                                ]
+                              },
+                              "order": {
+                                "type": "integer",
+                                "description": "Posição do componente, a partir de 0."
+                              },
+                              "project_scope": {
+                                "type": "object",
+                                "description": "Em quais projetos o componente age. Nulo em gatilhos.",
+                                "properties": {
+                                  "scope": {
+                                    "type": "string",
+                                    "description": "Conjunto de projetos alcançado.",
+                                    "enum": [
+                                      "trigger",
+                                      "descendants",
+                                      "ancestors",
+                                      "siblings",
+                                      "siblings_including_trigger",
+                                      "advanced_syntax",
+                                      "filtered"
+                                    ]
+                                  }
+                                }
+                              },
+                              "project_scope_saved_filter_id": {
+                                "description": "ID do filtro salvo que restringe os projetos. Nulo sem filtro.",
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "config": {
+                                "type": "object",
+                                "description": "Opções do componente. As chaves dependem da variante; vazio vem como `{}`.",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "description": "Texto da mensagem."
+                                  }
+                                }
+                              },
+                              "relations": {
+                                "type": "array",
+                                "description": "Vínculos do componente com objetos da conta.",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Vínculo com um objeto da conta.",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "description": "ID (UUID) do vínculo.",
+                                      "format": "uuid"
+                                    },
+                                    "model_type": {
+                                      "type": "string",
+                                      "description": "Tipo do objeto vinculado."
+                                    },
+                                    "model_id": {
+                                      "type": "string",
+                                      "description": "ID do objeto vinculado, em texto."
+                                    },
+                                    "discriminator": {
+                                      "description": "Papel do vínculo, quando a variante distingue mais de um.",
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "description": "Data de criação.",
+                                "format": "date-time"
+                              },
+                              "updated_at": {
+                                "type": "string",
+                                "description": "Data da última alteração.",
+                                "format": "date-time"
+                              },
+                              "deleted_at": {
+                                "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "description": "Data de criação.",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "description": "Data da última alteração.",
+                          "format": "date-time"
+                        },
+                        "deleted_at": {
+                          "description": "Data de arquivamento ou exclusão. Nulo quando ativo.",
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "automation"
+                  ]
+                },
+                "example": {
+                  "response": true,
+                  "automation": {
+                    "id": 33,
+                    "title": "Avisar equipe",
+                    "active": true,
+                    "executions": null,
+                    "components": [
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000001",
+                        "type": "trigger",
+                        "variant": "project_step_moved_trigger",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 0,
+                        "project_scope": null,
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000004",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000002",
+                        "type": "condition",
+                        "variant": "project_in_step_condition",
+                        "parent_id": null,
+                        "conditional_case": null,
+                        "order": 1,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {},
+                        "relations": [
+                          {
+                            "id": "019b7a10-0000-7000-8000-000000000005",
+                            "model_type": "App\\Models\\FunnelStep",
+                            "model_id": "441",
+                            "discriminator": null
+                          }
+                        ],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      },
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000003",
+                        "type": "action",
+                        "variant": "project_content_add_action",
+                        "parent_id": "019b7a10-0000-7000-8000-000000000002",
+                        "conditional_case": "when_true",
+                        "order": 0,
+                        "project_scope": {
+                          "scope": "trigger"
+                        },
+                        "project_scope_saved_filter_id": null,
+                        "config": {
+                          "message": "Card recebido"
+                        },
+                        "relations": [],
+                        "created_at": "2026-12-28T12:00:00.000000Z",
+                        "updated_at": "2026-12-28T12:00:00.000000Z",
+                        "deleted_at": null
+                      }
+                    ],
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de automações excedido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "object_type": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "usage": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automate\\_automation_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "automate\\_automation",
+                  "limit": 10,
+                  "usage": 11
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "permission": {
+                      "type": "string",
+                      "description": "Permissão exigida e não concedida ao usuário autenticado."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "automations.edit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "response": false,
+                  "message": "automation_model_not_found",
+                  "error": "No query results for model [App\\Models\\Automate\\Automation]."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validação falhou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean",
+                      "description": "Indica se a requisição deu certo."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Identificador do erro, usado pelo cliente para tratar o caso."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Descrição legível do erro."
+                    },
+                    "validation": {
+                      "type": "object",
+                      "description": "Campos recusados, cada um com a lista de textos.",
+                      "properties": {
+                        "title": {
+                          "type": "array",
+                          "description": "Motivos da recusa deste campo.",
+                          "items": {
+                            "type": "string",
+                            "description": "Texto do motivo."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "response",
+                    "message",
+                    "error"
+                  ]
+                },
+                "examples": {
+                  "Validação falhou": {
+                    "value": {
+                      "response": false,
+                      "message": "validation_errors",
+                      "error": "O campo título é obrigatório.",
+                      "validation": {
+                        "title": [
+                          "O campo título é obrigatório."
+                        ]
+                      }
+                    }
+                  },
+                  "Sem ação para ligar": {
+                    "value": {
+                      "response": false,
+                      "message": "action_component_required",
+                      "error": "At least one action component is required"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "automations"
+        ],
+        "description": "Altera só o que for enviado: o nome, a situação ou os dois; os componentes ficam como estão. Se `components` for enviado, ele substitui a lista inteira, como no `PUT`. Ligar a automação exige um gatilho e ao menos uma ação, e é recusado com 402 quando a empresa passou do limite de automações do plano; nesse caso nada é alterado. Exige a permissão `automations.edit`. Para ajustar um componente só, use `/automations/{automation}/components/{component}`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Novo nome da automação. Não pode conter HTML.",
+                    "maxLength": 255
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "description": "Liga ou desliga a automação."
+                  }
+                }
+              },
+              "example": {
+                "title": "Avisar equipe",
+                "active": true
+              }
+            }
+          }
+        }
+      }
     },
     "/api/management/get-user": {
       "post": {
@@ -85169,6 +85770,44 @@
               }
             }
           },
+          "402": {
+            "description": "Limite de automações excedido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "object_type": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "usage": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "automate\\_automation_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "automate\\_automation",
+                  "limit": 10,
+                  "usage": 11
+                }
+              }
+            }
+          },
           "403": {
             "description": "Sem permissão",
             "content": {
@@ -85241,12 +85880,38 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Sem ação para ligar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "action_component_required",
+                  "error": "At least one action component is required"
+                }
+              }
+            }
           }
         },
         "tags": [
           "automations"
         ],
-        "description": "Liga a automação, que passa a reagir aos próximos eventos. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
+        "description": "Liga a automação, que passa a reagir aos próximos eventos. Exige um gatilho e ao menos uma ação. É recusado com 402 quando a empresa passou do limite de automações do plano; as desligadas também contam. Exige a permissão `automations.edit`. Ver [Como o fluxo é executado](https://docs.olie.ai/guides/automation/anatomy)."
       },
       "parameters": [
         {
@@ -87242,11 +87907,11 @@
                       "error": "The trigger component cannot be deleted; edit it in place instead."
                     }
                   },
-                  "Fluxo mínimo ausente": {
+                  "Última ação não pode ser excluída": {
                     "value": {
                       "response": false,
-                      "message": "automation_minimum_graph_required",
-                      "error": "An automation needs a trigger and at least one action or one condition."
+                      "message": "action_component_required",
+                      "error": "At least one action component is required"
                     }
                   }
                 }
