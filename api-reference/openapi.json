@@ -15067,7 +15067,7 @@
           "Funis"
         ],
         "summary": "Reordenar funis de projeto",
-        "description": "Define a ordem de exibição dos funis da conta. A posição de cada funil é a posição dele no array enviado — o primeiro ID vira o primeiro funil da lista. Funis arquivados também podem ser reordenados. A ordem vale para toda a conta, não por usuário. Funis de fora da lista mantêm a ordem, salvo se ela colidir com uma posição listada: nesse caso, eles vão para o próximo slot livre depois da lista, para que nenhum funil da conta compartilhe a mesma ordem.",
+        "description": "**Obsoleta.** Use `PATCH /project-funnels/reorder`, com o mesmo corpo e a mesma resposta. Esta rota continua funcionando por compatibilidade.\n\nDefine a ordem de exibição dos funis da conta. A posição de cada funil é a posição dele no array enviado — o primeiro ID vira o primeiro funil da lista. Funis arquivados também podem ser reordenados. A ordem vale para toda a conta, não por usuário. Funis de fora da lista mantêm a ordem, salvo se ela colidir com uma posição listada: nesse caso, eles vão para o próximo slot livre depois da lista, para que nenhum funil da conta compartilhe a mesma ordem. Exige permissão para editar cada funil da lista.",
         "operationId": "reordenarFunisDeProjeto",
         "responses": {
           "200": {
@@ -15088,6 +15088,36 @@
                 },
                 "example": {
                   "response": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
                 }
               }
             }
@@ -17151,7 +17181,7 @@
           "Funis"
         ],
         "summary": "Obter um funil de projeto",
-        "description": "Retorna a configuração completa do funil: etapas com checklists, restrições, anexos, formulário e assistentes, além de etiquetas, status, bloqueios, projetos-modelo, área de negócio e a lista de usuários com acesso. Cada restrição inclui `active`: `false` indica que a regra está salva e não é avaliada na movimentação. Quando o autenticado é um usuário, a resposta também traz `funnel_view_configs` com a configuração de quadro dele. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
+        "description": "Retorna a configuração completa do funil: etapas com checklists, restrições, anexos, formulário e assistentes, além de etiquetas, status, bloqueios, projetos-modelo (só `id`, `name`, `code` e `status`), área de negócio e a lista de usuários com acesso. Cada restrição inclui `active`: `false` indica que a regra está salva e não é avaliada na movimentação. Quando o autenticado é um usuário, a resposta também traz `funnel_view_configs` com a configuração de quadro dele. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
         "operationId": "obterFunilDeProjetoPorId",
         "parameters": [
           {
@@ -17343,7 +17373,14 @@
                     "tags": [],
                     "funnel_status": [],
                     "attachments": [],
-                    "template_projects": [],
+                    "template_projects": [
+                      {
+                        "id": "019b7a10-0000-7000-8000-000000000007",
+                        "name": "Onboarding de cliente",
+                        "code": "P-80",
+                        "status": 1
+                      }
+                    ],
                     "business_area": null,
                     "form": null,
                     "access": [],
@@ -17363,7 +17400,7 @@
           "Funis"
         ],
         "summary": "Atualizar um funil de projeto",
-        "description": "Atualiza só os campos gerais do funil — nome, prefixo, condição, termo do projeto, flags, área de negócio, formulário e modelo de configuração de quadro. Envie apenas o que quiser mudar. `null` ou vazio em `prefix` não altera o prefixo atual; `null` em `business_area_id`, `form_id`, `project_term` e `funnel_config_template_id` limpa o valor. O modelo de quadro precisa pertencer ao próprio funil. Etapas, etiquetas e o restante da configuração continuam no endpoint de salvar o funil inteiro. Reativar um funil inativo quando a conta já está no limite de funis ativos responde 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
+        "description": "**Obsoleta.** Use `PATCH /project-funnels/{project_funnel}`, com o mesmo corpo e a mesma resposta. Esta rota continua funcionando por compatibilidade.\n\nAtualiza só os campos gerais do funil — nome, prefixo, condição, termo do projeto, flags, área de negócio, formulário e modelo de configuração de quadro. Envie apenas o que quiser mudar. `null` ou vazio em `prefix` não altera o prefixo atual; `null` em `business_area_id`, `form_id`, `project_term` e `funnel_config_template_id` limpa o valor. O modelo de quadro precisa pertencer ao próprio funil. Etapas, etiquetas e o restante da configuração continuam no endpoint de salvar o funil inteiro. Reativar um funil inativo quando a conta já está no limite de funis ativos responde 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
         "operationId": "atualizarFunilDeProjeto",
         "requestBody": {
           "content": {
@@ -17637,7 +17674,7 @@
           "Funis"
         ],
         "summary": "Atualizar um funil de projeto",
-        "description": "Atualiza só os campos gerais do funil — nome, prefixo, condição, termo do projeto, flags, área de negócio, formulário e modelo de configuração de quadro. Envie apenas o que quiser mudar. `null` ou vazio em `prefix` não altera o prefixo atual; `null` em `business_area_id`, `form_id`, `project_term` e `funnel_config_template_id` limpa o valor. O modelo de quadro precisa pertencer ao próprio funil. Etapas, etiquetas e o restante da configuração continuam no endpoint de salvar o funil inteiro. Reativar um funil inativo quando a conta já está no limite de funis ativos responde 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
+        "description": "Atualiza só os campos gerais do funil — nome, prefixo, condição, termo do projeto, flags, área de negócio, formulário e modelo de configuração de quadro. Envie apenas o que quiser mudar. `null` ou vazio em `prefix` não altera o prefixo atual; `null` em `business_area_id`, `form_id`, `project_term` e `funnel_config_template_id` limpa o valor. O modelo de quadro precisa pertencer ao próprio funil. Formulário ou área de negócio excluídos só são recusados quando o valor é novo; o valor já gravado continua aceito. Etapas, etiquetas e o restante da configuração têm rotas próprias. Reativar um funil inativo quando a conta já está no limite de funis ativos responde 402. Ver [Criar e configurar um funil](https://docs.olie.ai/guides/funnels/creating-funnels) e [Configuração do quadro](https://docs.olie.ai/guides/funnels/board-view).",
         "operationId": "atualizarFunilDeProjetoPatch",
         "requestBody": {
           "content": {
@@ -19193,7 +19230,7 @@
           "Funis"
         ],
         "summary": "Criar uma etiqueta do funil",
-        "description": "Cria uma etiqueta neste funil. `name` e `color` são obrigatórios. O par nome e cor precisa ser único no funil, inclusive em relação a etiquetas arquivadas: se uma etiqueta arquivada já usa o mesmo par, a chamada pede para restaurá-la ou escolher outro nome ou cor. A etiqueta nasce sem bloqueio de etapa. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "Cria uma etiqueta neste funil. `name` é obrigatório; `color` é opcional. O par nome e cor precisa ser único no funil, inclusive em relação a etiquetas arquivadas: se uma etiqueta arquivada já usa o mesmo par, a chamada pede para restaurá-la ou escolher outro nome ou cor. A etiqueta nasce sem bloqueio de etapa. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "criarEtiquetaDoFunil",
         "responses": {
           "201": {
@@ -19769,7 +19806,7 @@
           "Funis"
         ],
         "summary": "Atualizar uma etiqueta do funil",
-        "description": "Altera o nome, a cor ou os dois de uma etiqueta ativa deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a etiquetas arquivadas. Uma etiqueta arquivada responde HTTP 404 neste caminho; use a restauração. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "**Obsoleta.** Use `PATCH /project-funnels/{project_funnel}/tags/{funnel_tag}`, com o mesmo corpo e a mesma resposta. Esta rota continua funcionando por compatibilidade.\n\nAltera o nome, a cor ou os dois de uma etiqueta ativa deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a etiquetas arquivadas. Uma etiqueta arquivada responde HTTP 404 neste caminho; use a restauração. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "atualizarEtiquetaDoFunilPut",
         "responses": {
           "200": {
@@ -19996,7 +20033,7 @@
           "Funis"
         ],
         "summary": "Atualizar uma etiqueta do funil",
-        "description": "Altera o nome, a cor ou os dois de uma etiqueta ativa deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a etiquetas arquivadas. Uma etiqueta arquivada responde HTTP 404 neste caminho; use a restauração. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "Altera o nome, a cor ou os dois de uma etiqueta ativa deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a etiquetas arquivadas. Uma etiqueta arquivada responde HTTP 404 neste caminho; use a restauração. A repetição e o formato da cor só são conferidos quando o nome ou a cor mudam, e `null` em `color` limpa a cor. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "atualizarEtiquetaDoFunil",
         "responses": {
           "200": {
@@ -20223,7 +20260,7 @@
           "Funis"
         ],
         "summary": "Arquivar uma etiqueta do funil",
-        "description": "Arquiva a etiqueta. A exclusão é lógica: ela some das listagens ativas e pode voltar pela restauração. Os bloqueios de etapa da etiqueta são mantidos, para a restauração trazê-los de volta. Se um projeto, uma restrição de etapa ou uma automação ainda referencia a etiqueta, a chamada responde HTTP 422 com `funnel_tag_in_use` e a lista em `usages`. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "Arquiva a etiqueta. A exclusão é lógica: ela some das listagens ativas e pode voltar pela restauração. Os bloqueios de etapa da etiqueta são mantidos, para a restauração trazê-los de volta. Arquivar funciona mesmo com a etiqueta em uso. Com `force` verdadeiro, a exclusão é definitiva, inclusive para itens já arquivados; nesse caso, se um projeto, uma restrição de etapa ou uma automação ainda referencia a etiqueta, a chamada responde 422 com `funnel_tag_in_use` e a lista em `usages`. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "arquivarEtiquetaDoFunil",
         "responses": {
           "200": {
@@ -20323,7 +20360,7 @@
             }
           },
           "422": {
-            "description": "Ainda em uso",
+            "description": "Ainda em uso (exclusão definitiva)",
             "content": {
               "application/json": {
                 "schema": {
@@ -20442,7 +20479,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "force",
+            "in": "query",
+            "description": "Quando `true`, exclui a etiqueta em definitivo, em vez de arquivar. Omitido, arquiva.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          }
+        ]
       },
       "parameters": [
         {
@@ -20598,11 +20646,66 @@
           "Funis"
         ],
         "summary": "Criar ou atualizar um bloqueio de etapa da etiqueta",
-        "description": "Cria o bloqueio desta etiqueta na etapa informada. Se o bloqueio da mesma etapa já existe, atualiza o registro. A resposta é HTTP 201 nos dois casos. `funnel_step_id` é obrigatório e a etapa precisa ser deste funil. `automation_bypass` omitido ou null vale false na criação e mantém o valor atual quando o bloqueio já existe. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status) e [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions#bloqueios-de-etapa).",
+        "description": "Cria o bloqueio desta etiqueta na etapa informada. Se o bloqueio da mesma etapa já existe, atualiza o registro. A resposta é HTTP 201 quando cria e HTTP 200 quando atualiza. `funnel_step_id` é obrigatório e a etapa precisa ser deste funil. `automation_bypass` omitido ou null vale false na criação e mantém o valor atual quando o bloqueio já existe. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status) e [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions#bloqueios-de-etapa).",
         "operationId": "criarBloqueioDeEtapaDaEtiqueta",
         "responses": {
+          "200": {
+            "description": "Atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "funnel_step_blocking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "automation_bypass": {
+                          "type": "boolean"
+                        },
+                        "funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "funnel_status_id": {
+                          "nullable": true
+                        },
+                        "funnel_tag_id": {
+                          "type": "integer"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "funnel_step_blocking": {
+                    "id": 41,
+                    "automation_bypass": true,
+                    "funnel_step_id": 441,
+                    "funnel_status_id": null,
+                    "funnel_tag_id": 12,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:11:19.000000Z"
+                  }
+                }
+              }
+            }
+          },
           "201": {
-            "description": "Sucesso",
+            "description": "Criado",
             "content": {
               "application/json": {
                 "schema": {
@@ -21133,7 +21236,7 @@
           "Funis"
         ],
         "summary": "Criar um status do funil",
-        "description": "Cria um status neste funil. `name` e `color` são obrigatórios. `is_conclusive` omitido vale false. O par nome e cor precisa ser único no funil, inclusive em relação a status arquivados: se um status arquivado já usa o mesmo par, a chamada pede para restaurá-lo ou escolher outro nome ou cor. O status nasce sem bloqueio de etapa. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "Cria um status neste funil. `name` é obrigatório; `color` é opcional. `is_conclusive` omitido vale false. O par nome e cor precisa ser único no funil, inclusive em relação a status arquivados: se um status arquivado já usa o mesmo par, a chamada pede para restaurá-lo ou escolher outro nome ou cor. O status nasce sem bloqueio de etapa. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "criarStatusDoFunil",
         "responses": {
           "201": {
@@ -21729,7 +21832,7 @@
           "Funis"
         ],
         "summary": "Atualizar um status do funil",
-        "description": "Altera o nome, a cor, a marca de conclusivo ou uma combinação desses campos de um status ativo deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a status arquivados. Um status arquivado responde HTTP 404 neste caminho; use a restauração. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "**Obsoleta.** Use `PATCH /project-funnels/{project_funnel}/statuses/{funnel_status}`, com o mesmo corpo e a mesma resposta. Esta rota continua funcionando por compatibilidade.\n\nAltera o nome, a cor, a marca de conclusivo ou uma combinação desses campos de um status ativo deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a status arquivados. Um status arquivado responde HTTP 404 neste caminho; use a restauração. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "atualizarStatusDoFunilPut",
         "responses": {
           "200": {
@@ -21965,7 +22068,7 @@
           "Funis"
         ],
         "summary": "Atualizar um status do funil",
-        "description": "Altera o nome, a cor, a marca de conclusivo ou uma combinação desses campos de um status ativo deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a status arquivados. Um status arquivado responde HTTP 404 neste caminho; use a restauração. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "Altera o nome, a cor, a marca de conclusivo ou uma combinação desses campos de um status ativo deste funil. Envie só o que quiser mudar. O par nome e cor continua único no funil, inclusive em relação a status arquivados. Um status arquivado responde HTTP 404 neste caminho; use a restauração. A repetição e o formato da cor só são conferidos quando o nome ou a cor mudam, e `null` em `color` limpa a cor. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "atualizarStatusDoFunil",
         "responses": {
           "200": {
@@ -22201,7 +22304,7 @@
           "Funis"
         ],
         "summary": "Arquivar um status do funil",
-        "description": "Arquiva o status do funil. A exclusão é lógica: ele some das listagens ativas e pode voltar pela restauração. Os bloqueios de etapa do status são mantidos, para a restauração trazê-los de volta. Se um projeto, uma restrição de etapa ou uma automação ainda referencia o status, a chamada responde HTTP 422 com `funnel_status_in_use` e a lista em `usages`. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
+        "description": "Arquiva o status do funil. A exclusão é lógica: ele some das listagens ativas e pode voltar pela restauração. Os bloqueios de etapa do status são mantidos, para a restauração trazê-los de volta. Arquivar funciona mesmo com o status em uso. Com `force` verdadeiro, a exclusão é definitiva, inclusive para itens já arquivados; nesse caso, se um projeto, uma restrição de etapa ou uma automação ainda referencia o status, a chamada responde 422 com `funnel_status_in_use` e a lista em `usages`. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status).",
         "operationId": "arquivarStatusDoFunil",
         "responses": {
           "200": {
@@ -22306,7 +22409,7 @@
             }
           },
           "422": {
-            "description": "Ainda em uso",
+            "description": "Ainda em uso (exclusão definitiva)",
             "content": {
               "application/json": {
                 "schema": {
@@ -22425,7 +22528,18 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "force",
+            "in": "query",
+            "description": "Quando `true`, exclui o status em definitivo, em vez de arquivar. Omitido, arquiva.",
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          }
+        ]
       },
       "parameters": [
         {
@@ -22581,11 +22695,66 @@
           "Funis"
         ],
         "summary": "Criar ou atualizar um bloqueio de etapa do status",
-        "description": "Cria o bloqueio deste status do funil na etapa informada. Se o bloqueio da mesma etapa já existe, atualiza o registro. A resposta é HTTP 201 nos dois casos. `funnel_step_id` é obrigatório e a etapa precisa ser deste funil. `automation_bypass` omitido ou null vale false na criação e mantém o valor atual quando o bloqueio já existe. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status) e [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions#bloqueios-de-etapa).",
+        "description": "Cria o bloqueio deste status do funil na etapa informada. Se o bloqueio da mesma etapa já existe, atualiza o registro. A resposta é HTTP 201 quando cria e HTTP 200 quando atualiza. `funnel_step_id` é obrigatório e a etapa precisa ser deste funil. `automation_bypass` omitido ou null vale false na criação e mantém o valor atual quando o bloqueio já existe. Exige permissão para editar o funil. Ver [Etiquetas, status e previsão](https://docs.olie.ai/guides/funnels/tags-and-status) e [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions#bloqueios-de-etapa).",
         "operationId": "criarBloqueioDeEtapaDoStatus",
         "responses": {
+          "200": {
+            "description": "Atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "funnel_step_blocking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "automation_bypass": {
+                          "type": "boolean"
+                        },
+                        "funnel_step_id": {
+                          "type": "integer"
+                        },
+                        "funnel_status_id": {
+                          "type": "integer"
+                        },
+                        "funnel_tag_id": {
+                          "nullable": true
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": true,
+                  "funnel_step_blocking": {
+                    "id": 44,
+                    "automation_bypass": true,
+                    "funnel_step_id": 441,
+                    "funnel_status_id": 9,
+                    "funnel_tag_id": null,
+                    "created_at": "2026-12-07T18:11:19.000000Z",
+                    "updated_at": "2026-12-07T18:11:19.000000Z"
+                  }
+                }
+              }
+            }
+          },
           "201": {
-            "description": "Sucesso",
+            "description": "Criado",
             "content": {
               "application/json": {
                 "schema": {
@@ -23147,7 +23316,7 @@
           "Funis"
         ],
         "summary": "Criar uma etapa do funil",
-        "description": "Cria uma etapa neste funil. `name` é obrigatório e único no funil, sem diferenciar maiúsculas. Sem `order`, a etapa entra no fim. Com `order` a partir de 1, as etapas nessa posição ou depois avançam uma casa. Sem `sensation_amount`, o progresso fica 0. Sem `allow_execution`, a etapa permite execução. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
+        "description": "Cria uma etapa neste funil. `name` é obrigatório e único no funil, sem diferenciar maiúsculas. Sem `order`, a etapa entra no fim. Com `order` a partir de 1, as etapas nessa posição ou depois avançam uma casa. Sem `sensation_amount`, o progresso fica 0. Sem `allow_execution`, a etapa permite execução. Um formulário excluído em `form_id` responde 422. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
         "operationId": "criarEtapaDoFunil",
         "responses": {
           "201": {
@@ -23932,7 +24101,7 @@
           "Funis"
         ],
         "summary": "Atualizar uma etapa do funil",
-        "description": "Altera uma etapa ativa deste funil. Envie só o que quiser mudar. `null` limpa `help_text`, `form_id`, `step_forward_id`, `step_backward_id` e `sort_config`. A ordem não muda por este caminho: use a reordenação. Se `sort_config` mudar e não for nulo, os cartões da etapa são reordenados. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil, de outra empresa ou já excluída responde `funnel_step_model_not_found`. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
+        "description": "**Obsoleta.** Use `PATCH /project-funnels/{project_funnel}/steps/{step}`, com o mesmo corpo e a mesma resposta. Esta rota continua funcionando por compatibilidade.\n\nAltera uma etapa ativa deste funil. Envie só o que quiser mudar. `null` limpa `help_text`, `form_id`, `step_forward_id`, `step_backward_id` e `sort_config`. A ordem não muda por este caminho: use a reordenação. Se `sort_config` mudar e não for nulo, os cartões da etapa são reordenados. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil, de outra empresa ou já excluída responde `funnel_step_model_not_found`. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
         "operationId": "atualizarEtapaDoFunilPut",
         "responses": {
           "200": {
@@ -24233,7 +24402,7 @@
           "Funis"
         ],
         "summary": "Atualizar uma etapa do funil",
-        "description": "Altera uma etapa ativa deste funil. Envie só o que quiser mudar. `null` limpa `help_text`, `form_id`, `step_forward_id`, `step_backward_id` e `sort_config`. A ordem não muda por este caminho: use a reordenação. Se `sort_config` mudar e não for nulo, os cartões da etapa são reordenados. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil, de outra empresa ou já excluída responde `funnel_step_model_not_found`. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
+        "description": "Altera uma etapa ativa deste funil. Envie só o que quiser mudar. `null` limpa `help_text`, `form_id`, `step_forward_id`, `step_backward_id` e `sort_config`. O nome só é conferido contra as outras etapas quando muda, e um formulário excluído em `form_id` só é recusado quando o valor é novo. A ordem não muda por este caminho: use a reordenação. Se `sort_config` mudar e não for nulo, os cartões da etapa são reordenados. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil, de outra empresa ou já excluída responde `funnel_step_model_not_found`. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
         "operationId": "atualizarEtapaDoFunil",
         "responses": {
           "200": {
@@ -24534,7 +24703,7 @@
           "Funis"
         ],
         "summary": "Excluir uma etapa do funil",
-        "description": "Exclui a etapa de forma lógica. A última etapa do funil não pode ser excluída, nem com `force` (`funnel_last_step_delete_blocked`): para tirá-la, exclua o funil. Sem `force`, a exclusão é recusada (`funnel_step_delete_blocked`) se ainda houver projeto, restrição apontando para a etapa, outra etapa com avanço ou retrocesso para ela, automação, assistente ou meta ativa. Com `force` verdadeiro, a exclusão segue mesmo com essas dependências. Projetos que só estavam nesta etapa no funil são desvinculados do funil. As metas ligadas à etapa são marcadas como concluídas e desvinculadas. Execuções em andamento na etapa são encerradas. Automações, assistentes e o avanço ou retrocesso de outras etapas continuam apontando para a etapa excluída. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil responde `funnel_step_model_not_found`. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
+        "description": "Exclui a etapa de forma lógica. A última etapa do funil não pode ser excluída, nem com `force` (`funnel_last_step_delete_blocked`): para tirá-la, exclua o funil. Sem `force`, a exclusão é recusada (`funnel_step_delete_blocked`) se ainda houver projeto, restrição apontando para a etapa, outra etapa com avanço ou retrocesso para ela, automação, assistente ou meta ativa. Com `force` verdadeiro, a exclusão segue mesmo com essas dependências. Projetos que só estavam nesta etapa no funil são desvinculados do funil. As restrições da etapa e as do mesmo funil que apontam para ela são excluídas em definitivo. As metas ligadas à etapa são marcadas como concluídas e desvinculadas. Execuções em andamento na etapa são encerradas. Automações, assistentes e o avanço ou retrocesso de outras etapas continuam apontando para a etapa excluída. Funil inexistente ou de outra empresa responde `project_funnel_model_not_found`. Etapa de outro funil responde `funnel_step_model_not_found`. Exige permissão para editar o funil. Ver [Etapas do funil](https://docs.olie.ai/guides/funnels/steps).",
         "operationId": "excluirEtapaDoFunil",
         "parameters": [
           {
@@ -24972,7 +25141,7 @@
           "Assistentes"
         ],
         "summary": "Criar um assistente da etapa do funil",
-        "description": "Cria um assistente nesta etapa. A etapa vem da URL; `funnel_step_id` no corpo é proibido. Se `active` for omitido, o padrão é `true`. Se `manual_execution_enabled` for omitido, o padrão é `false`.\n\nÉ obrigatório indicar pelo menos um destino para o resultado: `result_as_media` grava como conteúdo do projeto e `result_as_dynamic_form` grava em um campo de formulário dinâmico. Os dois podem ser usados juntos.\n\n`failure_funnel_step_id` precisa ser de uma etapa da mesma empresa e diferente da etapa da URL. `null` ou omitido deixa o projeto onde está se a execução falhar.\n\nCada execução consome créditos de IA. Exige permissão para editar o funil. Ver [Assistentes de etapa](https://docs.olie.ai/guides/funnels/step-assistants) e [Créditos de IA](https://docs.olie.ai/guides/billing/ai-credits).",
+        "description": "Cria um assistente nesta etapa. A etapa vem da URL; `funnel_step_id` no corpo é proibido. Se `active` for omitido, o padrão é `true`. Se `manual_execution_enabled` for omitido, o padrão é `false`.\n\nÉ obrigatório indicar pelo menos um destino para o resultado: `result_as_media` grava como conteúdo do projeto e `result_as_dynamic_form` grava em um campo de formulário dinâmico. Os dois podem ser usados juntos.\n\n`failure_funnel_step_id` precisa ser de uma etapa deste funil e diferente da etapa da URL. `null` ou omitido deixa o projeto onde está se a execução falhar.\n\nAgente ou formulário excluídos respondem 422, e atingir o limite de assistentes do plano responde 402.\n\nCada execução consome créditos de IA. Exige permissão para editar o funil. Ver [Assistentes de etapa](https://docs.olie.ai/guides/funnels/step-assistants) e [Créditos de IA](https://docs.olie.ai/guides/billing/ai-credits).",
         "operationId": "criarAssistenteDaEtapaDoFunil",
         "requestBody": {
           "content": {
@@ -25096,6 +25265,44 @@
                     "updated_at": "2026-08-11T09:41:57.000000Z",
                     "deleted_at": null
                   }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Limite de assistentes atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "object_type": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "usage": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "step_assistant_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "step_assistant",
+                  "limit": 10,
+                  "usage": 10
                 }
               }
             }
@@ -25333,7 +25540,7 @@
           "Assistentes"
         ],
         "summary": "Atualizar um assistente da etapa do funil",
-        "description": "Altera só os campos enviados. Corpo vazio não muda o assistente. `funnel_step_id` no corpo é proibido: a etapa continua sendo a da URL.\n\nEnvie `null` em `failure_funnel_step_id` ou em `result_as_dynamic_form` para limpar esses campos. Depois do merge com o que já está gravado, o assistente ainda precisa ter ao menos um destino de resultado (`result_as_media` verdadeiro ou `result_as_dynamic_form` preenchido); caso contrário a resposta é HTTP 422.\n\nEnvie `active: false` para parar novas execuções. As que já estão na fila terminam normalmente. Exige permissão para editar o funil.",
+        "description": "Altera só os campos enviados. Corpo vazio não muda o assistente. `funnel_step_id` no corpo é proibido: a etapa continua sendo a da URL.\n\nEnvie `null` em `failure_funnel_step_id` ou em `result_as_dynamic_form` para limpar esses campos. Depois do merge com o que já está gravado, o assistente ainda precisa ter ao menos um destino de resultado (`result_as_media` verdadeiro ou `result_as_dynamic_form` preenchido); caso contrário a resposta é HTTP 422.\n\nO agente, o formulário e a etapa de falha só são conferidos quando o valor muda: a etapa de falha nova precisa ser deste funil e diferente da etapa da URL, e agente ou formulário excluídos são recusados.\n\nEnvie `active: false` para parar novas execuções. As que já estão na fila terminam normalmente. Exige permissão para editar o funil. Ver [Assistentes de etapa](https://docs.olie.ai/guides/funnels/step-assistants).",
         "operationId": "atualizarAssistenteDaEtapaDoFunil",
         "requestBody": {
           "content": {
@@ -25838,7 +26045,7 @@
           "Funis"
         ],
         "summary": "Criar uma restrição na etapa",
-        "description": "Cria uma restrição nesta etapa. `direction` e `restriction_type` são obrigatórios. O alvo deve corresponder ao tipo e pertencer ao mesmo funil. Para `filter`, envie ao menos um item em `filter_objects`. `hierarchy_depth` aceita de 1 a 3; sem `hierarchy_scope`, o valor padrão é `current`. Se `active` for omitido, o valor padrão é `true`. Exige permissão para editar o funil. Funil inexistente ou de outra empresa responde 404. Etapa de outro funil, de outra empresa ou já excluída também responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "description": "Cria uma restrição nesta etapa. `direction` e `restriction_type` são obrigatórios. O alvo deve corresponder ao tipo e pertencer ao mesmo funil. Para `filter`, envie ao menos um item em `filter_objects`. `hierarchy_depth` aceita de 1 a 3; sem `hierarchy_scope`, o valor padrão é `current`. Se `active` for omitido, o valor padrão é `true`. Criar uma restrição ativa com o limite do plano atingido responde 402. Exige permissão para editar o funil. Funil inexistente ou de outra empresa responde 404. Etapa de outro funil, de outra empresa ou já excluída também responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
         "operationId": "criarRestricaoDaEtapaDoFunil",
         "requestBody": {
           "content": {
@@ -26081,14 +26288,141 @@
               }
             }
           },
+          "402": {
+            "description": "Limite de restrições atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "object_type": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "usage": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "step_restriction_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "step_restriction",
+                  "limit": 10,
+                  "usage": 10
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Sem permissão para editar o funil."
+            "description": "Sem permissão para editar o funil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Funil ou etapa não encontrada nesta empresa."
+            "description": "Funil ou etapa não encontrada nesta empresa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "funnel_step_model_not_found",
+                  "error": "No query results for model [App\\Models\\FunnelStep]."
+                }
+              }
+            }
           },
           "422": {
-            "description": "Validação dos campos enviados falhou."
+            "description": "Validação dos campos enviados falhou.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "direction": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "validation_errors",
+                  "error": "The direction field is required.",
+                  "validation": {
+                    "direction": [
+                      "The direction field is required."
+                    ]
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -26283,7 +26617,7 @@
           "Funis"
         ],
         "summary": "Atualizar uma restrição da etapa",
-        "description": "Altera apenas os campos enviados. Envie `null` em `name` para limpar o nome e em `hierarchy_depth` para considerar todos os níveis. Para os demais campos, omita os que devem permanecer como estão. Ao editar uma restrição do tipo `filter`, `filter_objects` substitui os itens do filtro. Exige permissão para editar o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
+        "description": "Altera apenas os campos enviados. Envie `null` em `name` para limpar o nome e em `hierarchy_depth` para considerar todos os níveis. Para os demais campos, omita os que devem permanecer como estão. Ao editar uma restrição do tipo `filter`, `filter_objects` substitui os itens do filtro. O alvo só é conferido quando o tipo ou o alvo muda. Trocar o tipo exige o alvo do tipo novo, e um alvo que o tipo não usa responde 422. Ativar uma restrição com o limite do plano atingido responde 402. Exige permissão para editar o funil. Funil, etapa ou restrição fora desta relação responde 404. Ver [Restrições e bloqueios](https://docs.olie.ai/guides/funnels/restrictions).",
         "operationId": "atualizarRestricaoDaEtapaDoFunil",
         "requestBody": {
           "content": {
@@ -26511,14 +26845,157 @@
               }
             }
           },
+          "402": {
+            "description": "Limite de restrições atingido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "object_type": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "usage": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "step_restriction_max_limit_exceeded",
+                  "error": "frame_max_limit_exceeded",
+                  "object_type": "step_restriction",
+                  "limit": 10,
+                  "usage": 10
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Sem permissão para editar o funil."
+            "description": "Sem permissão para editar o funil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Funil, etapa ou restrição não encontrada nesta relação."
+            "description": "Funil, etapa ou restrição não encontrada nesta relação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "step_restriction_model_not_found",
+                  "error": "No query results for model [App\\Models\\StepRestriction]."
+                }
+              }
+            }
           },
           "422": {
-            "description": "Validação dos campos enviados falhou."
+            "description": "Validação dos campos enviados falhou.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "validation": {
+                      "type": "object",
+                      "properties": {
+                        "target_tag_id": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Validação dos campos enviados falhou.": {
+                    "value": {
+                      "response": false,
+                      "message": "validation_errors",
+                      "error": "The target tag id field is required when restriction type is tag.",
+                      "validation": {
+                        "target_tag_id": [
+                          "The target tag id field is required when restriction type is tag."
+                        ]
+                      }
+                    }
+                  },
+                  "Alvo que o tipo não usa": {
+                    "value": {
+                      "response": false,
+                      "message": "validation_errors",
+                      "error": "The target_tag_id field is not used by a restriction of type filter.",
+                      "validation": {
+                        "target_tag_id": [
+                          "The target_tag_id field is not used by a restriction of type filter."
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -27113,17 +27590,33 @@
           "Funis"
         ],
         "summary": "Desvincular um anexo da etapa",
-        "description": "Remove só o vínculo deste anexo com esta etapa. O arquivo continua na empresa e nas outras etapas que o usam. A resposta é HTTP 204, sem corpo. Se o anexo não estiver vinculado a esta etapa, a chamada responde 404 com `step_attachment_model_not_found` e deixa os outros vínculos como estavam. Exige permissão para editar o funil. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments).",
+        "description": "Remove só o vínculo deste anexo com esta etapa. O arquivo continua na empresa e nas outras etapas que o usam. A resposta traz o anexo desvinculado. Se o anexo não estiver vinculado a esta etapa, a chamada responde 404 com `step_attachment_model_not_found` e deixa os outros vínculos como estavam. Exige permissão para editar o funil. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments).",
         "operationId": "desvincularAnexoDaEtapa",
         "responses": {
-          "204": {
-            "description": "Removido",
+          "200": {
+            "description": "Sucesso",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object"
                 },
-                "example": {}
+                "example": {
+                  "response": true,
+                  "step_attachment": {
+                    "id": 82,
+                    "name": "arquivo.pdf",
+                    "technical_name": "",
+                    "extension": "pdf",
+                    "file_url": "https://example.com/arquivo.pdf",
+                    "popup_video": 0,
+                    "user_id": null,
+                    "frame_id": "00000000-0000-7000-8000-000000000001",
+                    "watch": true,
+                    "created_at": "2026-12-28T12:00:00.000000Z",
+                    "updated_at": "2026-12-28T12:00:00.000000Z",
+                    "deleted_at": null
+                  }
+                }
               }
             }
           },
@@ -29732,7 +30225,7 @@
           "Anexos"
         ],
         "summary": "Atualizar vídeo obrigatório da etapa",
-        "description": "Marca ou desmarca um anexo de vídeo como de visualização obrigatória. Quando obrigatório, o vídeo abre sozinho para quem move o projeto para a etapa e a janela não pode ser dispensada enquanto a movimentação está em curso; a visualização fica registrada no histórico do projeto. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments).",
+        "description": "Marca ou desmarca um anexo de vídeo como de visualização obrigatória. Quando obrigatório, o vídeo abre sozinho para quem move o projeto para a etapa e a janela não pode ser dispensada enquanto a movimentação está em curso; a visualização fica registrada no histórico do projeto. Exige permissão para editar todos os funis ativos que usam o arquivo. Ver [Anexos do funil e da etapa](https://docs.olie.ai/guides/funnels/attachments).",
         "operationId": "atualizarVDeoObrigatRioDaEtapa",
         "responses": {
           "200": {
@@ -29753,6 +30246,36 @@
                 },
                 "example": {
                   "response": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "permission": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "response": false,
+                  "message": "permission_required",
+                  "error": "This action is unauthorized.",
+                  "permission": "project_funnels.edit.120"
                 }
               }
             }
